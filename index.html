@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.10.3';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -877,6 +877,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.10.3', ['Wer blockiert wurde, sieht jetzt einen deutlichen Hinweis, sobald er schreiben will (vorher stand dort nur ein unklarer Fehlertext).']],
   ['1.10.2', ['Behoben: Sprachnachrichten vom iPhone wurden abgelehnt, mit dem falschen Hinweis, die Person nehme keine Nachrichten an.', 'Fehlerhinweise drücken das Eingabefeld nicht mehr zusammen.']],
   ['1.10.1', ['Behoben: We(x) Chat und Stundentracker konnten sich auf demselben Handy gegenseitig die Push-Anmeldung löschen.']],
   ['1.10.0', ['Wer zu WexApps weitergeleitet wird und dort die Benachrichtigungen erlaubt hat, bekommt sie nur noch über WexApps. Ein- und ausschalten geht dann dort unter „Mein Konto“.']],
@@ -1045,7 +1046,7 @@ async function sendMsg(kind, data = {}) {
   p.catch(async e => {
     // Wiederholter Schreibversuch nach Verbindungsabbruch: die Nachricht ist schon gespeichert → keine Fehlermeldung
     if (e && e.code === 'permission-denied') { const g = await F.getDoc(ref).catch(() => null); if (g && g.exists() && g.data().by === uid()) return; }
-    console.warn('Senden', e); toast(c.type === 'dm' && e && e.code === 'permission-denied' ? 'Nicht gesendet. Entweder nimmt diese Person gerade nichts von dir an, oder es liegt ein Fehler vor.' : 'Nicht gesendet: ' + errMsg(e));
+    console.warn('Senden', e); toast(c.type === 'dm' && e && e.code === 'permission-denied' ? 'Nicht gesendet: Du wurdest von dieser Person blockiert – oder sie nimmt gerade keine Nachrichten von dir an.' : 'Nicht gesendet: ' + errMsg(e));
   });
   return p;
 }
