@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.4';
+const APP_VERSION = '1.7.5';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -873,10 +873,10 @@ addEventListener('storage', e => { window.__thQuiet = true; try { if (e.key === 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
 const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
 addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
-function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION;
-  try { const d = localStorage.getItem('wexchat_vv'); if (d && /iPhone|iPad/.test(navigator.userAgent)) $('foot').insertAdjacentHTML('beforeend', '<br><small>Tastatur-Messwerte: ' + esc(d) + '</small>'); } catch (e) {} }
+function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.5', ['Tastatur-Messwerte unter der Versionsnummer wieder entfernt (waren nur für die Fehlersuche).']],
   ['1.7.4', ['iPhone in WexApps: Nachrichten und Eingabefeld bleiben beim Tippen sichtbar (die verschobene Seite wird zurückgeholt, Tastatur sicherer erkannt).']],
   ['1.7.3', ['Beim Tippen bleiben die Nachrichten sichtbar, auch in WexApps auf dem iPhone. Bei offener Tastatur kein Leerraum unter dem Eingabefeld. iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern).']],
   ['1.7.2', ['Löschen mit Mülleimer wie in den anderen Wex-Apps: Nachrichten, geplante Nachrichten, Mitglieder, Gruppen, Meldungen, Chat leeren, Moderatoren.']],
@@ -2052,6 +2052,7 @@ function chatPane(host) {
 /* Bildschirmtastatur: sichtbare Höhe übernehmen, Seite nicht verschieben, unten bleiben */
 (() => {
   /* wexVV (WexBase) kennt auch die Tastatur, wenn der Chat in WexApps (iframe) läuft – iOS verkleinert das iframe dann nicht */
+  try { localStorage.removeItem('wexchat_vv'); } catch (e) {}   // alte Messwerte (1.7.4)
   const vv = window.visualViewport; let raf = 0;
   const fit = () => { raf = 0; const R = document.documentElement;
     const v = typeof wexVV === 'function' ? wexVV() : vv ? { t: vv.offsetTop, h: vv.height } : null; if (!v) return;
@@ -2061,8 +2062,7 @@ function chatPane(host) {
   const q = () => { if (!raf) raf = requestAnimationFrame(fit); };
   if (vv) { vv.addEventListener('resize', q); vv.addEventListener('scroll', q); } window.addEventListener('resize', q); window.addEventListener('wexvv', q); q();
   document.addEventListener('focusin', e => { if (!e.target || e.target.id !== 'cTx') return;
-    [60, 250, 500, 800, 1200].forEach(t => setTimeout(() => { q(); if (S.stick !== false) toBottom(); }, t));
-    setTimeout(() => { try { if (typeof wexVVdbg === 'function' && document.activeElement === e.target) localStorage.setItem('wexchat_vv', wexVVdbg()); } catch (x) {} }, 1500); });
+    [60, 250, 500, 800, 1200].forEach(t => setTimeout(() => { q(); if (S.stick !== false) toBottom(); }, t)); });
 })();
 function toBottom() { const L = $('cList'); if (L) L.scrollTop = L.scrollHeight; }
 function txSize() { const t = $('cTx'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; const c = $('cIn'); if (c) c.classList.toggle('typed', !!t.value.trim()); }
