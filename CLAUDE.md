@@ -35,3 +35,7 @@ Alle Push-Nachrichten der Wex-Apps stehen in WexSuperAdmin unter „Push-Liste�
 
 ## PC-Ansicht
 Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core/wex-core.css`). Das Hauptmenü mit `data-wexnav` wird zur Seitenleiste links, der Inhalt mit `data-wexmain` wird breiter (`--wexW`). Neue Ansichten und Apps sollen am PC brauchbar sein: Menü und Inhalt markieren und breite Inhalte (Tabellen, Planungen) mit `html.wexpc` gezielt nutzen. Stundentracker: Einsatzplanung als Planungsbrett mit Ziehen und Ablegen (`einsBoard`).
+
+## Leeren, Speicherzeit, Termin-Gruppen (ab 1.7.0)
+- Für mich leeren: `chatState.clr[cid]` (Nachrichten-Abfrage ab diesem Zeitpunkt). Für alle leeren, Speicherzeit (`chats.keep`), Gruppen zu Einsatz/Umzug (`chats.src`): Server-Funktion `chatAdm` (functions/chat.js), nur Moderatoren bzw. Gruppen-Admins.
+- Selbstlöschende Einzelchats: Vorschlag `chats.ephAsk`, Zustimmung der anderen Person setzt `chats.eph = { d, since }` (Regeln prüfen das). Gelöscht wird von `chatPurge` (alle 10 Min., samt chatMedia); die App blendet Abgelaufenes sofort aus (`msgVis`).

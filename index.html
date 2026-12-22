@@ -352,6 +352,7 @@ img.mi.full{filter:none;aspect-ratio:auto;max-height:340px}
 /* Angeheftet */
 .cpin{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px;font-size:.84rem}.cpin:empty{display:none}
 .cpin button.pg{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:0;font:inherit}.cpin .pg small{color:var(--mu);font-size:.72rem}.cpin .pg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ceph .pg{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.ceph .pg small{color:var(--mu);font-size:.76rem}.ceph .btn{flex:none}.ceph svg{flex:none;color:var(--mu)}
 .cpin .px{flex:none;border:0;background:transparent;color:var(--mu);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 /* Suche */
 .srl{display:flex;flex-direction:column;gap:2px;margin-top:10px;max-height:60vh;overflow:auto}.srl button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 6px;border-radius:10px;font:inherit;display:flex;gap:10px;align-items:center}.srl button:hover{background:var(--wy2)}
@@ -634,7 +635,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -653,6 +654,9 @@ const ICON = {
   bell: 'M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',
   mute: 'M13.7 21a2 2 0 01-3.4 0M18.6 13A17.9 17.9 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M1 1l22 22',
   plus: 'M12 5v14M5 12h14',
+  cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  timer: 'M12 8v5l3 2M9 2h6M12 22a8 8 0 100-16 8 8 0 000 16z',
+  broom: 'M14 4l6 6M4 20l7-7M9.5 11.5l3 3-3.5 5.5H4v-5z',
   fwd: 'M15 5l6 6-6 6M21 11H9a6 6 0 00-6 6v2',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   block: 'M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8',
@@ -766,9 +770,11 @@ const canWrite = c => !!c && (c.type !== 'ann' || isMod());
 const isGrpAdm = c => !!c && c.type === 'group' && ((c.admins || []).includes(uid()) || S.isSuper);
 const muted = cid => !!(S.state.mute || {})[cid];
 const lastMs = c => ms(c && c.last && c.last.t) || ms(c && c.t);
-function isUnread(c) { return !!(c && c.last && c.last.by !== uid() && ms(c.last.t) > ((S.state.read || {})[c.id] || 0)); }
+function isUnread(c) { return !!(c && c.last && c.last.by !== uid() && c.last.text !== '' && ms(c.last.t) > Math.max((S.state.read || {})[c.id] || 0, clrOf(c.id))); }
 function preview(c) {
   const l = c.last; if (!l) return c.type === 'dm' ? 'Neuer Chat' : c.type === 'group' ? 'Gruppe erstellt' : 'Noch keine Nachrichten';
+  if (l.kind === 'clr') return 'Chat wurde für alle geleert';
+  if (l.kind === 'exp' || ms(l.t) <= clrOf(c.id)) return '';
   const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? (l.name || '').split(' ')[0] + ': ' : '');
   return who + (l.text || '');
 }
@@ -799,7 +805,7 @@ function unreadCount(c) {
   const key = ms(c.last.t) + ':' + ((S.state.read || {})[c.id] || 0);
   if (unreadKey[c.id] !== key) {
     unreadKey[c.id] = key; S.unread[c.id] = S.unread[c.id] || 1;
-    const since = F.Timestamp.fromMillis(((S.state.read || {})[c.id] || 0) + 1);
+    const since = F.Timestamp.fromMillis(Math.max((S.state.read || {})[c.id] || 0, clrOf(c.id)) + 1);
     F.getCountFromServer(F.query(F.collection(db, 'chats', c.id, 'msgs'), F.where('t', '>', since), F.limit(99)))
       .then(r => { const n = Math.max(1, r.data().count); if (S.unread[c.id] !== n) { S.unread[c.id] = n; render(); } }).catch(() => {});
   }
@@ -854,6 +860,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.0', ['Gruppe zu einem Termin (Einsatz oder Umzug) mit allen Angemeldeten – für Moderatoren (Neu → Gruppe zu Termin, Verwaltung).', 'Chat leeren: nur für mich, oder für alle (Gruppen-Admins und Moderatoren).', 'Selbstlöschende Nachrichten im Einzelchat (24 Std., 48 Std., 1 Woche) – nur wenn beide zustimmen.', 'Speicherzeit für Gruppen und Kanäle (Moderatoren): Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.', 'Geplante Nachrichten: zeigt „wird gesendet …“ und verschwindet zuverlässig nach dem Senden.']],
   ['1.6.0', ['Weiterleiten (gedrückt halten → Weiterleiten, bis zu 10 Chats).', 'Online-Status, „zuletzt online“ und „schreibt …“ im Chat-Kopf – unter Konto → Privatsphäre abschaltbar.', 'Nachrichten-Info: wer eine eigene Nachricht gelesen hat bzw. sie bekommen hat.', 'Chats oben anheften (bis 3) und archivieren: Chat in der Liste gedrückt halten.', 'Link-Vorschau mit Titel, Text und Bild beim Schreiben und in der Nachricht.', 'Sprachnachricht vor dem Senden anhören: während der Aufnahme ⏹ drücken.', 'Mehrere Fotos auf einmal senden (bis 10).', 'Medien und Links eines Chats (Chat-Infos).', 'Melden (an die Moderatoren, mit Grund) und Blockieren im Einzelchat; Moderatoren bearbeiten Meldungen unter Verwaltung.']],
   ['1.5.0', ['Umfragen (＋ → Umfrage): Frage mit 2–12 Antworten, Einfach- oder Mehrfachauswahl, Ergebnis mit Balken, „Stimmen ansehen“, beenden durch Ersteller oder Moderatoren.', '@Erwähnungen in Gruppen und Kanälen: @ tippen, Person wählen. Erwähnte bekommen die Push auch bei stummgeschaltetem Chat.', 'Nachrichten anheften (gedrückt halten → Anheften): Leiste oben im Chat, Tippen springt hin. Einzelchat: beide, Gruppe: Gruppen-Admins, Kanäle: Moderatoren.', 'Suche: 🔍 in der Liste (Chats, Kanäle, Personen) und im Chat (letzte 1000 Nachrichten, Tippen springt hin).', 'Standort jetzt unter ＋.']],
   ['1.4.0', ['Haken wie bei WhatsApp in Einzel- und Gruppenchats: ✓ gesendet, ✓✓ grau zugestellt (Push angekommen oder App geöffnet), ✓✓ blau gelesen (in Gruppen: von allen).', 'Profilbilder antippen = groß ansehen.']],
@@ -914,7 +921,7 @@ function sync() {
   unsub.grp = F.onSnapshot(F.doc(db, 'config', 'groups'), s => { const d = s.exists() ? s.data() : null; S.groups = d && Array.isArray(d.list) ? d.list : []; render(); if (S.isSuper) ensureChannels(); }, () => {});
   repListen();
   unsub.sched = F.onSnapshot(F.query(F.collection(db, 'chatSched'), F.where('by', '==', me)), s => { S.sched = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.fail ? a.at0 : a.at) - (b.fail ? b.at0 : b.at)); render(); }, e => console.warn('chatSched', e));
-  unsub.st = F.onSnapshot(F.doc(db, 'chatState', me), s => { const d = s.exists() ? s.data() : {}; S.state = { read: d.read || {}, mute: d.mute || {}, pin: d.pin || {}, arch: d.arch || {}, block: d.block || {}, hide: !!d.hide }; S.stateLoaded = true; render(); }, () => { S.stateLoaded = true; render(); });
+  unsub.st = F.onSnapshot(F.doc(db, 'chatState', me), s => { const d = s.exists() ? s.data() : {}; S.state = { read: d.read || {}, mute: d.mute || {}, pin: d.pin || {}, arch: d.arch || {}, block: d.block || {}, hide: !!d.hide, clr: d.clr || {} }; S.stateLoaded = true; render(); }, () => { S.stateLoaded = true; render(); });
   let forceSeen = null;
   unsub.app = F.onSnapshot(F.doc(db, 'config', 'chatapp'), s => {
     const v = (s.exists() && +s.data().force) || 0;
@@ -966,10 +973,10 @@ addEventListener('pagehide', () => seenPing(true));
 /* ---------- Nachrichten des offenen Chats (neueste zuerst geladen, Ältere per Knopf) ---------- */
 function msgListen() {
   if (!S.cur || !syncKey) { msgStop(); return; }
-  const key = S.cur + ':' + S.lim; if (S.msgKey === key) return;
+  const clr = clrOf(S.cur), key = S.cur + ':' + S.lim + ':' + clr; if (S.msgKey === key) return;
   stop('msgs'); const cid = S.cur; S.msgKey = key;
   if (S.msgCid !== cid) { S.msgs = []; S.msgsLoaded = false; S.msgCid = cid; S.reply = null; S.edit = null; }
-  unsub.msgs = F.onSnapshot(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(S.lim)), s => {
+  unsub.msgs = F.onSnapshot(clr ? F.query(F.collection(db, 'chats', cid, 'msgs'), F.where('t', '>', F.Timestamp.fromMillis(clr)), F.orderBy('t', 'desc'), F.limit(S.lim)) : F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(S.lim)), s => {
     if (S.cur !== cid) return;
     S.msgs = s.docs.map(d => Object.assign({ id: d.id, pend: d.metadata.hasPendingWrites }, d.data({ serverTimestamps: 'estimate' }))).reverse();
     S.more = s.size >= S.lim; S.msgsLoaded = true; render(); markRead();
@@ -1475,6 +1482,81 @@ async function chatSearch() {
   });
 }
 
+/* ---------- Leeren, Speicherzeit, selbstlöschende Einzelchats, Gruppe zu Termin ----------
+   chatState.clr[cid] = Zeitpunkt „für mich geleert“. chats.keep (ms) = Speicherzeit von Gruppen/Kanälen (setzt chatAdm),
+   chats.eph = { d, since } im Einzelchat nach Zustimmung (ephAsk = Vorschlag). Gelöscht wird auf dem Server (chatPurge, alle 10 Min.),
+   die App blendet Abgelaufenes sofort aus. */
+const ADM_FN = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatAdm';
+const KEEPS = [0, 86400000, 172800000, 604800000, 2592000000, 7776000000, 31536000000];
+const KEEPN = { 86400000: '24 Stunden', 172800000: '48 Stunden', 604800000: '1 Woche', 2592000000: '1 Monat', 7776000000: '3 Monaten', 31536000000: '1 Jahr' };
+const KEEPL = Object.assign({}, KEEPN, { 7776000000: '3 Monate' });
+const clrOf = cid => (S.state.clr || {})[cid] || 0;
+setInterval(() => { const c = S.cur && chatOf(S.cur); if (c && !document.hidden && (c.keep || (c.eph && c.eph.d))) render(); }, 60000);
+function msgVis(c, m) {
+  const t = ms(m.t) || Date.now(), now = Date.now();
+  if (t <= clrOf(c.id)) return false;
+  if (c.keep && t < now - c.keep) return false;
+  if (c.eph && c.eph.d && t >= (c.eph.since || 0) && t < now - c.eph.d) return false;
+  return true;
+}
+async function admCall(op, body) {
+  const tok = await S.user.getIdToken();
+  const r = await fetch(ADM_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(Object.assign({ op }, body || {})) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw userErr(j.error || 'Fehler ' + r.status);
+  return j;
+}
+function ephFill(c) {
+  const el = $('cEph'); if (!el) return; let h = '';
+  const q = c.ephAsk, lab = d => d ? KEEPN[d] : 'Aus';
+  if (c.type === 'dm' && q) h = q.by === uid()
+    ? `${svg(ICON.timer, 18)}<span class="pg"><small>Selbstlöschende Nachrichten</small><span>Dein Vorschlag „${lab(q.d)}“ wartet auf Zustimmung.</span></span><button type="button" class="btn sec sm" data-a="ephNo">Zurückziehen</button>`
+    : `${svg(ICON.timer, 18)}<span class="pg"><small>${esc(dname(q.by))} schlägt vor:</small><span>${q.d ? 'Nachrichten nach ' + lab(q.d) + ' löschen' : 'Selbstlöschende Nachrichten ausschalten'}</span></span><button type="button" class="btn sm" data-a="ephOk">Zustimmen</button><button type="button" class="btn sec sm" data-a="ephNo">Ablehnen</button>`;
+  else if (c.type === 'dm' && c.eph && c.eph.d) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten verschwinden nach ${KEEPN[c.eph.d]}.</span></span>`;
+  else if (c.keep) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten werden nach ${KEEPN[c.keep]} gelöscht.</span></span>`;
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+function ephAnswer(ok) {
+  const c = chatOf(S.cur); if (!c || !c.ephAsk) return;
+  const ref = F.doc(db, 'chats', c.id);
+  if (!ok) return run(() => F.updateDoc(ref, { ephAsk: F.deleteField() }), c.ephAsk.by === uid() ? 'Zurückgezogen.' : 'Abgelehnt.');
+  const d = c.ephAsk.d;
+  run(() => F.updateDoc(ref, { ephAsk: F.deleteField(), eph: { d, since: Date.now() } }), d ? 'Neue Nachrichten verschwinden nach ' + KEEPN[d] + '.' : 'Selbstlöschende Nachrichten aus.');
+}
+function canClrAll(c) { return c.type === 'group' ? (isGrpAdm(c) || isMod()) : (c.type === 'chan' || c.type === 'ann') ? isMod() : false; }
+function clearDlg(c) {
+  sheet('Chat leeren', `<p class="mut" style="margin:0 0 10px">„${esc(chatName(c))}“</p><div class="mact"><button type="button" class="btn sec" id="clMe">${svg(ICON.broom, 18)} Nur für mich leeren</button>${canClrAll(c) ? `<button type="button" class="btn dng" id="clAll">${svg(ICON.trash, 18)} Für alle leeren</button>` : ''}</div><small class="mut">Nur für mich: Du siehst die bisherigen Nachrichten nicht mehr, die anderen schon.${canClrAll(c) ? ' Für alle: Alle Nachrichten, Fotos und Sprachnachrichten werden endgültig gelöscht.' : ''}</small>`, () => {
+    $('clMe').onclick = () => { closeSheet(); run(() => F.setDoc(F.doc(db, 'chatState', uid()), { clr: { [c.id]: Date.now() } }, { merge: true }), 'Chat geleert (nur für dich).'); };
+    if ($('clAll')) $('clAll').onclick = async () => { if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + chatName(c) + '“ werden für alle Mitglieder endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; closeSheet(); run(async () => { const r = await admCall('clear', { cid: c.id }); toast(r.n + ' Nachrichten gelöscht.'); }); };
+  });
+}
+function keepSet(cid, v) { run(() => admCall('keep', { cid, keep: v }), v ? 'Speicherzeit: ' + KEEPL[v] + '.' : 'Speicherzeit: unbegrenzt.'); }
+async function keepDlg() {
+  sheet('Speicherzeit', '<p class="mut">Lädt …</p>');
+  let G = []; try { G = (await admCall('groups')).groups || []; } catch (e) { return sheet('Speicherzeit', '<p class="mut">' + esc(e.userMsg || errMsg(e)) + '</p>'); }
+  const ch = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann').sort((a, b) => chatName(a).localeCompare(chatName(b), 'de'));
+  const sel = (id, v) => `<select data-kp="${esc(id)}" aria-label="Speicherzeit" style="flex:0 0 auto;max-width:46%">${KEEPS.map(x => `<option value="${x}"${x === (v || 0) ? ' selected' : ''}>${x ? KEEPL[x] : 'Unbegrenzt'}</option>`).join('')}</select>`;
+  const row = (id, n, sub, v, grp) => `<div class="prow"><span><b>${esc(n)}</b><small>${esc(sub)}</small></span>${sel(id, v)}${grp ? `<button type="button" class="btn dng sm" data-kc="${esc(id)}" data-kn="${esc(n)}" aria-label="${esc(n)} für alle leeren">${svg(ICON.broom, 16)}</button>` : ''}</div>`;
+  sheet('Speicherzeit', `<small class="mut">Ältere Nachrichten werden samt Fotos und Sprachnachrichten gelöscht (spätestens 10 Minuten nach Ablauf). Die Inhalte der Gruppen siehst du hier nicht.</small><b class="lbl">Kanäle</b><div class="plist">${ch.map(c => row(c.id, chatName(c), c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal', c.keep)).join('')}</div><b class="lbl">Gruppen</b><div class="plist">${G.length ? G.map(g => row(g.id, g.name, g.n + ' Mitglieder' + (g.src ? ' · Termin' : ''), g.keep, true)).join('') : '<p class="mut">Noch keine Gruppen.</p>'}</div>`, bx => {
+    bx.querySelectorAll('[data-kp]').forEach(x => x.onchange = () => keepSet(x.dataset.kp, +x.value));
+    bx.querySelectorAll('[data-kc]').forEach(x => x.onclick = async () => { if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + x.dataset.kn + '“ werden endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; run(async () => { const r = await admCall('clear', { cid: x.dataset.kc }); toast(r.n + ' Nachrichten gelöscht.'); }); });
+  });
+}
+async function termDlg() {
+  if (!isMod()) return;
+  sheet('Gruppe zu Termin', '<p class="mut">Lädt Termine …</p>');
+  let L = []; try { L = (await admCall('terms')).terms || []; } catch (e) { return sheet('Gruppe zu Termin', '<p class="mut">' + esc(e.userMsg || errMsg(e)) + '</p>'); }
+  const dt = d => d ? new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) : '';
+  sheet('Gruppe zu Termin', `<small class="mut">Die Gruppe bekommt alle Angemeldeten, die We(x) Chat nutzen (Einsatz: Anmeldungen bzw. der veröffentlichte Schichtplan; Umzug: Busplätze und Selbstanreise). Du wirst Gruppen-Admin. Später Angemeldete lassen sich nachtragen.</small>
+    <div class="plist" style="margin-top:8px">${L.length ? L.map(x => `<div class="prow"><span><b>${esc(x.title)}</b><small>${x.k === 'eins' ? 'Einsatz' : 'Umzug'} · ${esc(dt(x.date))} · ${x.n} ${x.n === 1 ? 'Person' : 'Personen'} im Chat</small></span><button type="button" class="btn ${x.cid ? 'sec' : ''} sm" data-tk="${esc(x.k)}" data-ti="${esc(x.id)}" data-tn="${esc(x.title + ' ' + dt(x.date).replace(/^\S+\s/, ''))}" data-tc="${esc(x.cid)}">${x.cid ? 'Nachtragen' : 'Anlegen'}</button></div>`).join('') : '<p class="mut">Keine anstehenden Einsätze oder Umzüge.</p>'}</div>`, bx => {
+    bx.querySelectorAll('[data-tk]').forEach(x => x.onclick = () => {
+      const go = name => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: x.dataset.tk, id: x.dataset.ti, name }); toast(x.dataset.tc ? (r.added ? r.added + ' hinzugefügt.' : 'Alle sind schon dabei.') : 'Gruppe mit ' + r.n + ' Mitgliedern angelegt.'); let n = 0; const t = setInterval(() => { if (chatOf(r.cid) || ++n > 20) { clearInterval(t); if (chatOf(r.cid)) { S.view = 'chats'; openChat(r.cid); } } }, 300); }); };
+      if (x.dataset.tc) return go('');
+      sheet('Name der Gruppe', `<label for="tgN">Name</label><input id="tgN" maxlength="40" value="${esc(x.dataset.tn.slice(0, 40))}"><div class="btns"><button type="button" class="btn" id="tgGo">Gruppe anlegen</button></div>`, () => { $('tgGo').onclick = () => { const n = $('tgN').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); go(n); }; });
+    });
+  });
+}
+
 /* ---------- 5. Weiterleiten ---------- */
 function fwdDlg(m) {
   const L = Object.values(S.chatsAll).filter(c => canWrite(c) && !blockedByMe(c)).sort((a, b) => lastMs(b) - lastMs(a));
@@ -1674,9 +1756,12 @@ async function repAct(a, id) {
 }
 
 /* ---------- Später senden (chatSched/{id}; die Server-Funktion chatSchedSend schickt jede Minute fällige Nachrichten) ---------- */
-const schedOf = cid => (S.sched || []).filter(x => x.cid === cid);
+// Fällige Einträge: „wird gesendet …“; ist einer 3 Minuten nach der Zeit noch da (Verbindung hing), gilt er als gesendet und wird ausgeblendet
+const schedOf = cid => (S.sched || []).filter(x => x.cid === cid && (x.fail || x.at > Date.now() - 180000));
+setInterval(() => { if ((S.sched || []).some(x => !x.fail && x.at < Date.now() + 30000 && x.at > Date.now() - 240000)) render(); }, 20000);
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-function whenTxt(t) {
+function whenTxt(t, past) {
+  if (!past && t <= Date.now()) return 'wird gesendet …';
   const d = new Date(t), n = new Date(), tm = new Date(n); tm.setDate(n.getDate() + 1);
   const day = d.toDateString() === n.toDateString() ? 'heute' : d.toDateString() === tm.toDateString() ? 'morgen' : WD[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' + (d.getFullYear() !== n.getFullYear() ? d.getFullYear() : '');
   return day + ' um ' + hhmm(t);
@@ -1728,7 +1813,7 @@ function laterDlg(edit) {
 }
 function schedList() {
   const c = chatOf(S.cur); if (!c) return; const L = schedOf(c.id); if (!L.length) return closeSheet();
-  sheet('Geplante Nachrichten', `<div class="schl">${L.map(x => `<div class="it"><small class="mut"${x.fail ? ' style="color:#c0392b"' : ''}>${x.fail ? '⚠️ Nicht gesendet (' + esc(x.fail) + ') · war ' + whenTxt(x.at0 || x.t) : '🕓 ' + whenTxt(x.at)}</small><p>${esc(x.text)}</p>
+  sheet('Geplante Nachrichten', `<div class="schl">${L.map(x => `<div class="it"><small class="mut"${x.fail ? ' style="color:#c0392b"' : ''}>${x.fail ? '⚠️ Nicht gesendet (' + esc(x.fail) + ') · war ' + whenTxt(x.at0 || x.t, true) : '🕓 ' + whenTxt(x.at)}</small><p>${esc(x.text)}</p>
     <div class="row">${x.fail ? '' : `<button type="button" class="btn sec sm" data-sn="${esc(x.id)}">Jetzt senden</button><button type="button" class="btn sec sm" data-se="${esc(x.id)}">Ändern</button>`}<button type="button" class="btn dng sm" data-sd="${esc(x.id)}">Löschen</button></div></div>`).join('')}</div>`, bx => {
     const by = id => L.find(x => x.id === id);
     bx.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => run(async () => { await F.deleteDoc(F.doc(db, 'chatSched', b.dataset.sd)); setTimeout(schedList, 50); }, 'Gelöscht.'));
@@ -1787,7 +1872,17 @@ function chatInfo() {
   const cnt = c.type === 'chan' ? Object.values(S.dir).filter(d => c.grp === 'all' || d.grp === c.grp).length : c.type === 'ann' ? Object.keys(S.dir).length : (mem || []).length;
   let h = `<div class="cinfo">${chatAv(c, 64)}<b>${esc(chatName(c))}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
     <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
-    <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button></div>`;
+    <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button><button type="button" class="btn sec" id="ciClr">${svg(ICON.broom, 18)} Chat leeren</button></div>`;
+  if (c.type === 'dm') {
+    const e = c.eph || {}, q = c.ephAsk;
+    h += `<b class="lbl">${svg(ICON.timer, 16)} Selbstlöschende Nachrichten</b><small class="mut">${e.d ? 'An: Neue Nachrichten werden nach ' + KEEPN[e.d] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Aus: Nachrichten bleiben gespeichert.'} Ändern geht nur, wenn ${esc(dname(otherOf(c)))} zustimmt.</small>
+      ${q ? `<p class="mut">${q.by === uid() ? 'Dein Vorschlag „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ wartet auf Zustimmung.' : esc(dname(q.by)) + ' schlägt „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ vor – siehe oben im Chat.'}</p>` : ''}
+      <div class="btns"><select id="ciEph" aria-label="Speicherzeit vorschlagen" style="flex:1 1 160px">${[0, 86400000, 172800000, 604800000].map(v => `<option value="${v}"${v === (e.d || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Aus'}</option>`).join('')}</select><button type="button" class="btn sm" id="ciEphGo">Vorschlagen</button></div>`;
+  } else {
+    h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">${c.keep ? 'Nachrichten werden nach ' + KEEPN[c.keep] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Nachrichten bleiben gespeichert.'}${isMod() ? '' : ' Einstellen können die Moderatoren.'}</small>
+      ${isMod() ? `<div class="btns"><select id="ciKeep" aria-label="Speicherzeit" style="flex:1 1 160px">${KEEPS.map(v => `<option value="${v}"${v === (c.keep || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Unbegrenzt'}</option>`).join('')}</select></div>` : ''}`;
+    if (c.type === 'group' && c.src && isMod()) h += `<div class="btns"><button type="button" class="btn sec" id="ciSrc">${svg(ICON.cal, 18)} Neu Angemeldete hinzufügen</button></div>`;
+  }
   if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Sie erfahren es nicht direkt.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
@@ -1797,6 +1892,10 @@ function chatInfo() {
   sheet('Chat-Infos', h, () => {
     $('ciMute').onchange = () => { const on = $('ciMute').checked; F.setDoc(F.doc(db, 'chatState', uid()), { mute: { [c.id]: on } }, { merge: true }).then(() => toast(on ? 'Stummgeschaltet' : 'Benachrichtigungen an')).catch(e => toast('Fehler: ' + errMsg(e))); };
     $('ciMed').onclick = () => mediaView(c.id);
+    $('ciClr').onclick = () => clearDlg(c);
+    if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === ((c.eph || {}).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dname(otherOf(c)) + ' muss zustimmen.'); };
+    if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
+    if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
     if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; closeSheet(); blockSet(o, !bl); };
     document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { name: n }), 'Umbenannt.'); };
@@ -1886,7 +1985,7 @@ function listView() {
   if (!A.length) S.showArch = false;
   const L = (S.showArch ? A : All.filter(c => !arch[c.id])).sort((a, b) => ((pins[b.id] || 0) - (pins[a.id] || 0)) || lastMs(b) - lastMs(a));
   const archRow = A.length ? `<button type="button" class="arow" data-a="arch">${svg(S.showArch ? ICON.back : ICON.arch, 20)} ${S.showArch ? 'Zurück zu den Chats' : 'Archiviert'}<small>${S.showArch ? '' : A.length + (A.some(isUnread) ? ' · ungelesen' : '')}</small></button>` : '';
-  return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button></div></div>
+  return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button>${isMod() ? `<button type="button" class="btn sec" data-a="termGrp" role="menuitem">${svg(ICON.cal, 18)} Gruppe zu Termin</button>` : ''}</div></div>
     ${L.length || archRow ? '<div class="card cl">' + (S.showArch ? archRow : '') + L.map(chatRow).join('') + (S.showArch ? '' : archRow) + '</div>' : '<div class="card empty">' + (window.wexSleep ? wexSleep() : '') + 'Noch keine Chats. Tippe auf <b>＋ Neu</b>, um einem Mitglied zu schreiben oder eine Gruppe zu erstellen.</div>'}`;
 }
 function pmSet(on) { const p = $('pm'); if (!p) return; p.classList.toggle('open', on); p.querySelector('[data-a=pm]').setAttribute('aria-expanded', on ? 'true' : 'false'); }
@@ -1897,7 +1996,7 @@ function chatPane(host) {
   const c = chatOf(S.cur); if (!c) return;
   if (host.dataset.cid !== S.cur) {
     host.dataset.cid = S.cur; delete host.dataset.h;
-    host.innerHTML = `<section class="chat" aria-label="Chat"><div class="cbar" id="cBar"></div><div class="cpin" id="cPin"></div><div class="clist" id="cList" aria-live="polite"></div><div id="cFoot"></div></section>`;
+    host.innerHTML = `<section class="chat" aria-label="Chat"><div class="cbar" id="cBar"></div><div class="cpin" id="cPin"></div><div class="cpin ceph" id="cEph"></div><div class="clist" id="cList" aria-live="polite"></div><div id="cFoot"></div></section>`;
     $('cList').addEventListener('scroll', () => { const L = $('cList'); S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; });
     S.stick = true;
   }
@@ -1918,7 +2017,7 @@ function chatPane(host) {
     recUi();
   }
   const L = $('cList');
-  tickFill(c); pinFill(c); presListen(c);
+  tickFill(c); pinFill(c); ephFill(c); presListen(c);
   const lh = !S.msgsLoaded || S.msgCid !== S.cur ? '<div class="skel"><i></i><i></i></div>' : msgsHtml(c);
   if (L.dataset.h !== lh) {
     const oldH = L.scrollHeight, oldT = L.scrollTop, stick = S.stick !== false;
@@ -1950,10 +2049,11 @@ function sendText() {
   render();
 }
 function msgsHtml(c) {
-  if (!S.msgs.length) return `<div class="cempty">${c.type === 'ann' ? 'Noch keine Ankündigungen.' : 'Noch keine Nachrichten. Schreib die erste! 🐝'}</div>`;
+  const M = S.msgs.filter(m => msgVis(c, m));
+  if (!M.length) return `<div class="cempty">${c.type === 'ann' ? 'Noch keine Ankündigungen.' : 'Noch keine Nachrichten. Schreib die erste! 🐝'}</div>`;
   let h = S.more ? '<button type="button" class="btn sec sm older" data-a="older">Ältere Nachrichten laden</button>' : '', prev = null, pd = '';
   const grp = c.type !== 'dm';
-  S.msgs.forEach(m => {
+  M.forEach(m => {
     const t = ms(m.t) || Date.now(), d = new Date(t).toDateString();
     if (d !== pd) { h += `<div class="day">${dayLabel(t)}</div>`; pd = d; prev = null; }
     const me = m.by === uid(), cont = prev && prev.by === m.by && t - (ms(prev.t) || t) < 5 * 60e3;
@@ -1988,6 +2088,7 @@ function admView() {
   const chans = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann');
   let h = `<h2>Verwaltung</h2><p class="lead">${S.isSuper ? 'Kanäle und Moderatoren. Wer den Chat nutzen darf, gibst du in der Admin-App frei.' : 'Als Moderator schreibst du in „Ankündigungen“ und kannst Nachrichten in Kanälen für alle löschen (gedrückt halten).'}</p>`;
   h += repCard();
+  h += `<section class="card"><h3>Gruppen und Speicherzeit</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Gruppe für alle Angemeldeten eines Einsatzes oder Umzugs anlegen. Speicherzeit von Gruppen und Kanälen festlegen – Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.</p><div class="btns"><button type="button" class="btn" data-a="termGrp">${svg(ICON.cal, 18)} Gruppe zu Termin</button><button type="button" class="btn sec" data-a="keepDlg">${svg(ICON.timer, 18)} Speicherzeit</button></div></section>`;
   h += `<section class="card"><h3>Überblick</h3><p class="mut" style="margin:4px 0 0">${Object.keys(S.dir).length} Mitglieder im Chat · ${chans.length} Kanäle · ${mods.length} Moderatoren</p></section>`;
   if (!S.isSuper) return h;
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
@@ -2116,6 +2217,10 @@ document.addEventListener('click', async ev => {
     case 'recStop': recEnd('prev'); return;
     case 'recDel': if (player && playId === '__prev') { player.pause(); player = null; playId = ''; } S.recPrev = null; recUi(); return;
     case 'repDone': case 'repDel': repAct(a, id); return;
+    case 'termGrp': pmSet(false); termDlg(); return;
+    case 'keepDlg': keepDlg(); return;
+    case 'ephOk': ephAnswer(true); return;
+    case 'ephNo': ephAnswer(false); return;
     case 'arch': S.showArch = !S.showArch; render(); return;
     case 'unblock': blockSet(id, false); return;
     case 'replyX': S.reply = null; render(); return;
