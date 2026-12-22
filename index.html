@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -877,6 +877,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.10.0', ['Wer zu WexApps weitergeleitet wird und dort die Benachrichtigungen erlaubt hat, bekommt sie nur noch über WexApps. Ein- und ausschalten geht dann dort unter „Mein Konto“.']],
   ['1.9.0', ['Weiterleitung zu WexApps: Wen der Super-Admin dafür einstellt, der landet beim Öffnen automatisch in WexApps – dort ist diese App gleich offen.']],
   ['1.8.0', ['Neu unten in der Übersicht: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Verwaltung (nur Super-Admin): alle Chats auf einmal leeren oder löschen – Einzelchats, Gruppen und Kanäle einzeln wählbar.', 'Automatisches Backup jede Nacht (Server): Kanäle, Gruppen und Einstellungen. Private Nachrichten stehen nicht darin.']],
   ['1.7.5', ['Tastatur-Messwerte unter der Versionsnummer wieder entfernt (waren nur für die Fehlersuche).']],
@@ -2151,10 +2152,10 @@ async function wipeDlg() {
 /* ---------- Konto ---------- */
 function acctFill(b) {
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode(), nm = myName(), role = S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied';
-  const pOn = pushOn(), pOk = pushSupported();
+  const pHub = !!(window.wexHubPush && wexHubPush(uid())), pOn = pHub || pushOn(), pOk = pushSupported() && !pHub;
   b.innerHTML = `<div class="acct"><div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>
     <b class="lbl">Benachrichtigungen</b>
-    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>
     <b class="lbl">Privatsphäre</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
     ${Object.keys(S.state.block || {}).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
@@ -2226,7 +2227,7 @@ async function pushDisable(quiet) {
   } catch (e) { if (!quiet) toast('Fehler: ' + errMsg(e)); return false; }
 }
 // Beim Öffnen: Kennung auffrischen, wenn Push auf diesem Gerät schon erlaubt ist
-function pushAuto() { try { if (pushSupported() && Notification.permission === 'granted' && (localStorage.getItem(PT_KEY) || '').startsWith(uid() + ':')) pushRegister().catch(e => console.warn('push', e)); } catch (e) {} }
+function pushAuto() { try { if (window.wexHubPush && wexHubPush(uid())) return; /* Push läuft über WexApps */ if (pushSupported() && Notification.permission === 'granted' && (localStorage.getItem(PT_KEY) || '').startsWith(uid() + ':')) pushRegister().catch(e => console.warn('push', e)); } catch (e) {} }
 // Benachrichtigung angetippt (Service Worker meldet den Chat)
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@fb' && S.user) { if (FB_UI) FB_UI.open('mine'); return; } if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
 
