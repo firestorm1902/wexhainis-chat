@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -877,6 +877,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.10.1', ['Behoben: We(x) Chat und Stundentracker konnten sich auf demselben Handy gegenseitig die Push-Anmeldung löschen.']],
   ['1.10.0', ['Wer zu WexApps weitergeleitet wird und dort die Benachrichtigungen erlaubt hat, bekommt sie nur noch über WexApps. Ein- und ausschalten geht dann dort unter „Mein Konto“.']],
   ['1.9.0', ['Weiterleitung zu WexApps: Wen der Super-Admin dafür einstellt, der landet beim Öffnen automatisch in WexApps – dort ist diese App gleich offen.']],
   ['1.8.0', ['Neu unten in der Übersicht: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Verwaltung (nur Super-Admin): alle Chats auf einmal leeren oder löschen – Einzelchats, Gruppen und Kanäle einzeln wählbar.', 'Automatisches Backup jede Nacht (Server): Kanäle, Gruppen und Einstellungen. Private Nachrichten stehen nicht darin.']],
@@ -2191,20 +2192,26 @@ function devLabel() {
 }
 async function pushRegister() {
   if (!S.user || !active() || !pushSupported() || Notification.permission !== 'granted') return false;
-  const mm = await import(FB + 'firebase-messaging.js');
-  if (!(await mm.isSupported())) return false;
-  const reg = await navigator.serviceWorker.ready;
-  const tok = await mm.getToken(mm.getMessaging(F.getApp()), { vapidKey: PUSH_VAPID, serviceWorkerRegistration: reg });
-  if (!tok) return false;
-  const ref = F.doc(db, 'chatPushTokens', uid()), s = await F.getDoc(ref), old = s.exists() ? s.data() : {};
+  const reg = await navigator.serviceWorker.ready, me = uid();
+  const ref = F.doc(db, 'chatPushTokens', me), s = await F.getDoc(ref), old = s.exists() ? s.data() : {};
+  // Anmeldung ohne Messaging-SDK (wexPushTok in wex-base.js), sonst löscht es die Kennung des Stundentrackers (gleiche appId)
+  let last = null, prev = ''; try { last = JSON.parse(localStorage.getItem('wexchat_pushreg') || 'null'); const m = localStorage.getItem(PT_KEY) || ''; if (m.startsWith(me + ':')) prev = m.slice(me.length + 1); } catch (e) {}
+  let g;
+  try { g = await wexPushTok(reg, firebaseConfig, PUSH_VAPID, last && last.tok === prev && (old.tokens || []).includes(prev) ? last : null); }
+  catch (e) {   // Rückfall: bisheriger Weg über das SDK
+    console.warn('push direkt', e); const mm = await import(FB + 'firebase-messaging.js'); if (!(await mm.isSupported())) return false;
+    g = { tok: await mm.getToken(mm.getMessaging(F.getApp()), { vapidKey: PUSH_VAPID, serviceWorkerRegistration: reg }), ep: '', t: 0 };
+  }
+  const tok = g.tok; if (!tok) return false;
+  if (!S.user || uid() !== me) return false;
   const k = pKey(tok), have = (old.tokens || []).includes(tok) && old.devs && old.devs[k] && old.devs[k].n === devLabel();
   if (!have) {
-    const toks = [tok].concat((old.tokens || []).filter(x => x !== tok)).slice(0, 8), devs = {};
+    const toks = [tok].concat((old.tokens || []).filter(x => x !== tok && x !== prev)).slice(0, 8), devs = {};   // prev: bisherige Kennung dieses Geräts
     toks.forEach(x => { const kk = pKey(x); if (old.devs && old.devs[kk]) devs[kk] = old.devs[kk]; });
     devs[k] = { n: devLabel(), t: (old.devs && old.devs[k] && old.devs[k].t) || Date.now(), av: APP_VERSION };
     await F.setDoc(ref, { tokens: toks, t: Date.now(), devs });
   }
-  try { localStorage.setItem(PT_KEY, uid() + ':' + tok); } catch (e) {}
+  try { localStorage.setItem(PT_KEY, me + ':' + tok); localStorage.setItem('wexchat_pushreg', JSON.stringify({ tok, ep: g.ep, t: g.t })); } catch (e) {}
   return true;
 }
 async function pushEnable() {
@@ -2221,8 +2228,8 @@ async function pushDisable(quiet) {
       const tok = mark.slice(pre.length), ref = F.doc(db, 'chatPushTokens', uid()), s = await F.getDoc(ref);
       if (s.exists()) { const d = s.data(), devs = Object.assign({}, d.devs || {}); delete devs[pKey(tok)]; await F.setDoc(ref, { tokens: (d.tokens || []).filter(x => x !== tok), t: Date.now(), devs }); }
     }
-    localStorage.removeItem(PT_KEY);
-    try { const mm = await import(FB + 'firebase-messaging.js'); if (await mm.isSupported()) await mm.deleteToken(mm.getMessaging(F.getApp())); } catch (e) {}
+    localStorage.removeItem(PT_KEY); localStorage.removeItem('wexchat_pushreg');
+    try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}   // nur das eigene Abo, nicht das der anderen Apps
     return true;
   } catch (e) { if (!quiet) toast('Fehler: ' + errMsg(e)); return false; }
 }
