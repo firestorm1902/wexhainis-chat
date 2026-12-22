@@ -51,7 +51,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acct-row:not(:has(button:not([hidden]))){display:none}
 .hb.whoami{display:inline-flex;align-items:center;gap:7px;max-width:min(100%,360px);padding:4px 10px;font-size:.84rem}
 .av{--s:22px;width:var(--s);height:var(--s);flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--wy2);border:1px solid var(--wy);color:var(--ink);font-weight:700;font-size:calc(var(--s) * .42)}
-.av img{width:100%;height:100%;object-fit:cover}
+.av img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.imgv.avz img{border-radius:50%;width:min(86vw,420px);height:min(86vw,420px);object-fit:cover}
+.tk{display:inline-flex;vertical-align:-3px;margin-left:3px;color:var(--mu)}.tk svg{width:17px;height:13px}.tk.rd{color:#2a9df4}
+.msg.pic .tk{color:#fff}.msg.pic .tk.rd{color:#7cc8ff}
 .help h4{font:700 1rem Oswald,system-ui,sans-serif;margin:14px 0 4px}.help p,.help li{font-size:.92rem;margin:4px 0}.help ul{padding-left:20px;margin:4px 0}
 
 #themeBtn{display:inline-flex;align-items:center;gap:5px}#themeBtn svg{margin:0;flex:none}
@@ -585,7 +588,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -795,6 +798,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.4.0', ['Haken wie bei WhatsApp in Einzel- und Gruppenchats: ✓ gesendet, ✓✓ grau zugestellt (Push angekommen oder App geöffnet), ✓✓ blau gelesen (in Gruppen: von allen).', 'Profilbilder antippen = groß ansehen.']],
   ['1.3.0', ['Später senden: beim Schreiben erscheint die Uhr neben dem Feld – Zeit wählen (In 1 Stunde, Heute 18:00, Morgen 08:00, Montag 08:00 oder frei). Gesendet wird vom Server, auch wenn das Handy aus ist. Geplante Nachrichten sieht man über der Eingabe und kann sie ändern, sofort senden oder löschen.', 'Bearbeitete Nachrichten ersetzen die Push-Benachrichtigung still mit dem neuen Text (wenn noch ungelesen).']],
   ['1.2.0', ['Standort teilen (Knopf neben der Kamera): aktuellen Standort senden oder Live-Standort für 15 Min., 1 Std. oder 8 Std. – wird aktualisiert, solange die App beim Teilenden offen ist. Kartenvorschau (OpenStreetMap), Tippen öffnet Google Maps / Apple Karten.']],
   ['1.1.0', ['Sprachnachrichten mit 1×, 1,5× oder 2× abspielen (Knopf neben der Dauer, wird gemerkt).', 'Eigene Nachrichten 15 Minuten lang bearbeiten (gedrückt halten → Bearbeiten); erscheint als „bearbeitet“.', 'Nachricht nach rechts wischen = direkt darauf antworten.']],
@@ -862,7 +866,7 @@ function sync() {
   setTimeout(() => pushAuto(), 1500);
   const go = new URLSearchParams(location.search).get('go'); if (go) { S.cur = go; history.replaceState(null, '', location.pathname); }
 }
-function mergeChats() { S.chatsAll = Object.assign({}, S.chatsF, S.chatsA); render(); }
+function mergeChats() { S.chatsAll = Object.assign({}, S.chatsF, S.chatsA); render(); markDlv(); }
 // Eigenen Eintrag im Chat-Verzeichnis aktuell halten (Name und Gruppe wie im Profil)
 let dirDone = '';
 function dirSelf() {
@@ -922,6 +926,7 @@ function markRead() {
   readT[cid] = Date.now(); const v = Math.max(Date.now(), last);
   S.state.read = Object.assign({}, S.state.read, { [cid]: v });
   F.setDoc(F.doc(db, 'chatState', uid()), { read: { [cid]: v } }, { merge: true }).catch(e => console.warn('gelesen', e));
+  if ((c.type === 'dm' || c.type === 'group') && (c.members || []).includes(uid()) && ((c.rd || {})[uid()] || 0) < last) F.updateDoc(F.doc(db, 'chats', cid), { ['rd.' + uid()]: v }).catch(e => console.warn('gelesen (Haken)', e));
 }
 
 /* ---------- Senden ---------- */
@@ -1210,6 +1215,43 @@ function liveBar(c) {
   return `<div class="lshare">${svg(ICON.pin, 16)}<span>Du teilst deinen Live-Standort bis ${hhmm(x.until)}</span><button type="button" data-a="lstop" data-id="${esc(x.mid)}">Beenden</button></div>`;
 }
 
+/* ---------- Haken wie bei WhatsApp (nur Einzel- und Gruppenchats) ----------
+   chats/{cid}.dl.{uid} = zugestellt (App hat den Chat geladen oder Push kam an), rd.{uid} = gelesen.
+   ✓ gesendet · ✓✓ grau = bei allen angekommen · ✓✓ blau = von allen gelesen */
+const TK1 = '<svg viewBox="0 0 17 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l3.6 3.6L12.5 3"/></svg>';
+const TK2 = '<svg viewBox="0 0 17 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7l3.6 3.6L11.5 3M8.2 10.4l.2.2L15.5 3"/></svg>';
+function tickOf(c, t) {
+  const oth = (c.members || []).filter(u => u !== uid()); if (!oth.length || !t) return 1;
+  const rd = c.rd || {}, dl = c.dl || {};
+  if (oth.every(u => (rd[u] || 0) >= t)) return 3;
+  if (oth.every(u => Math.max(rd[u] || 0, dl[u] || 0) >= t)) return 2;
+  return 1;
+}
+function tickFill(c) {
+  const L = $('cList'); if (!L || !c || (c.type !== 'dm' && c.type !== 'group')) return;
+  requestAnimationFrame(() => L.querySelectorAll('.tk[data-t]').forEach(e => {
+    const k = tickOf(c, +e.dataset.t), v = String(k); if (e.dataset.k === v) return;
+    e.dataset.k = v; e.innerHTML = k === 1 ? TK1 : TK2; e.classList.toggle('rd', k === 3);
+    e.setAttribute('aria-label', k === 3 ? 'gelesen' : k === 2 ? 'zugestellt' : 'gesendet'); e.title = e.getAttribute('aria-label');
+  }));
+}
+// Zugestellt melden: neue Nachrichten in meinen Einzel-/Gruppenchats sind bei mir angekommen
+const dlvT = {};
+function markDlv() {
+  if (!S.user || !db) return; const me = uid();
+  Object.values(S.chatsAll || {}).forEach(c => {
+    if ((c.type !== 'dm' && c.type !== 'group') || !c.last || c.last.by === me || !(c.members || []).includes(me)) return;
+    const t = lastMs(c); if (!t || Math.max((c.dl || {})[me] || 0, (c.rd || {})[me] || 0) >= t) return;
+    if (dlvT[c.id] && Date.now() - dlvT[c.id] < 8000) return; dlvT[c.id] = Date.now();
+    F.updateDoc(F.doc(db, 'chats', c.id), { ['dl.' + me]: Math.max(Date.now(), t) }).catch(e => console.warn('zugestellt', e));
+  });
+}
+// Profilbild antippen → groß anzeigen
+document.addEventListener('click', e => {
+  const im = e.target.closest && e.target.closest('.av img'); if (!im || !im.src) return;
+  e.preventDefault(); e.stopPropagation(); imgView(im.src); const v = document.querySelector('.imgv:last-of-type'); if (v) v.classList.add('avz');
+}, true);
+
 /* ---------- Später senden (chatSched/{id}; die Server-Funktion chatSchedSend schickt jede Minute fällige Nachrichten) ---------- */
 const schedOf = cid => (S.sched || []).filter(x => x.cid === cid);
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -1447,10 +1489,11 @@ function chatPane(host) {
     recUi();
   }
   const L = $('cList');
+  tickFill(c);
   const lh = !S.msgsLoaded || S.msgCid !== S.cur ? '<div class="skel"><i></i><i></i></div>' : msgsHtml(c);
   if (L.dataset.h !== lh) {
     const oldH = L.scrollHeight, oldT = L.scrollTop, stick = S.stick !== false;
-    L.dataset.h = lh; L.innerHTML = lh; mediaFill(L);
+    L.dataset.h = lh; L.innerHTML = lh; mediaFill(L); L.dataset.tk = '';
     if (stick) toBottom(); else if (S.older) { L.scrollTop = oldT + (L.scrollHeight - oldH); }
     S.older = false;
     if (player && playId) { const v = L.querySelector('.vo[data-media="' + CSS.escape(playId) + '"]'); if (v) { v.classList.add('on'); v.querySelector('button').innerHTML = svg(ICON.pause, 18); } }
@@ -1495,7 +1538,7 @@ function msgsHtml(c) {
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
-    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}">${esc(m.name)}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : ''}</span>${rx}</div>`;
+    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}">${esc(m.name)}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
     prev = m;
   });
   return h;

@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const CACHE = 'wexchat-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
@@ -16,6 +16,9 @@ self.addEventListener('push', event => {
   let p = {};
   try { p = event.data ? event.data.json() : {}; } catch (e) { try { p = { body: event.data.text() }; } catch (e2) {} }
   const n = p.data || p.notification || p;
+  // Zugestellt-Haken: Empfang an den Server melden (functions/chat.js → chatDlv)
+  const dlv = n.dlv ? fetch('https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatDlv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: n.dlv, c: n.go || '' }) }).catch(() => {}) : null;
+  if (dlv) event.waitUntil(dlv);
   event.waitUntil(self.registration.showNotification(n.title || 'We(x) Chat', { body: n.body || '', tag: n.tag || 'chat', renotify: n.silent !== '1', silent: n.silent === '1', data: { go: n.go || '' },
     icon: new URL('icon-192.png?v=1', self.registration.scope).href, badge: new URL('badge-96.png?v=1', self.registration.scope).href }));
 });
