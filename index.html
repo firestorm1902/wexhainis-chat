@@ -356,6 +356,30 @@ img.mi.full{filter:none;aspect-ratio:auto;max-height:340px}
 /* Suche */
 .srl{display:flex;flex-direction:column;gap:2px;margin-top:10px;max-height:60vh;overflow:auto}.srl button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 6px;border-radius:10px;font:inherit;display:flex;gap:10px;align-items:center}.srl button:hover{background:var(--wy2)}
 .srl .sx{flex:1;min-width:0}.srl small{display:block;color:var(--mu);font-size:.74rem}.srl mark{background:color-mix(in srgb,var(--wy) 55%,transparent);color:inherit;border-radius:3px}
+.fwd{font-size:.74rem;color:var(--mu);font-style:italic;margin:0 0 2px;display:flex;align-items:center;gap:4px}
+/* Link-Vorschau */
+.lpc{display:flex;gap:8px;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:10px;overflow:hidden;margin:2px 0 4px;max-width:min(320px,70vw)}
+.lpc img{flex:none;width:72px;height:72px;object-fit:cover;background:var(--line)}.lpc span{display:flex;flex-direction:column;min-width:0;padding:6px 8px 6px 0}.lpc:not(:has(img)) span{padding-left:10px}
+.lpc b{font-size:.84rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lpc small{font-size:.74rem;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lpc i{font-style:normal;font-size:.68rem;color:var(--mu);}
+.lpv{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0 / .16);display:flex;align-items:center;gap:6px;padding:6px;z-index:5}.lpv .lpc{flex:1;margin:0;max-width:none;background:transparent}
+.lpv>button{flex:none;border:0;background:transparent;color:var(--mu);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+/* Sprachnachricht: Vorschau vor dem Senden */
+.recp{display:none;flex:1;align-items:center;gap:8px;min-height:44px}.cin.preview .recp{display:flex}.cin.preview textarea,.cin.preview [data-a=photo],.cin.preview [data-a=more],.cin.preview [data-a=later],.cin.preview #cMic{display:none}.cin.preview #cGo{display:flex}
+.recp .vo{flex:1;min-width:0}
+.recb .rstop{border:0;background:transparent;color:#e23b2e;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
+/* Mehrere Fotos */
+.mph{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-bottom:10px}.mph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+/* Medien */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}.mgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--line);cursor:zoom-in}
+.seg3{display:flex;gap:6px;margin-bottom:10px}.seg3 button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px;font-weight:700}.seg3 button.on{background:var(--wy);border-color:var(--wy);color:#141414}
+/* Liste: angeheftet / archiviert */
+.crow .cpn{color:var(--mu);display:inline-flex;margin-left:4px;vertical-align:-2px}
+.arow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:12px 14px;font:inherit;font-weight:700;border-top:1px solid var(--line)}.arow small{margin-left:auto;color:var(--mu);font-weight:400}
+/* Nachrichten-Info, Meldungen, Blockiert */
+.minf h4{margin:12px 0 4px;display:flex;align-items:center;gap:6px}.minf p{margin:0;color:var(--mu)}
+.blk{padding:12px;text-align:center;background:var(--card);border-top:1px solid var(--line);font-size:.9rem}.blk button{margin-top:6px}
+.rep{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.rep.done{opacity:.6}.rep p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.rep small{color:var(--mu)}
+.cbar .ti small.on{color:#7ee08a}
 .lhd{display:flex;align-items:center;gap:8px}.lhd h2{flex:1}.sbt{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
 .schb{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;font-size:.84rem;text-align:left}.schb b{flex:1}.schb.bad{color:#c0392b}
 .schl{display:flex;flex-direction:column;gap:8px}.schl .it{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.schl .it p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.schl .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -412,7 +436,7 @@ html.fx-off .rdot{animation:none}
 <p class="foot" id="foot"></p>
 
 <nav id="nav" data-wexnav aria-label="Hauptmenü" hidden></nav>
-<input type="file" id="picIn" accept="image/*" hidden aria-hidden="true">
+<input type="file" id="picIn" accept="image/*" multiple hidden aria-hidden="true">
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
 
@@ -610,7 +634,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -629,6 +653,12 @@ const ICON = {
   bell: 'M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',
   mute: 'M13.7 21a2 2 0 01-3.4 0M18.6 13A17.9 17.9 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M1 1l22 22',
   plus: 'M12 5v14M5 12h14',
+  fwd: 'M15 5l6 6-6 6M21 11H9a6 6 0 00-6 6v2',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  block: 'M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8',
+  arch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+  img: 'M4 5h16v14H4zM4 15l5-5 5 5 2-2 4 4M15 9.5a1 1 0 100-.01',
+  stop: 'M7 7h10v10H7z',
   poll: 'M5 20V10M12 20V4M19 20v-7',
   search: 'M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM21 21l-5.2-5.2',
   pinp: 'M9 4h6l-1 6 4 3v2h-5v6l-1 1-1-1v-6H6v-2l4-3z',
@@ -824,6 +854,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.6.0', ['Weiterleiten (gedrückt halten → Weiterleiten, bis zu 10 Chats).', 'Online-Status, „zuletzt online“ und „schreibt …“ im Chat-Kopf – unter Konto → Privatsphäre abschaltbar.', 'Nachrichten-Info: wer eine eigene Nachricht gelesen hat bzw. sie bekommen hat.', 'Chats oben anheften (bis 3) und archivieren: Chat in der Liste gedrückt halten.', 'Link-Vorschau mit Titel, Text und Bild beim Schreiben und in der Nachricht.', 'Sprachnachricht vor dem Senden anhören: während der Aufnahme ⏹ drücken.', 'Mehrere Fotos auf einmal senden (bis 10).', 'Medien und Links eines Chats (Chat-Infos).', 'Melden (an die Moderatoren, mit Grund) und Blockieren im Einzelchat; Moderatoren bearbeiten Meldungen unter Verwaltung.']],
   ['1.5.0', ['Umfragen (＋ → Umfrage): Frage mit 2–12 Antworten, Einfach- oder Mehrfachauswahl, Ergebnis mit Balken, „Stimmen ansehen“, beenden durch Ersteller oder Moderatoren.', '@Erwähnungen in Gruppen und Kanälen: @ tippen, Person wählen. Erwähnte bekommen die Push auch bei stummgeschaltetem Chat.', 'Nachrichten anheften (gedrückt halten → Anheften): Leiste oben im Chat, Tippen springt hin. Einzelchat: beide, Gruppe: Gruppen-Admins, Kanäle: Moderatoren.', 'Suche: 🔍 in der Liste (Chats, Kanäle, Personen) und im Chat (letzte 1000 Nachrichten, Tippen springt hin).', 'Standort jetzt unter ＋.']],
   ['1.4.0', ['Haken wie bei WhatsApp in Einzel- und Gruppenchats: ✓ gesendet, ✓✓ grau zugestellt (Push angekommen oder App geöffnet), ✓✓ blau gelesen (in Gruppen: von allen).', 'Profilbilder antippen = groß ansehen.']],
   ['1.3.0', ['Später senden: beim Schreiben erscheint die Uhr neben dem Feld – Zeit wählen (In 1 Stunde, Heute 18:00, Morgen 08:00, Montag 08:00 oder frei). Gesendet wird vom Server, auch wenn das Handy aus ist. Geplante Nachrichten sieht man über der Eingabe und kann sie ändern, sofort senden oder löschen.', 'Bearbeitete Nachrichten ersetzen die Push-Benachrichtigung still mit dem neuen Text (wenn noch ungelesen).']],
@@ -868,7 +899,7 @@ let syncKey = '';
 function sync() {
   const key = S.user && S.meLoaded && S.supChecked && active() ? S.user.uid + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === syncKey) return;
-  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched'].forEach(stop); syncKey = key; S.sched = [];
+  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres'].forEach(stop); syncKey = key; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
   if (!key) return;
   const me = S.user.uid, docs = s => { const o = {}; s.docs.forEach(d => { o[d.id] = Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })); }); return o; };
   const fail = n => e => { console.warn(n, e); S.err = n + ': ' + errMsg(e); render(); };
@@ -879,10 +910,11 @@ function sync() {
   // Super-Admin sieht alle Vereinskanäle (auch die Kanäle anderer Gruppen)
   if (S.isSuper) unsub.cSup = F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('type', 'in', ['chan', 'ann'])), s => { Object.assign(S.chatsF, docs(s)); mergeChats(); }, () => {});
   unsub.dir = F.onSnapshot(F.collection(db, 'chatDir'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.dir = o; S.dirLoaded = true; dirSelf(); render(); }, fail('Mitglieder'));
-  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; render(); }, () => {});
+  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; if (isMod() !== !!unsub.reps) repListen(); render(); }, () => {});
   unsub.grp = F.onSnapshot(F.doc(db, 'config', 'groups'), s => { const d = s.exists() ? s.data() : null; S.groups = d && Array.isArray(d.list) ? d.list : []; render(); if (S.isSuper) ensureChannels(); }, () => {});
+  repListen();
   unsub.sched = F.onSnapshot(F.query(F.collection(db, 'chatSched'), F.where('by', '==', me)), s => { S.sched = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.fail ? a.at0 : a.at) - (b.fail ? b.at0 : b.at)); render(); }, e => console.warn('chatSched', e));
-  unsub.st = F.onSnapshot(F.doc(db, 'chatState', me), s => { const d = s.exists() ? s.data() : {}; S.state = { read: d.read || {}, mute: d.mute || {} }; S.stateLoaded = true; render(); }, () => { S.stateLoaded = true; render(); });
+  unsub.st = F.onSnapshot(F.doc(db, 'chatState', me), s => { const d = s.exists() ? s.data() : {}; S.state = { read: d.read || {}, mute: d.mute || {}, pin: d.pin || {}, arch: d.arch || {}, block: d.block || {}, hide: !!d.hide }; S.stateLoaded = true; render(); }, () => { S.stateLoaded = true; render(); });
   let forceSeen = null;
   unsub.app = F.onSnapshot(F.doc(db, 'config', 'chatapp'), s => {
     const v = (s.exists() && +s.data().force) || 0;
@@ -891,7 +923,7 @@ function sync() {
   }, () => {});
   seenLast = 0; seenPing();
   setTimeout(() => pushAuto(), 1500);
-  const go = new URLSearchParams(location.search).get('go'); if (go) { S.cur = go; history.replaceState(null, '', location.pathname); }
+  const go = new URLSearchParams(location.search).get('go'); if (go) { if (go === '@adm') S.view = 'adm'; else S.cur = go; history.replaceState(null, '', location.pathname); }
 }
 function mergeChats() { S.chatsAll = Object.assign({}, S.chatsF, S.chatsA); render(); markDlv(); }
 // Eigenen Eintrag im Chat-Verzeichnis aktuell halten (Name und Gruppe wie im Profil)
@@ -927,6 +959,7 @@ function seenPing(off) {
   F.setDoc(F.doc(db, 'chatseen', S.user.uid), { open: F.serverTimestamp(), on, v: APP_VERSION, cur: on && S.cur ? S.cur : '' }, { merge: true }).catch(e => console.warn('Online-Status', e));
 }
 setInterval(() => { if (!document.hidden) seenPing(); }, 60000);
+setTimeout(() => presPing(), 4000);
 document.addEventListener('visibilitychange', () => { seenLast = 0; seenPing(document.hidden); if (!document.hidden) markRead(); });
 addEventListener('pagehide', () => seenPing(true));
 
@@ -958,7 +991,7 @@ function markRead() {
 
 /* ---------- Senden ---------- */
 async function sendMsg(kind, data = {}) {
-  const cid = S.cur, c = chatOf(cid); if (!c) throw userErr('Chat nicht gefunden.');
+  const cid = data.cid || S.cur, c = chatOf(cid); if (!c) throw userErr('Chat nicht gefunden.');
   if (!canWrite(c)) throw userErr('Hier schreiben nur die Moderatoren.');
   const ref = data.id ? F.doc(db, 'chats', cid, 'msgs', data.id) : F.doc(F.collection(db, 'chats', cid, 'msgs')), b = F.writeBatch(db);
   const m = { by: uid(), name: myName(), t: F.serverTimestamp(), kind, text: (data.text || '').slice(0, 4000) };
@@ -968,12 +1001,18 @@ async function sendMsg(kind, data = {}) {
   if (data.loc) Object.assign(m, data.loc);
   if (data.poll) Object.assign(m, data.poll);
   if (data.men && data.men.length) m.men = data.men.slice(0, 50);
-  if (S.reply) { m.reply = { id: S.reply.id, name: S.reply.name, text: S.reply.text.slice(0, 200), kind: S.reply.kind }; S.reply = null; }
+  if (data.fwd) m.fwd = true;
+  if (data.lp) m.lp = data.lp;
+  if (S.reply && !data.cid) { m.reply = { id: S.reply.id, name: S.reply.name, text: S.reply.text.slice(0, 200), kind: S.reply.kind }; S.reply = null; }
   b.set(ref, m);
   b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: kindTxt(kind, m.text, m.dur, !!m.until).slice(0, 120), kind, mid: ref.id } });
-  S.stick = true;
+  if (!data.cid || data.cid === S.cur) S.stick = true;
   const p = b.commit(); hap(8);
-  p.catch(e => { console.warn('Senden', e); toast('Nicht gesendet: ' + errMsg(e)); });
+  p.catch(async e => {
+    // Wiederholter Schreibversuch nach Verbindungsabbruch: die Nachricht ist schon gespeichert → keine Fehlermeldung
+    if (e && e.code === 'permission-denied') { const g = await F.getDoc(ref).catch(() => null); if (g && g.exists() && g.data().by === uid()) return; }
+    console.warn('Senden', e); toast(c.type === 'dm' && e && e.code === 'permission-denied' ? 'Nicht gesendet – diese Person nimmt gerade keine Nachrichten von dir an.' : 'Nicht gesendet: ' + errMsg(e));
+  });
   return p;
 }
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10))).map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 20);
@@ -1008,10 +1047,12 @@ async function recStart() {
   mr.onstop = async () => {
     const r = S.rec; S.rec = null; st.getTracks().forEach(t => t.stop()); clearInterval(recT); recUi();
     if (!r || !r.send) return;
+    const prev = r.send === 'prev';
     const dur = (Date.now() - r.t0) / 1000; if (dur < 1) return toast('Zu kurz – zum Aufnehmen antippen, zum Senden „Senden“ drücken.');
     const blob = new Blob(parts, { type: mr.mimeType || mime || 'audio/webm' });
     const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
     if (data.length > 950000) return toast('Die Aufnahme ist zu groß. Bitte kürzer aufnehmen.');
+    if (prev) { S.recPrev = { data, dur }; recUi(); return; }
     sendMsg('voice', { media: newId(), blob: data, dur }).catch(() => {});
   };
   mr.start(1000); hap(15); recUi();
@@ -1019,7 +1060,10 @@ async function recStart() {
 }
 let recT = 0;
 function recEnd(send) { if (!S.rec) return; S.rec.send = send; try { S.rec.mr.stop(); } catch (e) {} }
-function recUi() { const c = $('cIn'); if (c) c.classList.toggle('recording', !!S.rec); const t = $('recT'); if (t && !S.rec) t.textContent = '0:00'; }
+function recUi() {
+  const c = $('cIn'); if (c) { c.classList.toggle('recording', !!S.rec); c.classList.toggle('preview', !!S.recPrev && !S.rec); }
+  const rp = $('recP'); if (rp) rp.innerHTML = S.recPrev ? `<button type="button" class="cbt" data-a="recDel" aria-label="Aufnahme löschen">${svg(ICON.trash, 22)}</button><div class="vo" data-media="__prev" data-dur="${Math.round(S.recPrev.dur)}"><button type="button" data-a="play" aria-label="Anhören">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(S.recPrev.dur)}</small></div>` : '';
+  if (c) c.classList.toggle('typed', !S.rec && !S.recPrev && !!($('cTx') && $('cTx').value.trim())); const t = $('recT'); if (t && !S.rec) t.textContent = '0:00'; }
 
 /* Medien (Foto, Sprachnachricht) nachladen: aus chatMedia/{id}, im Speicher gemerkt */
 const MEDIA = {}, mWait = {};
@@ -1048,7 +1092,7 @@ async function play(btn) {
   const box = btn.closest('.vo'), id = box.dataset.media;
   if (player && playId === id) { if (player.paused) player.play(); else player.pause(); return; }
   if (player) { player.pause(); player = null; }
-  const u = await mediaGet(id).catch(() => ''); if (!u) return toast('Sprachnachricht nicht mehr verfügbar.');
+  const u = id === '__prev' ? (S.recPrev || {}).data : await mediaGet(id).catch(() => ''); if (!u) return toast('Sprachnachricht nicht mehr verfügbar.');
   player = new Audio(u); playId = id; player.playbackRate = vRate; player.onloadedmetadata = () => { if (player) player.playbackRate = vRate; };
   const sync = () => { document.querySelectorAll('.vo').forEach(v => { const on = v.dataset.media === playId && player && !player.paused; v.classList.toggle('on', on); v.querySelector('button').innerHTML = svg(on ? ICON.pause : ICON.play, 18); if (v.dataset.media === playId && player) { const d = player.duration && isFinite(player.duration) ? player.duration : +v.dataset.dur || 1; v.querySelector('.vb i').style.width = Math.min(100, player.currentTime / d * 100) + '%'; } }); };
   player.ontimeupdate = sync; player.onplay = sync; player.onpause = sync;
@@ -1063,7 +1107,7 @@ function msgMenu(mid) {
   hap(12);
   const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c), pinned = c.pin && c.pin.mid === m.id;
   sheet('Nachricht', `<div class="emo" role="group" aria-label="Reagieren">${EMO.map(e => `<button type="button" data-re="${e}" class="${mine === e ? 'on' : ''}" aria-label="Reagieren mit ${e}">${e}</button>`).join('')}</div>
-    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
+    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
     ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dname(u))).join(' · ')}</p>` : ''}`, b => {
     b.querySelectorAll('[data-re]').forEach(x => x.onclick = () => { closeSheet(); react(m, x.dataset.re); });
     b.querySelectorAll('[data-ma]').forEach(x => x.onclick = async () => {
@@ -1071,6 +1115,9 @@ function msgMenu(mid) {
       if (a === 'reply') startReply(m);
       if (a === 'edit') startEdit(m);
       if (a === 'pin') pinSet(pinned ? null : m);
+      if (a === 'fwd') fwdDlg(m);
+      if (a === 'info') msgInfo(m);
+      if (a === 'rep') reportDlg(m);
       if (a === 'pclose') { if (await ask('Umfrage beenden?', 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt sichtbar.', 'Beenden')) run(() => F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', m.id), { closed: true }), 'Umfrage beendet.'); }
       if (a === 'copy') { try { await navigator.clipboard.writeText(m.text); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
       if (a === 'del') { if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
@@ -1107,13 +1154,21 @@ function react(m, e) {
 }
 async function delMsg(m) {
   const cid = S.cur, c = chatOf(cid), b = F.writeBatch(db);
-  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
+  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), fwd: F.deleteField(), lp: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
   if (c && c.pin && c.pin.mid === m.id) F.updateDoc(F.doc(db, 'chats', cid), { pin: F.deleteField() }).catch(() => {});
   if (m.until) livesSet(lives().filter(y => y.mid !== m.id));
   if (m.media) b.delete(F.doc(db, 'chatMedia', m.media));
   if (c && c.last && c.last.mid === m.id && canWrite(c)) b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: '🚫 Nachricht gelöscht', kind: 'text', mid: m.id } });
   await b.commit();
 }
+// Gedrückt halten / Rechtsklick auf einer Chat-Zeile → Anheften, Archivieren, Stumm
+(function () {
+  let t = 0, x = 0, y = 0, el = null;
+  document.addEventListener('pointerdown', e => { const r = e.target.closest('.crow[data-id]'); if (!r || e.button || e.target.closest('.av img')) return; el = r; x = e.clientX; y = e.clientY; clearTimeout(t); t = setTimeout(() => { if (el) { S.lpAt = Date.now(); rowMenu(el.dataset.id); el = null; } }, 480); });
+  document.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x, e.clientY - y) > 10) { clearTimeout(t); el = null; } });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { clearTimeout(t); el = null; }));
+  document.addEventListener('contextmenu', e => { const r = e.target.closest('.crow[data-id]'); if (!r) return; e.preventDefault(); clearTimeout(t); el = null; S.lpAt = Date.now(); rowMenu(r.dataset.id); });
+})();
 // Gedrückt halten (450 ms) auf einer Nachricht
 (function () {
   let t = 0, x = 0, y = 0, el = null;
@@ -1420,6 +1475,204 @@ async function chatSearch() {
   });
 }
 
+/* ---------- 5. Weiterleiten ---------- */
+function fwdDlg(m) {
+  const L = Object.values(S.chatsAll).filter(c => canWrite(c) && !blockedByMe(c)).sort((a, b) => lastMs(b) - lastMs(a));
+  sheet('Weiterleiten an …', `<input id="fwQ" type="search" placeholder="Chat suchen" aria-label="Chat suchen"><div class="plist" id="fwL" style="max-height:50vh;overflow:auto;margin-top:8px">${L.map(c => `<label class="prow" data-n="${esc(chatName(c).toLowerCase())}">${chatAv(c, 34)}<span><b>${esc(chatName(c))}</b></span><input type="checkbox" data-fw="${esc(c.id)}"></label>`).join('')}</div><button type="button" class="btn" id="fwGo" style="width:100%;margin-top:10px">${svg(ICON.fwd, 18)} Senden</button>`, bx => {
+    $('fwQ').oninput = () => { const q = $('fwQ').value.trim().toLowerCase(); bx.querySelectorAll('#fwL .prow').forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); }); };
+    $('fwGo').onclick = () => {
+      const to = [...bx.querySelectorAll('[data-fw]:checked')].map(x => x.dataset.fw).slice(0, 10); if (!to.length) return toast('Bitte mindestens einen Chat wählen.');
+      closeSheet();
+      run(async () => {
+        let blob = '';
+        if (m.kind === 'img' || m.kind === 'voice') { blob = await mediaGet(m.media).catch(() => ''); if (!blob) throw userErr('Das Foto bzw. die Sprachnachricht ist nicht mehr verfügbar.'); }
+        for (const cid of to) {
+          const d = { cid, fwd: true, text: m.text || '' };
+          if (m.kind === 'img') Object.assign(d, { media: newId(), blob, thumb: m.thumb || '' });
+          if (m.kind === 'voice') Object.assign(d, { media: newId(), blob, dur: m.dur || 0 });
+          if (m.kind === 'loc') d.loc = { lat: m.lat, lng: m.lng, acc: m.acc || 0 };
+          if (m.kind === 'poll') d.poll = { opts: (m.opts || []).slice(), multi: !!m.multi };
+          if (m.kind === 'text' && m.lp) d.lp = m.lp;
+          await sendMsg(m.kind, d);
+        }
+      }, to.length === 1 ? 'Weitergeleitet an ' + chatName(chatOf(to[0])) + '.' : 'An ' + to.length + ' Chats weitergeleitet.');
+    };
+  });
+}
+
+/* ---------- 6. Online-Status: chatPres/{uid} = { t (Server-Zeit), off } – „schreibt …“: chats/{cid}.ty.{uid} (nur Mitglieder sehen es) ---------- */
+const presOn = () => !S.state.hide;
+let presLast = 0, presKey = '', typLast = 0, typCid = '';
+function presPing(off) {
+  if (!S.user || !syncKey || !db || !presOn()) return;
+  const now = Date.now(); if (!off && now - presLast < 50000) return; presLast = now;
+  F.setDoc(F.doc(db, 'chatPres', uid()), { t: F.serverTimestamp(), off: !!off || document.hidden }).catch(e => console.warn('Online', e));
+}
+setInterval(() => { if (!document.hidden) presPing(); }, 30000);
+document.addEventListener('visibilitychange', () => { presLast = 0; presPing(document.hidden); });
+addEventListener('pagehide', () => presPing(true));
+function typing(on) {
+  if (!S.user || !presOn() || !S.cur) return;
+  const c = chatOf(S.cur); if (!c || (c.type !== 'dm' && c.type !== 'group')) return;
+  const t = $('cTx'), has = on && t && t.value.trim(), now = Date.now();
+  if (has && typCid === S.cur && now - typLast < 3500) return;
+  if (!has && !typCid) return;
+  const cid = has ? S.cur : typCid; typLast = now; typCid = has ? S.cur : '';
+  F.updateDoc(F.doc(db, 'chats', cid), { ['ty.' + uid()]: has ? now : 0 }).catch(() => {});
+}
+function presListen(c) {
+  const k = presOn() && c && c.type === 'dm' ? c.id : '';
+  if (k === presKey) return; presKey = k; stop('pres'); S.pres = {};
+  if (!k) return;
+  const o = otherOf(c);
+  unsub.pres = F.onSnapshot(F.doc(db, 'chatPres', o), d => { if (d.exists()) S.pres[o] = d.data({ serverTimestamps: 'estimate' }); else delete S.pres[o]; render(); }, () => {});
+}
+const isTyping = (u, cid) => { const c = chatOf(cid), t = c && (c.ty || {})[u]; return !!(t && Date.now() - t < 7000); };
+setInterval(() => { const c = S.cur && chatOf(S.cur); if (c && presOn() && Object.entries(c.ty || {}).some(([u, t]) => u !== uid() && t && Date.now() - t < 9000)) render(); }, 2000);
+function subTxt(c) {
+  const base = c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? (c.members || []).length + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal';
+  if (presOn() && (c.type === 'dm' || c.type === 'group')) {
+    const ty = (c.members || []).filter(u => u !== uid() && isTyping(u, c.id));
+    if (ty.length) return `<small class="on">${c.type === 'dm' ? 'schreibt …' : esc(ty.map(u => dname(u).split(' ')[0]).join(', ')) + (ty.length > 1 ? ' schreiben …' : ' schreibt …')}</small>`;
+    if (c.type === 'dm') {
+      const p = (S.pres || {})[otherOf(c)], t = p && ms(p.t);
+      if (p && !p.off && t && Date.now() - t < 90000) return '<small class="on">online</small>';
+      if (t) { const d = new Date(t), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1); return `<small>zuletzt online ${d.toDateString() === n.toDateString() ? 'heute' : d.toDateString() === y.toDateString() ? 'gestern' : d.getDate() + '.' + (d.getMonth() + 1) + '.'} um ${hhmm(t)}${muted(c.id) ? ' · stumm' : ''}</small>`; }
+    }
+  }
+  return `<small>${base}${muted(c.id) ? ' · stumm' : ''}</small>`;
+}
+function presSet(on) {
+  F.setDoc(F.doc(db, 'chatState', uid()), { hide: !on }, { merge: true }).then(async () => {
+    S.state.hide = !on; presKey = ''; stop('pres'); S.pres = {};
+    if (!on) await F.deleteDoc(F.doc(db, 'chatPres', uid())).catch(() => {}); else { presLast = 0; presPing(); }
+    toast(on ? 'Online-Status an' : 'Online-Status aus'); render();
+  }).catch(e => toast('Fehler: ' + errMsg(e)));
+}
+
+/* ---------- 7. Nachrichten-Info (Einzel- und Gruppenchat) ---------- */
+function msgInfo(m) {
+  const c = chatOf(S.cur); if (!c) return; const t = ms(m.t), oth = (c.members || []).filter(u => u !== uid()), rd = c.rd || {}, dl = c.dl || {};
+  const R = oth.filter(u => (rd[u] || 0) >= t), D = oth.filter(u => !R.includes(u) && (dl[u] || 0) >= t), P = oth.filter(u => !R.includes(u) && !D.includes(u));
+  const row = (L, ic, ttl) => `<h4>${ic} ${ttl} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dname(u))).join(', ') : '–'}</p>`;
+  sheet('Nachrichten-Info', `<p class="mut" style="margin:0 0 4px">${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 120))}</p><small class="mut">Gesendet ${t ? new Date(t).toLocaleDateString('de-DE') + ' um ' + hhmm(t) : ''}</small><div class="minf">${row(R, '<span class="tk rd">' + TK2 + '</span>', 'Gelesen')}${row(D, '<span class="tk">' + TK2 + '</span>', 'Zugestellt')}${row(P, '<span class="tk">' + TK1 + '</span>', 'Noch nicht zugestellt')}</div>`);
+}
+
+/* ---------- 8. Chats anheften / archivieren (chatState.pin {cid: Zeit}, arch {cid: true}) ---------- */
+function rowMenu(cid) {
+  const c = chatOf(cid); if (!c) return; hap(12);
+  const pn = !!(S.state.pin || {})[cid], ar = !!(S.state.arch || {})[cid], mu = muted(cid), pv = c.type === 'dm' || c.type === 'group';
+  sheet(chatName(c), `<div class="mact"><button type="button" class="btn sec" id="rmPin">${svg(ICON.pinp, 18)} ${pn ? 'Lösen' : 'Oben anheften'}</button>${pv ? `<button type="button" class="btn sec" id="rmArch">${svg(ICON.arch, 18)} ${ar ? 'Zurückholen' : 'Archivieren'}</button>` : ''}<button type="button" class="btn sec" id="rmMute">${svg(ICON.mute, 18)} ${mu ? 'Ton an' : 'Stummschalten'}</button>${isUnread(c) ? `<button type="button" class="btn sec" id="rmRead">${svg('M5 12l4 4 10-10', 18)} Als gelesen markieren</button>` : ''}</div>`, () => {
+    const st = (o, t) => { closeSheet(); F.setDoc(F.doc(db, 'chatState', uid()), o, { merge: true }).then(() => toast(t)).catch(e => toast('Fehler: ' + errMsg(e))); };
+    $('rmPin').onclick = () => { if (!pn && Object.keys(S.state.pin || {}).filter(k => S.chatsAll[k]).length >= 3) { closeSheet(); return toast('Höchstens 3 Chats anheften.'); } st({ pin: { [cid]: pn ? F.deleteField() : Date.now() } }, pn ? 'Gelöst.' : 'Angeheftet.'); };
+    if ($('rmArch')) $('rmArch').onclick = () => st({ arch: { [cid]: ar ? F.deleteField() : true } }, ar ? 'Zurückgeholt.' : 'Archiviert.');
+    $('rmMute').onclick = () => st({ mute: { [cid]: !mu } }, mu ? 'Benachrichtigungen an' : 'Stummgeschaltet');
+    if ($('rmRead')) $('rmRead').onclick = () => st({ read: { [cid]: Math.max(Date.now(), lastMs(c)) } }, 'Gelesen.');
+  });
+}
+
+/* ---------- 9. Link-Vorschau (Server-Funktion chatLink holt Titel, Beschreibung, Bild) ---------- */
+const LINK_FN = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatLink';
+S.lp = null; S.lpX = ''; const LPC = {}; let lpT = 0;
+const urlIn = v => { const mm = String(v || '').match(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/i); return mm ? mm[0] : ''; };
+function lpHtml(p, noLink) {
+  let host = ''; try { host = new URL(p.u).hostname.replace(/^www\./, ''); } catch (e) {}
+  const inner = `${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span><i>${esc(p.s || host)}</i><b>${esc(p.t || host)}</b>${p.d ? `<small>${esc(p.d)}</small>` : ''}</span>`;
+  return noLink ? `<div class="lpc">${inner}</div>` : `<a class="lpc" href="${esc(p.u)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+}
+function lpInput() {
+  clearTimeout(lpT); const t = $('cTx'); if (!t) return; const u = urlIn(t.value);
+  if (!u) return lpClear();
+  if (S.lp && S.lp.u === u) return; if (S.lpX === u) return;
+  lpT = setTimeout(async () => {
+    let p = LPC[u];
+    if (p === undefined) { try { const tok = await S.user.getIdToken(); const r = await fetch(LINK_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ u }) }); p = r.ok ? await r.json() : null; } catch (e) { p = null; } LPC[u] = p && p.t ? p : null; p = LPC[u]; }
+    if (!p || urlIn($('cTx') && $('cTx').value) !== u) return;
+    S.lp = Object.assign({ u }, p); lpShow();
+  }, 700);
+}
+function lpShow() {
+  let el = $('lpV'); if (!S.lp) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'lpV'; el.className = 'lpv'; $('cFoot') && $('cFoot').append(el); el.addEventListener('click', e => { if (e.target.closest('[data-lpx]')) { S.lpX = S.lp ? S.lp.u : ''; lpClear(); } }); }
+  el.innerHTML = lpHtml(S.lp, true) + `<button type="button" data-lpx aria-label="Vorschau entfernen">${svg(ICON.x, 16)}</button>`;
+}
+function lpClear() { clearTimeout(lpT); S.lp = null; const el = $('lpV'); if (el) el.remove(); }
+
+/* ---------- 11. Mehrere Fotos ---------- */
+async function photosDlg(files) {
+  if (files.length > 10) { toast('Höchstens 10 Fotos auf einmal – die ersten 10 werden genommen.'); files = files.slice(0, 10); }
+  toast('Fotos werden vorbereitet …');
+  let L; try { L = await Promise.all(files.map(imgPrep)); } catch (e) { return toast(e.userMsg || 'Fehler: ' + errMsg(e)); }
+  sheet(L.length + ' Fotos senden', `<div class="mph">${L.map(p => `<img src="${p.blob}" alt="">`).join('')}</div><label for="phCap">Bildunterschrift zum ersten Foto (optional)</label><input id="phCap" maxlength="500"><div class="btns"><button type="button" class="btn" id="phGo">${L.length} Fotos senden</button></div>`, () => {
+    $('phGo').onclick = async () => { const cap = $('phCap').value.trim(); closeSheet(); for (let i = 0; i < L.length; i++) { try { await sendMsg('img', { media: newId(), blob: L[i].blob, thumb: L[i].thumb, text: i ? '' : cap }); } catch (e) { break; } } };
+  });
+}
+
+/* ---------- 12. Medien und Links eines Chats ---------- */
+async function mediaView(cid) {
+  sheet('Medien und Links', '<p class="mut">Lädt …</p>');
+  let all; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(600))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(m => !m.del); } catch (e) { return sheet('Medien und Links', '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'); }
+  const im = all.filter(m => m.kind === 'img'), ln = all.filter(m => m.kind === 'text' && urlIn(m.text));
+  const show = tab => {
+    const b = $('mB') && $('mB').querySelector('.sh'); if (!b) return;
+    b.innerHTML = `<div class="seg3"><button type="button" data-tb="i" class="${tab === 'i' ? 'on' : ''}">Fotos · ${im.length}</button><button type="button" data-tb="l" class="${tab === 'l' ? 'on' : ''}">Links · ${ln.length}</button></div>` +
+      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(m.name || '')}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
+        : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(m.name || '')} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
+    b.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => show(x.dataset.tb));
+    b.querySelectorAll('[data-mm]').forEach(x => { mediaGet(x.dataset.mm).then(u => { if (u) { x.src = u; x.dataset.full = '1'; } }).catch(() => {}); x.onclick = () => { if (x.dataset.full) imgView(x.src); else toast('Foto lädt noch …'); }; });
+  };
+  show('i');
+}
+
+/* ---------- 14. Melden und Blockieren ---------- */
+const isBlocked = u => !!(S.state.block || {})[u];
+const blockedByMe = c => !!c && c.type === 'dm' && isBlocked(otherOf(c));
+function blockSet(u, on) {
+  F.setDoc(F.doc(db, 'chatState', uid()), { block: { [u]: on ? true : F.deleteField() } }, { merge: true }).then(() => toast(on ? dname(u) + ' blockiert.' : dname(u) + ' freigegeben.')).catch(e => toast('Fehler: ' + errMsg(e)));
+}
+const REP_WHY = [['beleidigung', 'Beleidigung oder Belästigung'], ['spam', 'Spam oder Werbung'], ['unangemessen', 'Unangemessener Inhalt'], ['sonst', 'Etwas anderes']];
+function reportDlg(m) {
+  const c = chatOf(S.cur); if (!c) return;
+  const priv = c.type === 'dm' || c.type === 'group';
+  sheet('Nachricht melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(m.name || dname(m.by))}</b>: „${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 160))}“</p>
+    <div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div>
+    <label for="rpN">Hinweis für die Moderatoren (optional)</label><textarea id="rpN" rows="2" maxlength="500"></textarea>
+    <small class="mut">${priv ? 'Die Moderatoren sehen nur diese eine Nachricht – nicht den restlichen Chat.' : 'Die Moderatoren sehen die Meldung und können die Nachricht löschen.'}</small>
+    <div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>
+    ${c.type === 'dm' && !isBlocked(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b></span></label>` : ''}`, bx => {
+    $('rpGo').onclick = () => {
+      const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(), blk = $('rpB') && $('rpB').checked;
+      closeSheet();
+      run(async () => {
+        await F.setDoc(F.doc(F.collection(db, 'chatReports')), { by: uid(), name: myName(), cid: S.cur, ctype: c.type, cname: c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? ('Gruppe „' + chatName(c) + '“').slice(0, 60) : chatName(c).slice(0, 60), mid: m.id, who: m.by, whoName: (m.name || dname(m.by)).slice(0, 40), kind: m.kind, text: kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 1000), reason: why, note: note.slice(0, 500), t: Date.now(), done: false });
+        if (blk) blockSet(m.by, true);
+      }, 'Gemeldet. Die Moderatoren schauen es sich an.');
+    };
+  });
+}
+function repListen() {
+  stop('reps'); S.reps = [];
+  if (!isMod()) return;
+  unsub.reps = F.onSnapshot(F.query(F.collection(db, 'chatReports'), F.orderBy('t', 'desc'), F.limit(100)), s => { S.reps = s.docs.map(d => Object.assign({ id: d.id }, d.data())); render(); }, e => console.warn('Meldungen', e));
+}
+function repCard() {
+  const L = S.reps || [], open = L.filter(x => !x.done);
+  return `<section class="card"><h3>Meldungen${open.length ? ' · ' + open.length + ' offen' : ''}</h3>${L.length ? L.slice(0, 30).map(x => `<div class="rep${x.done ? ' done' : ''}"><small>${esc(x.name || '')} meldet · ${esc((REP_WHY.find(w => w[0] === x.reason) || [, x.reason])[1])} · ${new Date(x.t).toLocaleDateString('de-DE')} ${hhmm(x.t)}</small><p><b>${esc(x.whoName || '')}</b> in ${esc(x.cname || '')}: „${esc(x.text || '')}“</p>${x.note ? `<small>Hinweis: ${esc(x.note)}</small>` : ''}
+    <div class="btns">${x.done ? `<small>Erledigt${x.doneName ? ' von ' + esc(x.doneName) : ''}</small>` : `<button type="button" class="btn sec sm" data-a="repDone" data-id="${esc(x.id)}">Erledigt</button>${(x.ctype === 'chan' || x.ctype === 'ann') && S.chatsAll[x.cid] ? `<button type="button" class="btn dng sm" data-a="repDel" data-id="${esc(x.id)}">Nachricht löschen</button>` : ''}`}</div></div>`).join('') : '<p class="mut" style="margin:4px 0 0">Keine Meldungen.</p>'}</section>`;
+}
+async function repAct(a, id) {
+  const x = (S.reps || []).find(y => y.id === id); if (!x) return;
+  if (a === 'repDel') {
+    if (!await ask('Nachricht löschen?', 'Die Nachricht von ' + (x.whoName || '') + ' wird für alle durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return;
+    return run(async () => {
+      const ref = F.doc(db, 'chats', x.cid, 'msgs', x.mid), g = await F.getDoc(ref);
+      if (g.exists() && !g.data().del) { const m = Object.assign({ id: x.mid }, g.data()), keep = S.cur; S.cur = x.cid; try { await delMsg(m); } finally { S.cur = keep; } }
+      await F.updateDoc(F.doc(db, 'chatReports', id), { done: true, doneBy: uid(), doneName: myName(), doneT: Date.now() });
+    }, 'Gelöscht und erledigt.');
+  }
+  run(() => F.updateDoc(F.doc(db, 'chatReports', id), { done: true, doneBy: uid(), doneName: myName(), doneT: Date.now() }), 'Erledigt.');
+}
+
 /* ---------- Später senden (chatSched/{id}; die Server-Funktion chatSchedSend schickt jede Minute fällige Nachrichten) ---------- */
 const schedOf = cid => (S.sched || []).filter(x => x.cid === cid);
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -1533,7 +1786,9 @@ function chatInfo() {
   const adm = isGrpAdm(c), mem = c.type === 'group' ? (c.members || []) : c.type === 'dm' ? c.members : null;
   const cnt = c.type === 'chan' ? Object.values(S.dir).filter(d => c.grp === 'all' || d.grp === c.grp).length : c.type === 'ann' ? Object.keys(S.dir).length : (mem || []).length;
   let h = `<div class="cinfo">${chatAv(c, 64)}<b>${esc(chatName(c))}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
-    <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>`;
+    <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
+    <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button></div>`;
+  if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Sie erfahren es nicht direkt.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="40" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
@@ -1541,6 +1796,8 @@ function chatInfo() {
   }
   sheet('Chat-Infos', h, () => {
     $('ciMute').onchange = () => { const on = $('ciMute').checked; F.setDoc(F.doc(db, 'chatState', uid()), { mute: { [c.id]: on } }, { merge: true }).then(() => toast(on ? 'Stummgeschaltet' : 'Benachrichtigungen an')).catch(e => toast('Fehler: ' + errMsg(e))); };
+    $('ciMed').onclick = () => mediaView(c.id);
+    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; closeSheet(); blockSet(o, !bl); };
     document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { name: n }), 'Umbenannt.'); };
     if ($('ciAdd')) $('ciAdd').onclick = () => sheet('Mitglieder hinzufügen', searchBox + peopleList(c.members, true) + '<div class="btns"><button type="button" class="btn" id="gAddGo">Speichern</button></div>', b => {
@@ -1554,7 +1811,7 @@ function chatInfo() {
 
 /* ---------- Anzeige ---------- */
 function openChat(cid) { S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
-function closeChat() { if (!isPC() && history.state && history.state.chat) { history.back(); return; } S.cur = null; msgStop(); seenLast = 0; seenPing(); render(); }
+function closeChat() { if (!isPC() && history.state && history.state.chat) { history.back(); return; } typing(false); S.cur = null; presListen(null); msgStop(); seenLast = 0; seenPing(); render(); }
 function render() {
   const app = $('app'), nav = $('nav'), R = document.documentElement;
   whoRender(); badgeSet();
@@ -1568,7 +1825,7 @@ function render() {
   if (S.view === 'adm' && !isMod()) S.view = 'chats';
   if (S.cur && !chatOf(S.cur) && S.loadedA) S.cur = null;   // z. B. Gruppe verlassen oder gelöscht
   const t = unreadTotals();
-  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ['konto', 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, 0]] : []);
+  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ['konto', 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
   const navHtml = tabs.map(([k, l, ic, n]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   if (nav.dataset.h !== navHtml) { const pill = document.getElementById('navpill'); nav.dataset.h = navHtml; nav.innerHTML = navHtml; if (pill) nav.prepend(pill); navPill(); }
   R.dataset.view = S.view;
@@ -1616,7 +1873,7 @@ function gateHtml() {
 }
 function chatRow(c) {
   const un = isUnread(c) ? unreadCount(c) : 0, mu = muted(c.id);
-  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${esc(chatName(c))}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
+  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${esc(chatName(c))}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
 }
 function listView() {
   if (S.view === 'chan') {
@@ -1624,9 +1881,13 @@ function listView() {
       .sort((a, b) => (a.type === 'ann' ? -2 : a.grp === 'all' ? -1 : 0) - (b.type === 'ann' ? -2 : b.grp === 'all' ? -1 : 0) || chatName(a).localeCompare(chatName(b), 'de'));
     return `<div class="lhd"><h2>Kanäle</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><p class="lead">Ankündigungen des Vereins, alle Mitglieder und deine Gruppe.</p>${L.length ? '<div class="card cl">' + L.map(chatRow).join('') + '</div>' : `<div class="card empty">Noch keine Kanäle.${S.isSuper ? '<div class="btns" style="justify-content:center"><button type="button" class="btn sm" data-a="chanMake">Kanäle anlegen</button></div>' : ' Der Verein legt sie gleich an.'}</div>`}`;
   }
-  const L = Object.values(S.chatsAll).filter(c => c.type === 'dm' || c.type === 'group').sort((a, b) => lastMs(b) - lastMs(a));
+  const pins = S.state.pin || {}, arch = S.state.arch || {};
+  const All = Object.values(S.chatsAll).filter(c => c.type === 'dm' || c.type === 'group'), A = All.filter(c => arch[c.id]);
+  if (!A.length) S.showArch = false;
+  const L = (S.showArch ? A : All.filter(c => !arch[c.id])).sort((a, b) => ((pins[b.id] || 0) - (pins[a.id] || 0)) || lastMs(b) - lastMs(a));
+  const archRow = A.length ? `<button type="button" class="arow" data-a="arch">${svg(S.showArch ? ICON.back : ICON.arch, 20)} ${S.showArch ? 'Zurück zu den Chats' : 'Archiviert'}<small>${S.showArch ? '' : A.length + (A.some(isUnread) ? ' · ungelesen' : '')}</small></button>` : '';
   return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button></div></div>
-    ${L.length ? '<div class="card cl">' + L.map(chatRow).join('') + '</div>' : '<div class="card empty">' + (window.wexSleep ? wexSleep() : '') + 'Noch keine Chats. Tippe auf <b>＋ Neu</b>, um einem Mitglied zu schreiben oder eine Gruppe zu erstellen.</div>'}`;
+    ${L.length || archRow ? '<div class="card cl">' + (S.showArch ? archRow : '') + L.map(chatRow).join('') + (S.showArch ? '' : archRow) + '</div>' : '<div class="card empty">' + (window.wexSleep ? wexSleep() : '') + 'Noch keine Chats. Tippe auf <b>＋ Neu</b>, um einem Mitglied zu schreiben oder eine Gruppe zu erstellen.</div>'}`;
 }
 function pmSet(on) { const p = $('pm'); if (!p) return; p.classList.toggle('open', on); p.querySelector('[data-a=pm]').setAttribute('aria-expanded', on ? 'true' : 'false'); }
 document.addEventListener('click', e => { const p = $('pm'); if (p && p.classList.contains('open') && !e.target.closest('#pm')) pmSet(false); }, true);
@@ -1640,24 +1901,24 @@ function chatPane(host) {
     $('cList').addEventListener('scroll', () => { const L = $('cList'); S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; });
     S.stick = true;
   }
-  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b><small>${c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? (c.members || []).length + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal'}${muted(c.id) ? ' · stumm' : ''}</small></button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
+  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
   if ($('cBar').dataset.h !== bar) { $('cBar').dataset.h = bar; $('cBar').innerHTML = bar; }
-  const foot = canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
+  const foot = blockedByMe(c) ? 'blk' : canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
   const F0 = $('cFoot');
   if (F0.dataset.k !== foot) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
-    F0.innerHTML = canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
+    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dname(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
       <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto senden">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
       <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
-      <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button></div>
+      <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button><button type="button" class="rstop" data-a="recStop" aria-label="Aufnahme beenden und anhören">${svg(ICON.stop, 22)}</button></div><div class="recp" id="recP"></div>
       <button type="button" class="cbt go" id="cGo" data-a="send" aria-label="Senden">${svg(ICON.send)}</button><button type="button" class="cbt go" id="cMic" data-a="mic" aria-label="Sprachnachricht aufnehmen">${svg(ICON.mic)}</button></div>`
       : '<div class="ro">Hier schreiben nur die Moderatoren.</div>';
-    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', () => { txSize(); menInput(); }); $('cTx').addEventListener('keydown', menKey); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
+    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', () => { txSize(); menInput(); lpInput(); typing(true); }); $('cTx').addEventListener('keydown', menKey); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
     recUi();
   }
   const L = $('cList');
-  tickFill(c); pinFill(c);
+  tickFill(c); pinFill(c); presListen(c);
   const lh = !S.msgsLoaded || S.msgCid !== S.cur ? '<div class="skel"><i></i><i></i></div>' : msgsHtml(c);
   if (L.dataset.h !== lh) {
     const oldH = L.scrollHeight, oldT = L.scrollTop, stick = S.stick !== false;
@@ -1683,9 +1944,9 @@ function sendText() {
   const t = $('cTx'); if (!t) return; const v = t.value.trim();
   if (S.edit) { if (!v && S.edit.kind === 'text') return; t.value = ''; txSize(); return editMsg(v); }
   if (!v) return;
-  const men = menCollect(v);
-  t.value = ''; txSize(); t.focus(); menClose();
-  sendMsg('text', { text: v, men }).catch(() => {});
+  const men = menCollect(v), lp = S.lp && S.lp.u && v.includes(S.lp.u) ? S.lp : null;
+  t.value = ''; txSize(); t.focus(); menClose(); lpClear(); typing(false);
+  sendMsg('text', { text: v, men, lp: lp ? { u: lp.u, t: lp.t || '', d: lp.d || '', i: lp.i || '', s: lp.s || '' } : null }).catch(() => {});
   render();
 }
 function msgsHtml(c) {
@@ -1699,6 +1960,8 @@ function msgsHtml(c) {
     let body = '';
     if (m.del) body = '<div class="tx">🚫 Nachricht gelöscht</div>';
     else {
+      if (m.fwd) body += `<div class="fwd">${svg(ICON.fwd, 13)} Weitergeleitet</div>`;
+      if (m.lp && m.lp.u) body += lpHtml(m.lp);
       if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(m.reply.name)}</b>${esc(m.reply.text)}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
@@ -1724,6 +1987,7 @@ function admView() {
   const mods = (S.cfg.admins || []).filter(u => S.dir[u]);
   const chans = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann');
   let h = `<h2>Verwaltung</h2><p class="lead">${S.isSuper ? 'Kanäle und Moderatoren. Wer den Chat nutzen darf, gibst du in der Admin-App frei.' : 'Als Moderator schreibst du in „Ankündigungen“ und kannst Nachrichten in Kanälen für alle löschen (gedrückt halten).'}</p>`;
+  h += repCard();
   h += `<section class="card"><h3>Überblick</h3><p class="mut" style="margin:4px 0 0">${Object.keys(S.dir).length} Mitglieder im Chat · ${chans.length} Kanäle · ${mods.length} Moderatoren</p></section>`;
   if (!S.isSuper) return h;
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
@@ -1739,6 +2003,9 @@ function acctFill(b) {
   b.innerHTML = `<div class="acct"><div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>
     <b class="lbl">Benachrichtigungen</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>
+    <b class="lbl">Privatsphäre</b>
+    <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
+    ${Object.keys(S.state.block || {}).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
     <b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
     <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -1749,6 +2016,8 @@ function acctFill(b) {
     <div class="btns" style="margin-top:16px"><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
   b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
   b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); b.querySelectorAll('[data-fx]').forEach(y => y.classList.toggle('on', y === x)); });
+  $('presSw').onchange = () => presSet($('presSw').checked);
+  b.querySelectorAll('[data-ub]').forEach(x => x.onclick = () => blockSet(x.dataset.ub, false));
   $('vmA11y').onchange = () => { vmSet('a11y', $('vmA11y').checked); toast('Barrierefreie Ansicht ' + ($('vmA11y').checked ? 'an' : 'aus')); };
   b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
   $('pushSw').onchange = async () => { const on = $('pushSw').checked; const ok = on ? await pushEnable() : await pushDisable(); $('pushSw').checked = pushOn(); if (ok) toast(on ? 'Benachrichtigungen an' : 'Benachrichtigungen aus'); };
@@ -1807,7 +2076,7 @@ async function pushDisable(quiet) {
 // Beim Öffnen: Kennung auffrischen, wenn Push auf diesem Gerät schon erlaubt ist
 function pushAuto() { try { if (pushSupported() && Notification.permission === 'granted' && (localStorage.getItem(PT_KEY) || '').startsWith(uid() + ':')) pushRegister().catch(e => console.warn('push', e)); } catch (e) {} }
 // Benachrichtigung angetippt (Service Worker meldet den Chat)
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click', async ev => {
@@ -1822,7 +2091,7 @@ document.addEventListener('click', async ev => {
       toast('Falls es das Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.'); return;
     }
     case 'logout': if (!await ask('Abmelden', 'Wirklich abmelden?', 'Abmelden', true)) return; await byeAnim(myName(), () => F.signOut(auth)); return;
-    case 'open': openChat(id); return;
+    case 'open': if (Date.now() - (S.lpAt || 0) < 700) return; openChat(id); return;
     case 'back': closeChat(); return;
     case 'info': chatInfo(); return;
     case 'pm': pmSet(!$('pm').classList.contains('open')); return;
@@ -1844,6 +2113,11 @@ document.addEventListener('click', async ev => {
     case 'lstop': liveStop(b.dataset.id); return;
     case 'mic': recStart(); return;
     case 'recX': recEnd(false); return;
+    case 'recStop': recEnd('prev'); return;
+    case 'recDel': if (player && playId === '__prev') { player.pause(); player = null; playId = ''; } S.recPrev = null; recUi(); return;
+    case 'repDone': case 'repDel': repAct(a, id); return;
+    case 'arch': S.showArch = !S.showArch; render(); return;
+    case 'unblock': blockSet(id, false); return;
     case 'replyX': S.reply = null; render(); return;
     case 'editX': S.edit = null; if ($('cTx')) { $('cTx').value = ''; txSize(); } render(); return;
     case 'older': S.lim += 40; S.older = true; S.stick = false; msgListen(); return;
@@ -1858,8 +2132,11 @@ document.addEventListener('click', async ev => {
   }
 });
 // Senden-Knopf statt Mikrofon, sobald etwas eingetippt ist; „Senden“ während der Aufnahme schickt die Sprachnachricht
-document.addEventListener('click', e => { if (S.rec && e.target.closest('#cGo')) { e.stopImmediatePropagation(); recEnd(true); } }, true);
-$('picIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) photoDlg(f); });
+document.addEventListener('click', e => {
+  if (S.rec && e.target.closest('#cGo')) { e.stopImmediatePropagation(); recEnd(true); return; }
+  if (S.recPrev && e.target.closest('#cGo')) { e.stopImmediatePropagation(); const x = S.recPrev; S.recPrev = null; if (player && playId === '__prev') { player.pause(); player = null; playId = ''; } recUi(); sendMsg('voice', { media: newId(), blob: x.data, dur: x.dur }).catch(() => {}); }
+}, true);
+$('picIn').addEventListener('change', e => { const L = [...(e.target.files || [])]; if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); });
 document.addEventListener('submit', async ev => {
   ev.preventDefault();
   if (ev.target.id === 'login') {
