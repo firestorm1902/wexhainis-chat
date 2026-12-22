@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -877,6 +877,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.9.0', ['Weiterleitung zu WexApps: Wen der Super-Admin dafür einstellt, der landet beim Öffnen automatisch in WexApps – dort ist diese App gleich offen.']],
   ['1.8.0', ['Neu unten in der Übersicht: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Verwaltung (nur Super-Admin): alle Chats auf einmal leeren oder löschen – Einzelchats, Gruppen und Kanäle einzeln wählbar.', 'Automatisches Backup jede Nacht (Server): Kanäle, Gruppen und Einstellungen. Private Nachrichten stehen nicht darin.']],
   ['1.7.5', ['Tastatur-Messwerte unter der Versionsnummer wieder entfernt (waren nur für die Fehlersuche).']],
   ['1.7.4', ['iPhone in WexApps: Nachrichten und Eingabefeld bleiben beim Tippen sichtbar (die verschobene Seite wird zurückgeholt, Tastatur sicherer erkannt).']],
@@ -917,7 +918,7 @@ async function initFirebase() {
     S.authKnown = true; Object.keys(unsub).forEach(stop); syncKey = ''; msgStop();
     Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, chatsA: {}, chatsF: {}, chatsAll: {}, dir: {}, dirLoaded: false, cfg: {}, state: { read: {}, mute: {} }, stateLoaded: false, cur: null, err: '' });
     footRender(); render(); if (!u) return;
-    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
+    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubGo && wexHubGo(S.me)) return; S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
     let sup = false;
     try { await F.getDoc(F.doc(db, 'supercheck', 'x')); sup = true; } catch (e) { sup = false; }
     if (S.user !== u) return;
