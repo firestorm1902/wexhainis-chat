@@ -1,0 +1,37 @@
+# Hinweise für Claude
+
+- Einzeldatei-App (`index.html` + `sw.js`). Bei jeder Änderung `APP_VERSION` in `index.html` und `VERSION` in `sw.js` hochzählen.
+- Firestore-Regeln liegen NICHT hier: maßgeblich ist `firestore.rules` im Repo `firestorm1902/wexhainis-stundentracker` (Abschnitt „We(x) Chat“: `chats`, `chats/*/msgs`, `chatMedia`, `chatState`, `chatDir`, `chatcfg`, `chatseen`, `chatPushTokens`). Nach Änderungen identisch in alle drei App-Repos committen; veröffentlicht wird automatisch.
+- Push: Server-Funktion `chatPush` in `wexhainis-strichliste/functions/chat.js` (Push-Liste in der Admin-App mitpflegen).
+- Datenmodell: siehe Kommentar oben im `<script type="module">` von `index.html`. Fotos und Sprachnachrichten liegen verkleinert als data:-URL in `chatMedia/{id}` (kein Firebase Storage). Einzel- und Gruppenchats lesen nur ihre Mitglieder (auch nicht der Super-Admin).
+- Zugang: `users/{uid}.chat == true` (Admin-App, Schieberegler). Die Admin-App schreibt dabei auch `chatDir/{uid}`.
+
+## Gemeinsame Bausteine (WexCore)
+
+Gemeinsamer Code aller Apps liegt **nur** im Ordner `core/` des Repos `wexhainis-stundentracker` (Beschreibung: `core/README.md`):
+- `wex-core.css` – gemeinsames Design (schlafende Wespe, Haken, Mülleimer, Ladeleiste, Einhand-Knopf …), per `<link>` vor dem App-CSS.
+- `wex-base.js` – Hilfsfunktionen (`fxMode`/`fxSet`/`FXL`/`RM`, `hap`, `checkPop`, `binDrop`, `collapseRow`, `lastRow`, `byeAnim`, `softReload`, `ZW`/`zwRun`, `confetti`, `planeFly`, `handMode`, `wexEgg`, Wischgesten auf Zeilen, Knopf-Rückmeldung), vor dem App-Modul geladen. Die App gibt dafür `toast` (und falls vorhanden `dndOn`, `viewSig`, `themeFlip`, `titleBreak`) über `window` frei.
+- `wex-core.js` – Bewegung, App-Gefühl (`wexAF`), Strich-Icons, Menüwechsel, Login-Intro (`wexIntro`), Gesten; Einstellungen je App in `window.WEX_CORE`.
+
+Diese Funktionen nicht wieder in die App kopieren oder neu deklarieren (doppelte `const`/`let` brechen die Seite). Änderungen im Kern abwärtskompatibel halten und in allen vier Apps testen.
+
+## Versionen, Verlauf und neue Apps (gilt für jede Wex-App)
+
+- Jede App hat eine sichtbare Versionsnummer (`APP_VERSION`) und einen Versionsverlauf (`CHANGELOG`, neueste Version oben). Bei jeder Änderung einen Eintrag ergänzen. Den Verlauf sieht nur der Super-Admin (Tippen auf die Versionsnummer).
+- Jede neue App muss in der Admin-App (`wexhainis-admin`) unter „Versionen & Update erzwingen“ erscheinen. Dafür braucht es:
+  - in der neuen App: `{app}seen/{uid}` mit `{ open: serverTimestamp, on, v: APP_VERSION }` schreiben und `config/{app}app.force` beobachten (bei Änderung neu laden);
+  - in `firestore.rules`: eine Regel für `{app}seen`;
+  - in der Admin-App: Einträge in `APPN`, `APPURL`, `APPS`, `S.seen`, `S.appCfg` und `S.liveVer`, ein Listener beim Laden und ein Zweig in `forceApp`.
+- Die Admin-App wird bei jeder neuen App vollständig erweitert, nicht nur bei den Versionen: Übersicht (Kennzahlen/Berechnungen der App), Online & Versionen (Zähler und Spalte), Mitglieder (Freigabe, Filter, Sammelaktionen), Rechte (Rollen der App), Mitglied-Detail, Links & Hilfe (App-Link und Repo) und – falls die App eigene Daten hat – Protokoll/Backups. Firestore-Regeln so ergänzen, dass der Super-Admin die Daten lesen darf.
+- Vorbild ist WexUmzug (`umzseen`, `config/umzapp`).
+- Neue Version und Neuladen: immer `wexUpdate({ busy })` aus `wex-base.js` nutzen (gleiche Anzeige „Neue Version wird geladen …“ und gleiches Neuladen in allen Apps), keine eigene Update-Leiste. Der Service Worker braucht `skipWaiting` + `clients.claim`.
+
+- Übungen (Übungsmodus, Strichliste: `demo/guide.js`) bei jeder Änderung der Oberfläche mit anpassen: markierte Knöpfe (`hl`), Erfolgsprüfung (`ok`) und Texte müssen zur aktuellen Oberfläche passen. Danach den Testlauf `wexhainis-strichliste/tools/uebungen-test` für alle Übungen laufen lassen (jede muss mit ENDE enden). Bekommt eine andere App einen Übungsmodus, gilt dasselbe.
+
+- Neuzeichnen nach Aktionen: Haupt-Render-Funktionen laufen über `wexKeepUI(root, fn, ansicht)` aus WexBase (Aufgeklapptes bleibt offen, Scrollposition bleibt). Für Inhalt mit nur delegierten Klicks kann `wexPatch(el, html)` statt innerHTML genutzt werden (kein Flackern). Neue Apps und neue Ansichten genauso anbinden.
+
+## Push-Liste in der Admin-App pflegen
+Alle Push-Nachrichten der Wex-Apps stehen in WexSuperAdmin unter „Push-Liste“ (`PUSH_LIST` und `PUSH_STAND` in `wexhainis-admin/index.html`). Wird eine Push hinzugefügt, geändert (Titel, Anlass, Empfänger, Nachsenden) oder entfernt – egal in welcher App oder in `wexhainis-strichliste/functions/` –, im selben Zug die Liste anpassen, `PUSH_STAND` auf das heutige Datum setzen und die Admin-App wie üblich mit Version und Changelog veröffentlichen.
+
+## PC-Ansicht
+Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core/wex-core.css`). Das Hauptmenü mit `data-wexnav` wird zur Seitenleiste links, der Inhalt mit `data-wexmain` wird breiter (`--wexW`). Neue Ansichten und Apps sollen am PC brauchbar sein: Menü und Inhalt markieren und breite Inhalte (Tabellen, Planungen) mit `html.wexpc` gezielt nutzen. Stundentracker: Einsatzplanung als Planungsbrett mit Ziehen und Ablegen (`einsBoard`).

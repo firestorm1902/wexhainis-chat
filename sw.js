@@ -1,0 +1,31 @@
+// Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
+const VERSION = '1.0.0';
+const CACHE = 'wexchat-v' + VERSION;
+const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('wexchat-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const core = u.pathname.startsWith('/wexhainis-stundentracker/core/');   // gemeinsame Bausteine immer frisch
+  e.respondWith(fetch(e.request, core ? { cache: 'no-cache' } : undefined).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); } return r; })
+    .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+});
+// Push (Server-Teil: functions/chat.js im Strichliste-Repo) – immer als Benachrichtigung zeigen (iOS verlangt das); gleiche Chats fassen sich zusammen (tag)
+self.addEventListener('push', event => {
+  let p = {};
+  try { p = event.data ? event.data.json() : {}; } catch (e) { try { p = { body: event.data.text() }; } catch (e2) {} }
+  const n = p.data || p.notification || p;
+  event.waitUntil(self.registration.showNotification(n.title || 'We(x) Chat', { body: n.body || '', tag: n.tag || 'chat', renotify: true, data: { go: n.go || '' },
+    icon: new URL('icon-192.png?v=1', self.registration.scope).href, badge: new URL('badge-96.png?v=1', self.registration.scope).href }));
+});
+// Benachrichtigung antippen: App nach vorne holen und den Chat öffnen
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const go = (event.notification.data && event.notification.data.go) || '';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { if (go) c.postMessage({ go }); return c.focus(); }
+    return self.clients.openWindow('./' + (go ? '?go=' + encodeURIComponent(go) : ''));
+  }));
+});
