@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.3';
+const APP_VERSION = '1.7.4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -873,9 +873,11 @@ addEventListener('storage', e => { window.__thQuiet = true; try { if (e.key === 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
 const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
 addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
-function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
+function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION;
+  try { const d = localStorage.getItem('wexchat_vv'); if (d && /iPhone|iPad/.test(navigator.userAgent)) $('foot').insertAdjacentHTML('beforeend', '<br><small>Tastatur-Messwerte: ' + esc(d) + '</small>'); } catch (e) {} }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.4', ['iPhone in WexApps: Nachrichten und Eingabefeld bleiben beim Tippen sichtbar (die verschobene Seite wird zurückgeholt, Tastatur sicherer erkannt).']],
   ['1.7.3', ['Beim Tippen bleiben die Nachrichten sichtbar, auch in WexApps auf dem iPhone. Bei offener Tastatur kein Leerraum unter dem Eingabefeld. iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern).']],
   ['1.7.2', ['Löschen mit Mülleimer wie in den anderen Wex-Apps: Nachrichten, geplante Nachrichten, Mitglieder, Gruppen, Meldungen, Chat leeren, Moderatoren.']],
   ['1.7.1', ['Gruppennamen dürfen jetzt bis zu 80 Zeichen lang sein (vorher 40).']],
@@ -2054,10 +2056,13 @@ function chatPane(host) {
   const fit = () => { raf = 0; const R = document.documentElement;
     const v = typeof wexVV === 'function' ? wexVV() : vv ? { t: vv.offsetTop, h: vv.height } : null; if (!v) return;
     R.style.setProperty('--vvh', Math.round(v.h) + 'px'); R.style.setProperty('--vvt', Math.round(v.t) + 'px');
-    if (R.classList.contains('inchat')) { if (window.scrollY) window.scrollTo(0, 0); if (S.stick !== false) toBottom(); } };
+    const onTx = document.activeElement && document.activeElement.id === 'cTx';
+    if (R.classList.contains('inchat')) { if (onTx && typeof wexUnpan === 'function') wexUnpan(); if (window.scrollY) window.scrollTo(0, 0); if (S.stick !== false) toBottom(); } };
   const q = () => { if (!raf) raf = requestAnimationFrame(fit); };
   if (vv) { vv.addEventListener('resize', q); vv.addEventListener('scroll', q); } window.addEventListener('resize', q); window.addEventListener('wexvv', q); q();
-  document.addEventListener('focusin', e => { if (e.target && e.target.id === 'cTx' && S.stick !== false) [60, 250, 500].forEach(t => setTimeout(() => { q(); toBottom(); }, t)); });
+  document.addEventListener('focusin', e => { if (!e.target || e.target.id !== 'cTx') return;
+    [60, 250, 500, 800, 1200].forEach(t => setTimeout(() => { q(); if (S.stick !== false) toBottom(); }, t));
+    setTimeout(() => { try { if (typeof wexVVdbg === 'function' && document.activeElement === e.target) localStorage.setItem('wexchat_vv', wexVVdbg()); } catch (x) {} }, 1500); });
 })();
 function toBottom() { const L = $('cList'); if (L) L.scrollTop = L.scrollHeight; }
 function txSize() { const t = $('cTx'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; const c = $('cIn'); if (c) c.classList.toggle('typed', !!t.value.trim()); }
