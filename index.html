@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.5';
+const APP_VERSION = '1.8.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -873,9 +873,11 @@ addEventListener('storage', e => { window.__thQuiet = true; try { if (e.key === 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
 const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
 addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
-function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
+let FB_UI = null;   // Kontakt & Feedback (WexBase)
+function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.8.0', ['Neu unten in der Übersicht: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Verwaltung (nur Super-Admin): alle Chats auf einmal leeren oder löschen – Einzelchats, Gruppen und Kanäle einzeln wählbar.', 'Automatisches Backup jede Nacht (Server): Kanäle, Gruppen und Einstellungen. Private Nachrichten stehen nicht darin.']],
   ['1.7.5', ['Tastatur-Messwerte unter der Versionsnummer wieder entfernt (waren nur für die Fehlersuche).']],
   ['1.7.4', ['iPhone in WexApps: Nachrichten und Eingabefeld bleiben beim Tippen sichtbar (die verschobene Seite wird zurückgeholt, Tastatur sicherer erkannt).']],
   ['1.7.3', ['Beim Tippen bleiben die Nachrichten sichtbar, auch in WexApps auf dem iPhone. Bei offener Tastatur kein Leerraum unter dem Eingabefeld. iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern).']],
@@ -951,7 +953,7 @@ function sync() {
   }, () => {});
   seenLast = 0; seenPing();
   setTimeout(() => pushAuto(), 1500);
-  const go = new URLSearchParams(location.search).get('go'); if (go) { if (go === '@adm') S.view = 'adm'; else S.cur = go; history.replaceState(null, '', location.pathname); }
+  const go = new URLSearchParams(location.search).get('go'); if (go) { if (go === '@adm') S.view = 'adm'; else if (go === '@fb') setTimeout(() => FB_UI && FB_UI.open('mine'), 600); else S.cur = go; history.replaceState(null, '', location.pathname); }
 }
 function mergeChats() { S.chatsAll = Object.assign({}, S.chatsF, S.chatsA); render(); markDlv(); }
 // Eigenen Eintrag im Chat-Verzeichnis aktuell halten (Name und Gruppe wie im Profil)
@@ -2121,7 +2123,28 @@ function admView() {
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
   h += `<section class="card"><h3>Moderatoren</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Dürfen in „Ankündigungen“ schreiben und Nachrichten für alle löschen.</p><div class="ppl">${mods.map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-a="modDel" data-id="${esc(u)}" aria-label="${esc(dname(u))} entfernen">×</button></span>`).join('') || '<span class="mut">noch keine</span>'}</div>
     <div class="btns"><select id="modAdd" aria-label="Moderator auswählen" style="flex:1 1 200px"><option value="">Mitglied wählen …</option>${Object.entries(S.dir).filter(([u]) => !mods.includes(u)).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'de')).map(([u, d]) => `<option value="${esc(u)}">${esc(d.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-a="modAdd">Hinzufügen</button></div></section>`;
+  h += `<section class="card"><h3>Alle Chats</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Einzelchats, Gruppen und Kanäle für alle Mitglieder leeren oder löschen. Inhalte siehst du dabei nicht.</p><div class="btns"><button type="button" class="btn dng" data-a="wipeDlg">${svg(ICON.trash, 18)} Alle Chats leeren oder löschen</button></div></section>`;
   return h;
+}
+// Alle Chats leeren/löschen (nur Super-Admin; der Server prüft das und löscht: chatAdm op wipe)
+async function wipeDlg() {
+  if (!S.isSuper) return;
+  sheet('Alle Chats', '<p class="mut">Zählt Chats …</p>');
+  let n; try { n = (await admCall('wipeInfo')).n; } catch (e) { return sheet('Alle Chats', '<p class="mut">' + esc(e.userMsg || errMsg(e)) + '</p>'); }
+  if ($('modal').hidden) return;
+  const row = (k, t, sub) => `<label class="vrow"><input type="checkbox" class="wsw" data-wk="${k}" checked><span><b>${t} (${n[k]})</b><small>${sub}</small></span></label>`;
+  sheet('Alle Chats', `<b class="lbl">Welche?</b>${row('dm', 'Einzelchats', 'zwischen zwei Mitgliedern')}${row('group', 'Gruppen', 'auch Gruppen zu Terminen')}${row('chan', 'Kanäle', 'Vereinskanäle und Ankündigungen – werden immer nur geleert')}
+    <p class="mut" style="font-size:.9rem;margin:12px 0 4px"><b>Leeren:</b> Nachrichten, Fotos und Sprachnachrichten weg, die Chats bleiben.<br><b>Löschen:</b> Einzelchats und Gruppen verschwinden ganz.<br>Gilt für alle Mitglieder und lässt sich nicht rückgängig machen. Texte aus Kanälen stehen noch bis zu 30 Tage in den Backups.</p>
+    <label for="wpC">Zum Bestätigen LÖSCHEN eingeben</label><input id="wpC" autocomplete="off" autocapitalize="characters" placeholder="LÖSCHEN">
+    <div class="btns" id="wpB"><button type="button" class="btn dng" data-wp="clear">Leeren</button><button type="button" class="btn dng" data-wp="delete">Löschen</button></div>`, bx => {
+    const kinds = () => [...bx.querySelectorAll('[data-wk]:checked')].map(x => x.dataset.wk), ok = () => { const r = kinds().length > 0 && $('wpC').value.trim().toUpperCase() === 'LÖSCHEN'; bx.querySelectorAll('[data-wp]').forEach(x => { x.disabled = !r; }); };
+    bx.querySelectorAll('[data-wk]').forEach(x => x.onchange = ok); $('wpC').oninput = ok; ok();
+    bx.querySelectorAll('[data-wp]').forEach(x => x.onclick = () => {
+      const mode = x.dataset.wp, k = kinds(); binFly(document.querySelector('[data-a="wipeDlg"]')); closeSheet(); if (mode === 'delete') S.cur = null;
+      toast(mode === 'clear' ? 'Chats werden geleert …' : 'Chats werden gelöscht …');
+      run(async () => { const r = await admCall('wipe', { mode, kinds: k, confirm: 'LÖSCHEN' }); toast(r.chats + (r.chats === 1 ? ' Chat' : ' Chats') + (mode === 'clear' ? ' geleert' : ' gelöscht bzw. geleert') + ', ' + r.msgs + (r.msgs === 1 ? ' Nachricht' : ' Nachrichten') + ' entfernt.'); });
+    });
+  });
 }
 
 /* ---------- Konto ---------- */
@@ -2204,7 +2227,7 @@ async function pushDisable(quiet) {
 // Beim Öffnen: Kennung auffrischen, wenn Push auf diesem Gerät schon erlaubt ist
 function pushAuto() { try { if (pushSupported() && Notification.permission === 'granted' && (localStorage.getItem(PT_KEY) || '').startsWith(uid() + ':')) pushRegister().catch(e => console.warn('push', e)); } catch (e) {} }
 // Benachrichtigung angetippt (Service Worker meldet den Chat)
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@fb' && S.user) { if (FB_UI) FB_UI.open('mine'); return; } if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click', async ev => {
@@ -2246,6 +2269,7 @@ document.addEventListener('click', async ev => {
     case 'repDone': case 'repDel': repAct(a, id); return;
     case 'termGrp': pmSet(false); termDlg(); return;
     case 'keepDlg': keepDlg(); return;
+    case 'wipeDlg': wipeDlg(); return;
     case 'ephOk': ephAnswer(true); return;
     case 'ephNo': ephAnswer(false); return;
     case 'arch': S.showArch = !S.showArch; render(); return;
