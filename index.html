@@ -257,6 +257,8 @@ html.inchat body{padding:0}
 html.inchat header.top,html.inchat .foot,html.inchat #ohFab{display:none!important}
 html.inchat main{max-width:none}
 .chat{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg)}
+/* Handy: Chat an den sichtbaren Bereich gebunden – mit Tastatur bleiben Kopf und letzte Nachrichten sichtbar */
+html.inchat .chat{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:5}
 .cbar{flex:none;display:flex;align-items:center;gap:8px;background:#141414;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;border-bottom:4px solid var(--wy)}
 html.wex-emb .cbar{padding-top:6px}
 .cbar .back{flex:none;border:0;background:transparent;color:#fff;min-width:42px;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0}
@@ -553,7 +555,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -760,6 +762,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.0.1', ['Beim Tippen bleiben Chat-Kopf und die letzten Nachrichten sichtbar (Fenster passt sich der Tastatur an).']],
   ['1.0.0', ['Erste Version: Einzel- und Gruppenchats, Vereinskanäle (Alle Mitglieder, je Gruppe), Ankündigungen (nur Moderatoren schreiben).', 'Fotos, Sprachnachrichten, Reaktionen, Antworten, Löschen für alle.', 'Push-Benachrichtigungen, je Chat stummschaltbar. Zugang nach Freigabe in der Admin-App.']]
 ];
 function showChangelog() {
@@ -1189,6 +1192,16 @@ function chatPane(host) {
     if (player && playId) { const v = L.querySelector('.vo[data-media="' + CSS.escape(playId) + '"]'); if (v) { v.classList.add('on'); v.querySelector('button').innerHTML = svg(ICON.pause, 18); } }
   }
 }
+/* Bildschirmtastatur: sichtbare Höhe übernehmen, Seite nicht verschieben, unten bleiben */
+(() => {
+  const vv = window.visualViewport; let raf = 0;
+  const fit = () => { raf = 0; const R = document.documentElement; if (!vv) return;
+    R.style.setProperty('--vvh', Math.round(vv.height) + 'px'); R.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
+    if (R.classList.contains('inchat')) { if (window.scrollY) window.scrollTo(0, 0); if (S.stick !== false) toBottom(); } };
+  const q = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  if (vv) { vv.addEventListener('resize', q); vv.addEventListener('scroll', q); } window.addEventListener('resize', q); q();
+  document.addEventListener('focusin', e => { if (e.target && e.target.id === 'cTx' && S.stick !== false) [60, 250, 500].forEach(t => setTimeout(() => { q(); toBottom(); }, t)); });
+})();
 function toBottom() { const L = $('cList'); if (L) L.scrollTop = L.scrollHeight; }
 function txSize() { const t = $('cTx'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; const c = $('cIn'); if (c) c.classList.toggle('typed', !!t.value.trim()); }
 function sendText() {
