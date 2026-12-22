@@ -635,7 +635,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -860,6 +860,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.1', ['Gruppennamen dürfen jetzt bis zu 80 Zeichen lang sein (vorher 40).']],
   ['1.7.0', ['Gruppe zu einem Termin (Einsatz oder Umzug) mit allen Angemeldeten – für Moderatoren (Neu → Gruppe zu Termin, Verwaltung).', 'Chat leeren: nur für mich, oder für alle (Gruppen-Admins und Moderatoren).', 'Selbstlöschende Nachrichten im Einzelchat (24 Std., 48 Std., 1 Woche) – nur wenn beide zustimmen.', 'Speicherzeit für Gruppen und Kanäle (Moderatoren): Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.', 'Geplante Nachrichten: zeigt „wird gesendet …“ und verschwindet zuverlässig nach dem Senden.']],
   ['1.6.0', ['Weiterleiten (gedrückt halten → Weiterleiten, bis zu 10 Chats).', 'Online-Status, „zuletzt online“ und „schreibt …“ im Chat-Kopf – unter Konto → Privatsphäre abschaltbar.', 'Nachrichten-Info: wer eine eigene Nachricht gelesen hat bzw. sie bekommen hat.', 'Chats oben anheften (bis 3) und archivieren: Chat in der Liste gedrückt halten.', 'Link-Vorschau mit Titel, Text und Bild beim Schreiben und in der Nachricht.', 'Sprachnachricht vor dem Senden anhören: während der Aufnahme ⏹ drücken.', 'Mehrere Fotos auf einmal senden (bis 10).', 'Medien und Links eines Chats (Chat-Infos).', 'Melden (an die Moderatoren, mit Grund) und Blockieren im Einzelchat; Moderatoren bearbeiten Meldungen unter Verwaltung.']],
   ['1.5.0', ['Umfragen (＋ → Umfrage): Frage mit 2–12 Antworten, Einfach- oder Mehrfachauswahl, Ergebnis mit Balken, „Stimmen ansehen“, beenden durch Ersteller oder Moderatoren.', '@Erwähnungen in Gruppen und Kanälen: @ tippen, Person wählen. Erwähnte bekommen die Push auch bei stummgeschaltetem Chat.', 'Nachrichten anheften (gedrückt halten → Anheften): Leiste oben im Chat, Tippen springt hin. Einzelchat: beide, Gruppe: Gruppen-Admins, Kanäle: Moderatoren.', 'Suche: 🔍 in der Liste (Chats, Kanäle, Personen) und im Chat (letzte 1000 Nachrichten, Tippen springt hin).', 'Standort jetzt unter ＋.']],
@@ -1552,7 +1553,7 @@ async function termDlg() {
     bx.querySelectorAll('[data-tk]').forEach(x => x.onclick = () => {
       const go = name => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: x.dataset.tk, id: x.dataset.ti, name }); toast(x.dataset.tc ? (r.added ? r.added + ' hinzugefügt.' : 'Alle sind schon dabei.') : 'Gruppe mit ' + r.n + ' Mitgliedern angelegt.'); let n = 0; const t = setInterval(() => { if (chatOf(r.cid) || ++n > 20) { clearInterval(t); if (chatOf(r.cid)) { S.view = 'chats'; openChat(r.cid); } } }, 300); }); };
       if (x.dataset.tc) return go('');
-      sheet('Name der Gruppe', `<label for="tgN">Name</label><input id="tgN" maxlength="40" value="${esc(x.dataset.tn.slice(0, 40))}"><div class="btns"><button type="button" class="btn" id="tgGo">Gruppe anlegen</button></div>`, () => { $('tgGo').onclick = () => { const n = $('tgN').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); go(n); }; });
+      sheet('Name der Gruppe', `<label for="tgN">Name</label><input id="tgN" maxlength="80" value="${esc(x.dataset.tn.slice(0, 80))}"><div class="btns"><button type="button" class="btn" id="tgGo">Gruppe anlegen</button></div>`, () => { $('tgGo').onclick = () => { const n = $('tgN').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); go(n); }; });
     });
   });
 }
@@ -1854,7 +1855,7 @@ function newChatDlg() {
   });
 }
 function newGroupDlg() {
-  sheet('Neue Gruppe', `<label for="gName">Name der Gruppe</label><input id="gName" maxlength="40" placeholder="z. B. Busfahrer 2027"><label>Mitglieder</label>${searchBox}${peopleList([], true)}<div class="btns"><button type="button" class="btn" id="gGo">Gruppe erstellen</button></div>`, b => {
+  sheet('Neue Gruppe', `<label for="gName">Name der Gruppe</label><input id="gName" maxlength="80" placeholder="z. B. Busfahrer 2027"><label>Mitglieder</label>${searchBox}${peopleList([], true)}<div class="btns"><button type="button" class="btn" id="gGo">Gruppe erstellen</button></div>`, b => {
     bindSearch(b);
     $('gGo').onclick = () => {
       const name = $('gName').value.trim(), picks = [...b.querySelectorAll('[data-pick]:checked')].map(x => x.dataset.pick);
@@ -1886,7 +1887,7 @@ function chatInfo() {
   if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Sie erfahren es nicht direkt.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
-    if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="40" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
+    if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
     h += `<div class="btns"><button type="button" class="btn dng" id="ciLeave">Gruppe verlassen</button>${adm ? '<button type="button" class="btn dng" id="ciDel">Gruppe löschen</button>' : ''}</div>`;
   }
   sheet('Chat-Infos', h, () => {
