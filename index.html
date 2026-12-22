@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.11.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -840,11 +840,13 @@ function badgeSet() {
 
 /* ---------- Konto-Knopf oben ---------- */
 function whoRender() {
-  const w = $('who'); w.hidden = !S.user; if (!S.user) return;
+  const w = $('who'); w.hidden = !S.user || wexOneAcct(); if (!S.user) return;
   const nm = myName(), ok = !!(S.me && nm); if (ok) avLoad(uid());
   const html = ok ? '<span class="av" aria-hidden="true">' + (AV[uid()] ? '<img src="' + esc(AV[uid()]) + '" alt="">' : esc(initials(nm))) + '</span><span>' + esc(nm) + ' · ' + (S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied') + ' ▾</span>' : '<span>' + esc(S.user.email || 'Konto') + ' ▾</span>';
   if (w.dataset.h !== html) { w.dataset.h = html; w.innerHTML = html; }
 }
+addEventListener('wexav', e => { const d = e.detail || {}; if (!S.user || d.uid !== uid()) return; AV[d.uid] = (d.v && d.v.img) || ''; render(); });   // neues Profilbild aus WexApps
+window.wexOut = () => pushDisable(true);
 $('who').onclick = () => { S.view = 'konto'; S.cur = null; render(); scrollTo({ top: 0 }); };
 /* ---------- Hilfe ---------- */
 $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="help">
@@ -877,6 +879,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.11.0', ['In WexApps gibt es nur noch eine Kontoverwaltung auf der Startseite. Hier heißt der Reiter dort „Mehr“ und enthält nur noch, was zum Chat gehört.']],
   ['1.10.2', ['Behoben: Sprachnachrichten vom iPhone wurden abgelehnt, mit dem falschen Hinweis, die Person nehme keine Nachrichten an.', 'Fehlerhinweise drücken das Eingabefeld nicht mehr zusammen.']],
   ['1.10.1', ['Behoben: We(x) Chat und Stundentracker konnten sich auf demselben Handy gegenseitig die Push-Anmeldung löschen.']],
   ['1.10.0', ['Wer zu WexApps weitergeleitet wird und dort die Benachrichtigungen erlaubt hat, bekommt sie nur noch über WexApps. Ein- und ausschalten geht dann dort unter „Mein Konto“.']],
@@ -1952,7 +1955,7 @@ function render() {
   if (S.view === 'adm' && !isMod()) S.view = 'chats';
   if (S.cur && !chatOf(S.cur) && S.loadedA) S.cur = null;   // z. B. Gruppe verlassen oder gelöscht
   const t = unreadTotals();
-  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ['konto', 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
+  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
   const navHtml = tabs.map(([k, l, ic, n]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   if (nav.dataset.h !== navHtml) { const pill = document.getElementById('navpill'); nav.dataset.h = navHtml; nav.innerHTML = navHtml; if (pill) nav.prepend(pill); navPill(); }
   R.dataset.view = S.view;
@@ -1972,7 +1975,7 @@ function render() {
   }
   if (inChat) { delete app.dataset.h; chatPane(app); return; }
   delete app.dataset.cid;
-  const html = `<div class="view">${err}${!ready ? skel : S.view === 'konto' ? '<h2>Mein Konto</h2><div id="acctV"></div>' : S.view === 'adm' ? admView() : listView()}</div>`;
+  const html = `<div class="view">${err}${!ready ? skel : S.view === 'konto' ? '<h2>' + (wexOneAcct() ? 'Mehr' : 'Mein Konto') + '</h2><div id="acctV"></div>' : S.view === 'adm' ? admView() : listView()}</div>`;
   if (app.dataset.h !== html) {
     app.dataset.h = html; const key = S.view;
     const draw = () => { app.innerHTML = html; app.dataset.v = key; };
@@ -2155,28 +2158,29 @@ async function wipeDlg() {
 function acctFill(b) {
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode(), nm = myName(), role = S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied';
   const pHub = !!(window.wexHubPush && wexHubPush(uid())), pOn = pHub || pushOn(), pOk = pushSupported() && !pHub;
-  b.innerHTML = `<div class="acct"><div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>
-    <b class="lbl">Benachrichtigungen</b>
-    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>
+  const one = wexOneAcct(), noPush = one && wexHubRoute(S.me);   // in WexApps: Konto auf der Startseite, hier nur Chat-Einstellungen
+  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>`}
+    ${noPush ? '' : `<b class="lbl">Benachrichtigungen</b>
+    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
     ${Object.keys(S.state.block || {}).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
-    <b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
+${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
     <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste, keine Animationen.</small></span></label>
     <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="btns" style="margin-top:16px"><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
+<div class="btns" style="margin-top:16px"><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`}`;
   b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
   b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); b.querySelectorAll('[data-fx]').forEach(y => y.classList.toggle('on', y === x)); });
   $('presSw').onchange = () => presSet($('presSw').checked);
   b.querySelectorAll('[data-ub]').forEach(x => x.onclick = () => blockSet(x.dataset.ub, false));
-  $('vmA11y').onchange = () => { vmSet('a11y', $('vmA11y').checked); toast('Barrierefreie Ansicht ' + ($('vmA11y').checked ? 'an' : 'aus')); };
+  if ($('vmA11y')) $('vmA11y').onchange = () => { vmSet('a11y', $('vmA11y').checked); toast('Barrierefreie Ansicht ' + ($('vmA11y').checked ? 'an' : 'aus')); };
   b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
-  $('pushSw').onchange = async () => { const on = $('pushSw').checked; const ok = on ? await pushEnable() : await pushDisable(); $('pushSw').checked = pushOn(); if (ok) toast(on ? 'Benachrichtigungen an' : 'Benachrichtigungen aus'); };
-  $('acOut').onclick = async () => { if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; await pushDisable(true); byeAnim(myName(), () => F.signOut(auth)); };
+  if ($('pushSw')) $('pushSw').onchange = async () => { const on = $('pushSw').checked; const ok = on ? await pushEnable() : await pushDisable(); $('pushSw').checked = pushOn(); if (ok) toast(on ? 'Benachrichtigungen an' : 'Benachrichtigungen aus'); };
+  if ($('acOut')) $('acOut').onclick = async () => { if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; await pushDisable(true); byeAnim(myName(), () => F.signOut(auth)); };
 }
 
 /* ---------- Push (Firebase Cloud Messaging) – Kennungen in chatPushTokens/{uid}, gesendet von functions/chat.js ---------- */
