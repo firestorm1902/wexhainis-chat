@@ -334,7 +334,29 @@ img.mi.full{filter:none;aspect-ratio:auto;max-height:340px}
 .cin textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px;line-height:1.35}
 .cbt{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 .cbt.go{background:var(--wy);color:#141414}
-.cin [data-a=later]{display:none}.cin.typed [data-a=later]{display:flex}.cin.typed [data-a=loc]{display:none}
+.cin [data-a=later]{display:none}.cin.typed [data-a=later]{display:flex}.cin.typed [data-a=more]{display:none}
+/* Umfrage */
+.poll{min-width:min(250px,64vw)}.poll .pq{font-weight:700;margin:2px 0 2px}.poll .pk{font-size:.74rem;color:var(--mu);margin-bottom:6px;display:block}
+.popt{display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:5px 0;font:inherit}
+.popt .pr{display:flex;align-items:center;gap:8px}
+.popt .pc{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mu);display:flex;align-items:center;justify-content:center}.poll.multi .popt .pc{border-radius:5px}
+.popt.on .pc{background:var(--wy);border-color:var(--wy);color:#141414}.popt .pt{flex:1;min-width:0;overflow-wrap:anywhere}.popt .pn{font-size:.8rem;color:var(--mu)}
+.popt .pb{display:block;height:5px;border-radius:3px;background:var(--line);margin:4px 0 0 28px;overflow:hidden}.popt .pb i{display:block;height:100%;background:var(--wy);border-radius:3px}
+.poll .pf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;color:var(--mu)}.poll .pf button{border:0;background:transparent;color:var(--ink);font-weight:700;padding:4px 0;text-decoration:underline}
+.pvl h4{margin:10px 0 4px}.pvl p{margin:0;color:var(--mu)}
+.pnew .po{display:flex;gap:6px;margin-bottom:6px}.pnew .po input{flex:1}
+/* @Erwähnungen */
+.men{font-weight:700;color:#b07d00}:root[data-theme=dark] .men{color:var(--wy)}.men.me{background:color-mix(in srgb,var(--wy) 30%,transparent);border-radius:4px;padding:0 2px}
+#cFoot{position:relative}.menp{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0 / .18);max-height:220px;overflow:auto;z-index:6}
+.menp button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);padding:7px 10px;text-align:left;font:inherit}.menp button:hover,.menp button.on{background:var(--wy2)}
+/* Angeheftet */
+.cpin{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px;font-size:.84rem}.cpin:empty{display:none}
+.cpin button.pg{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:0;font:inherit}.cpin .pg small{color:var(--mu);font-size:.72rem}.cpin .pg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpin .px{flex:none;border:0;background:transparent;color:var(--mu);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+/* Suche */
+.srl{display:flex;flex-direction:column;gap:2px;margin-top:10px;max-height:60vh;overflow:auto}.srl button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 6px;border-radius:10px;font:inherit;display:flex;gap:10px;align-items:center}.srl button:hover{background:var(--wy2)}
+.srl .sx{flex:1;min-width:0}.srl small{display:block;color:var(--mu);font-size:.74rem}.srl mark{background:color-mix(in srgb,var(--wy) 55%,transparent);color:inherit;border-radius:3px}
+.lhd{display:flex;align-items:center;gap:8px}.lhd h2{flex:1}.sbt{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
 .schb{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;font-size:.84rem;text-align:left}.schb b{flex:1}.schb.bad{color:#c0392b}
 .schl{display:flex;flex-direction:column;gap:8px}.schl .it{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.schl .it p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.schl .row{display:flex;gap:6px;flex-wrap:wrap}
 .lqk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -588,7 +610,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -606,6 +628,10 @@ const ICON = {
   info: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-4M12 8h.01',
   bell: 'M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',
   mute: 'M13.7 21a2 2 0 01-3.4 0M18.6 13A17.9 17.9 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M1 1l22 22',
+  plus: 'M12 5v14M5 12h14',
+  poll: 'M5 20V10M12 20V4M19 20v-7',
+  search: 'M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM21 21l-5.2-5.2',
+  pinp: 'M9 4h6l-1 6 4 3v2h-5v6l-1 1-1-1v-6H6v-2l4-3z',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
   pin: 'M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
@@ -716,7 +742,7 @@ function preview(c) {
   const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? (l.name || '').split(' ')[0] + ': ' : '');
   return who + (l.text || '');
 }
-const kindTxt = (kind, text, dur, live) => kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
+const kindTxt = (kind, text, dur, live) => kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
 const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const p2 = n => String(n).padStart(2, '0');
 function tShort(t) {
@@ -798,6 +824,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.5.0', ['Umfragen (＋ → Umfrage): Frage mit 2–12 Antworten, Einfach- oder Mehrfachauswahl, Ergebnis mit Balken, „Stimmen ansehen“, beenden durch Ersteller oder Moderatoren.', '@Erwähnungen in Gruppen und Kanälen: @ tippen, Person wählen. Erwähnte bekommen die Push auch bei stummgeschaltetem Chat.', 'Nachrichten anheften (gedrückt halten → Anheften): Leiste oben im Chat, Tippen springt hin. Einzelchat: beide, Gruppe: Gruppen-Admins, Kanäle: Moderatoren.', 'Suche: 🔍 in der Liste (Chats, Kanäle, Personen) und im Chat (letzte 1000 Nachrichten, Tippen springt hin).', 'Standort jetzt unter ＋.']],
   ['1.4.0', ['Haken wie bei WhatsApp in Einzel- und Gruppenchats: ✓ gesendet, ✓✓ grau zugestellt (Push angekommen oder App geöffnet), ✓✓ blau gelesen (in Gruppen: von allen).', 'Profilbilder antippen = groß ansehen.']],
   ['1.3.0', ['Später senden: beim Schreiben erscheint die Uhr neben dem Feld – Zeit wählen (In 1 Stunde, Heute 18:00, Morgen 08:00, Montag 08:00 oder frei). Gesendet wird vom Server, auch wenn das Handy aus ist. Geplante Nachrichten sieht man über der Eingabe und kann sie ändern, sofort senden oder löschen.', 'Bearbeitete Nachrichten ersetzen die Push-Benachrichtigung still mit dem neuen Text (wenn noch ungelesen).']],
   ['1.2.0', ['Standort teilen (Knopf neben der Kamera): aktuellen Standort senden oder Live-Standort für 15 Min., 1 Std. oder 8 Std. – wird aktualisiert, solange die App beim Teilenden offen ist. Kartenvorschau (OpenStreetMap), Tippen öffnet Google Maps / Apple Karten.']],
@@ -939,6 +966,8 @@ async function sendMsg(kind, data = {}) {
   if (data.thumb) m.thumb = data.thumb;
   if (data.dur) m.dur = Math.round(data.dur);
   if (data.loc) Object.assign(m, data.loc);
+  if (data.poll) Object.assign(m, data.poll);
+  if (data.men && data.men.length) m.men = data.men.slice(0, 50);
   if (S.reply) { m.reply = { id: S.reply.id, name: S.reply.name, text: S.reply.text.slice(0, 200), kind: S.reply.kind }; S.reply = null; }
   b.set(ref, m);
   b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: kindTxt(kind, m.text, m.dur, !!m.until).slice(0, 120), kind, mid: ref.id } });
@@ -1032,15 +1061,17 @@ function msgMenu(mid) {
   const m = S.msgs.find(x => x.id === mid), c = chatOf(S.cur); if (!m || !c) return;
   if (m.del) return;
   hap(12);
-  const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c);
+  const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c), pinned = c.pin && c.pin.mid === m.id;
   sheet('Nachricht', `<div class="emo" role="group" aria-label="Reagieren">${EMO.map(e => `<button type="button" data-re="${e}" class="${mine === e ? 'on' : ''}" aria-label="Reagieren mit ${e}">${e}</button>`).join('')}</div>
-    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
+    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
     ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dname(u))).join(' · ')}</p>` : ''}`, b => {
     b.querySelectorAll('[data-re]').forEach(x => x.onclick = () => { closeSheet(); react(m, x.dataset.re); });
     b.querySelectorAll('[data-ma]').forEach(x => x.onclick = async () => {
       const a = x.dataset.ma; closeSheet();
       if (a === 'reply') startReply(m);
       if (a === 'edit') startEdit(m);
+      if (a === 'pin') pinSet(pinned ? null : m);
+      if (a === 'pclose') { if (await ask('Umfrage beenden?', 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt sichtbar.', 'Beenden')) run(() => F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', m.id), { closed: true }), 'Umfrage beendet.'); }
       if (a === 'copy') { try { await navigator.clipboard.writeText(m.text); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
       if (a === 'del') { if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
     });
@@ -1076,7 +1107,8 @@ function react(m, e) {
 }
 async function delMsg(m) {
   const cid = S.cur, c = chatOf(cid), b = F.writeBatch(db);
-  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField() });
+  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
+  if (c && c.pin && c.pin.mid === m.id) F.updateDoc(F.doc(db, 'chats', cid), { pin: F.deleteField() }).catch(() => {});
   if (m.until) livesSet(lives().filter(y => y.mid !== m.id));
   if (m.media) b.delete(F.doc(db, 'chatMedia', m.media));
   if (c && c.last && c.last.mid === m.id && canWrite(c)) b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: '🚫 Nachricht gelöscht', kind: 'text', mid: m.id } });
@@ -1251,6 +1283,142 @@ document.addEventListener('click', e => {
   const im = e.target.closest && e.target.closest('.av img'); if (!im || !im.src) return;
   e.preventDefault(); e.stopPropagation(); imgView(im.src); const v = document.querySelector('.imgv:last-of-type'); if (v) v.classList.add('avz');
 }, true);
+
+/* ---------- Mehr: Standort, Umfrage ---------- */
+function moreDlg() {
+  const c = chatOf(S.cur); if (!c || !canWrite(c)) return;
+  sheet('Senden', `<div class="lopt"><button type="button" class="btn sec" id="mLoc">${svg(ICON.pin, 18)} Standort</button><button type="button" class="btn sec" id="mPoll">${svg(ICON.poll, 18)} Umfrage</button></div>`, () => {
+    $('mLoc').onclick = () => locDlg(); $('mPoll').onclick = () => pollDlg();
+  });
+}
+
+/* ---------- Umfragen: kind 'poll', text = Frage, opts = Antworten, multi, votes {uid: [Index…]}, closed ---------- */
+function pollDlg() {
+  const row = (v = '') => `<div class="po"><input maxlength="100" placeholder="Antwort" value="${esc(v)}" aria-label="Antwort"></div>`;
+  sheet('Umfrage', `<div class="pnew"><label for="pQ">Frage</label><input id="pQ" maxlength="300" placeholder="z. B. Wer fährt am Samstag mit?">
+    <p class="mut" style="margin:10px 0 6px">Antworten</p><div id="pOs">${row()}${row()}</div>
+    <button type="button" class="btn sec sm" id="pAdd">＋ Antwort</button>
+    <label class="tgl" style="display:flex;align-items:center;gap:10px;margin:12px 0"><input type="checkbox" class="wsw" id="pMul"> Mehrere Antworten erlauben</label>
+    <button type="button" class="btn" id="pGo" style="width:100%">${svg(ICON.send, 18)} Umfrage senden</button></div>`, bx => {
+    setTimeout(() => $('pQ') && $('pQ').focus(), 50);
+    $('pAdd').onclick = () => { const n = bx.querySelectorAll('#pOs input').length; if (n >= 12) return toast('Höchstens 12 Antworten.'); $('pOs').insertAdjacentHTML('beforeend', row()); bx.querySelectorAll('#pOs input')[n].focus(); };
+    $('pGo').onclick = () => {
+      const q = $('pQ').value.trim(), opts = [...bx.querySelectorAll('#pOs input')].map(x => x.value.trim()).filter(Boolean);
+      if (!q) return toast('Bitte eine Frage eingeben.');
+      if (opts.length < 2) return toast('Mindestens 2 Antworten.');
+      if (new Set(opts.map(o => o.toLowerCase())).size !== opts.length) return toast('Zwei Antworten sind gleich.');
+      const multi = !!$('pMul').checked; closeSheet(); sendMsg('poll', { text: q, poll: { opts: opts.slice(0, 12), multi } }).catch(() => {});
+    };
+  });
+}
+function pollHtml(m) {
+  const v = m.votes || {}, mine = v[uid()] || [], all = Object.values(v), voters = all.filter(x => x && x.length).length;
+  const cnt = (m.opts || []).map((_, i) => all.filter(x => (x || []).includes(i)).length), max = Math.max(1, ...cnt);
+  return `<div class="poll${m.multi ? ' multi' : ''}"><div class="pq">📊 ${esc(m.text)}</div><span class="pk">${m.closed ? 'Umfrage beendet' : m.multi ? 'Mehrere Antworten möglich' : 'Eine Antwort wählen'}</span>
+    ${(m.opts || []).map((o, i) => `<button type="button" class="popt${mine.includes(i) ? ' on' : ''}" data-a="vote" data-id="${esc(m.id)}" data-o="${i}"${m.closed ? ' disabled' : ''} aria-pressed="${mine.includes(i)}"><span class="pr"><span class="pc">${mine.includes(i) ? svg('M5 12l4 4 10-10', 14) : ''}</span><span class="pt">${esc(o)}</span><span class="pn">${cnt[i]}</span></span><span class="pb"><i style="width:${voters ? Math.round(cnt[i] / max * 100) : 0}%"></i></span></button>`).join('')}
+    <div class="pf"><span>${voters} ${voters === 1 ? 'Stimme' : 'Stimmen'}</span>${voters ? `<button type="button" data-a="pvotes" data-id="${esc(m.id)}">Stimmen ansehen</button>` : ''}</div></div>`;
+}
+function vote(mid, i) {
+  const m = S.msgs.find(x => x.id === mid); if (!m || m.closed || m.del) return;
+  const cur = ((m.votes || {})[uid()] || []).slice();
+  let nx = m.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : cur.concat(i).sort((a, b) => a - b)) : (cur.includes(i) ? [] : [i]);
+  m.votes = Object.assign({}, m.votes, { [uid()]: nx }); render(); hap(8);
+  F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', mid), { ['votes.' + uid()]: nx.length ? nx : F.deleteField() }).catch(e => toast('Fehler: ' + errMsg(e)));
+}
+function pollVotes(mid) {
+  const m = S.msgs.find(x => x.id === mid); if (!m) return; const v = m.votes || {};
+  sheet('Stimmen', `<p class="pq" style="margin:0 0 6px"><b>${esc(m.text)}</b></p><div class="pvl">${(m.opts || []).map((o, i) => { const who = Object.keys(v).filter(u => (v[u] || []).includes(i)); return `<h4>${esc(o)} · ${who.length}</h4><p>${who.length ? who.map(u => esc(u === uid() ? 'Du' : dname(u))).join(', ') : '–'}</p>`; }).join('')}</div>`);
+}
+
+/* ---------- @Erwähnungen (Gruppen und Kanäle): men = [uid…] an der Nachricht; Erwähnte bekommen Push auch bei Stummschaltung ---------- */
+S.men = {};
+function menPeople() {
+  const c = chatOf(S.cur); if (!c || c.type === 'dm') return [];
+  let L = c.type === 'group' ? (c.members || []) : Object.keys(S.dir).filter(u => c.type === 'ann' || c.grp === 'all' || (S.dir[u] || {}).grp === c.grp);
+  return L.filter(u => u !== uid() && S.dir[u]).map(u => [u, dname(u)]).sort((a, b) => a[1].localeCompare(b[1], 'de'));
+}
+let menQ = null, menSel = 0;
+function menInput() {
+  const t = $('cTx'); if (!t) return; const pre = t.value.slice(0, t.selectionStart), mm = pre.match(/(^|\s)@([^\s@]{0,24})$/);
+  if (!mm) return menClose();
+  const q = mm[2].toLowerCase(), L = menPeople().filter(([, n]) => n.toLowerCase().split(/\s+/).some(w => w.startsWith(q)) || n.toLowerCase().startsWith(q)).slice(0, 8);
+  if (!L.length) return menClose();
+  menQ = { start: pre.length - mm[2].length - 1, end: t.selectionStart, L }; menSel = Math.min(menSel, L.length - 1);
+  let p = $('menP'); if (!p) { p = document.createElement('div'); p.id = 'menP'; p.className = 'menp'; p.setAttribute('role', 'listbox'); $('cFoot').append(p); p.addEventListener('pointerdown', e => e.preventDefault()); p.addEventListener('click', e => { const b = e.target.closest('[data-mu]'); if (b) menPick(b.dataset.mu); }); }
+  p.innerHTML = L.map(([u, n], i) => `<button type="button" data-mu="${esc(u)}" role="option" class="${i === menSel ? 'on' : ''}">${avHtml(u, n, 28)}<span>${esc(n)}</span></button>`).join('');
+}
+function menKey(e) {
+  if (!menQ || !$('menP')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); menSel = (menSel + (e.key === 'ArrowDown' ? 1 : -1) + menQ.L.length) % menQ.L.length; menInput(); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); menPick(menQ.L[menSel][0]); }
+  else if (e.key === 'Escape') menClose();
+}
+function menPick(u) {
+  const t = $('cTx'); if (!t || !menQ) return; const n = dname(u);
+  t.value = t.value.slice(0, menQ.start) + '@' + n + ' ' + t.value.slice(menQ.end); const pos = menQ.start + n.length + 2;
+  S.men[n] = u; menClose(); t.focus(); t.setSelectionRange(pos, pos); txSize();
+}
+function menClose() { menQ = null; menSel = 0; const p = $('menP'); if (p) p.remove(); }
+function menCollect(v) { const out = Object.entries(S.men).filter(([n]) => v.includes('@' + n)).map(([, u]) => u); S.men = {}; return [...new Set(out)]; }
+function menHl(html, m) {
+  if (!m.men || !m.men.length) return html;
+  m.men.forEach(u => { const n = esc('@' + dname(u)); html = html.split(n).join(`<span class="men${u === uid() ? ' me' : ''}">${n}</span>`); });
+  return html;
+}
+
+/* ---------- Angeheftete Nachricht: chats/{cid}.pin = {mid, text, kind, by, name, t} ---------- */
+const canPin = c => !!c && (c.type === 'dm' ? (c.members || []).includes(uid()) : c.type === 'group' ? isGrpAdm(c) : isMod());
+function pinSet(m) {
+  const c = chatOf(S.cur); if (!c || !canPin(c)) return;
+  const v = m ? { mid: m.id, text: kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 200), kind: m.kind, by: m.by, name: m.name || '', t: ms(m.t) || Date.now() } : F.deleteField();
+  run(() => F.updateDoc(F.doc(db, 'chats', S.cur), { pin: v }), m ? 'Angeheftet.' : 'Gelöst.');
+}
+function pinFill(c) {
+  const el = $('cPin'); if (!el) return; const p = c.pin;
+  const h = p ? `${svg(ICON.pinp, 18)}<button type="button" class="pg" data-a="pinGo" data-id="${esc(p.mid)}"><small>Angeheftet · ${esc(p.name || '')}</small><span>${esc(p.text)}</span></button>${canPin(c) ? `<button type="button" class="px" data-a="pinX" aria-label="Lösen">${svg(ICON.x, 16)}</button>` : ''}` : '';
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+// Zu einer Nachricht springen (lädt bei Bedarf ältere nach)
+function jumpTo(id, n) {
+  const el = document.querySelector('.msg[data-mid="' + CSS.escape(id) + '"]');
+  if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); S.stick = false; return; }
+  if ((n || 0) > 12 || !S.more) return toast('Nachricht nicht mehr vorhanden.');
+  S.lim += 80; S.stick = false; msgListen();
+  setTimeout(() => jumpTo(id, (n || 0) + 1), 700);
+}
+
+/* ---------- Suche ---------- */
+const hiTxt = (t, q) => { const s = String(t || ''), i = s.toLowerCase().indexOf(q); if (i < 0) return esc(s.slice(0, 90)); const a = Math.max(0, i - 30); return (a ? '…' : '') + esc(s.slice(a, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length, i + q.length + 60)); };
+function listSearch() {
+  sheet('Suchen', `<input id="lsQ" type="search" placeholder="Chat, Kanal oder Person" aria-label="Suchen"><div class="srl" id="lsR"></div>`, () => {
+    const go = () => {
+      const q = $('lsQ').value.trim().toLowerCase(); if (!q) { $('lsR').innerHTML = ''; return; }
+      const cs = Object.values(S.chatsAll).filter(c => chatName(c).toLowerCase().includes(q) || preview(c).toLowerCase().includes(q)).sort((a, b) => lastMs(b) - lastMs(a)).slice(0, 20);
+      const dmWith = new Set(Object.values(S.chatsAll).filter(c => c.type === 'dm').map(otherOf));
+      const ps = Object.keys(S.dir).filter(u => u !== uid() && !dmWith.has(u) && dname(u).toLowerCase().includes(q)).slice(0, 10);
+      $('lsR').innerHTML = cs.map(c => `<button type="button" data-oc="${esc(c.id)}">${chatAv(c, 36)}<span class="sx"><b>${hiTxt(chatName(c), q)}</b><small>${hiTxt(preview(c), q)}</small></span></button>`).join('')
+        + ps.map(u => `<button type="button" data-od="${esc(u)}">${avHtml(u, dname(u), 36)}<span class="sx"><b>${hiTxt(dname(u), q)}</b><small>Neuer Chat</small></span></button>`).join('')
+        || '<p class="mut">Nichts gefunden.</p>';
+    };
+    $('lsQ').addEventListener('input', go); setTimeout(() => $('lsQ').focus(), 50);
+    $('lsR').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeSheet(); if (b.dataset.oc) { S.view = chatOf(b.dataset.oc).type === 'chan' || chatOf(b.dataset.oc).type === 'ann' ? 'chan' : 'chats'; openChat(b.dataset.oc); } else openDm(b.dataset.od); });
+  });
+}
+async function chatSearch() {
+  const cid = S.cur; let all = null;
+  sheet('Im Chat suchen', `<input id="csQ" type="search" placeholder="Wort oder Name" aria-label="Im Chat suchen"><div class="srl" id="csR"><p class="mut">Durchsucht die letzten 1000 Nachrichten.</p></div>`, () => {
+    let tm = 0;
+    const go = async () => {
+      const q = $('csQ') && $('csQ').value.trim().toLowerCase(); if (!q || q.length < 2) { if ($('csR')) $('csR').innerHTML = ''; return; }
+      if (!all) { $('csR').innerHTML = '<p class="mut">Suche …</p>'; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(1000))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { $('csR').innerHTML = '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'; return; } }
+      if (!$('csR')) return;
+      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || (m.name || '').toLowerCase().includes(q))).slice(0, 60);
+      $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : m.name || '')} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
+    };
+    $('csQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(go, 220); }); setTimeout(() => $('csQ').focus(), 50);
+    $('csR').addEventListener('click', e => { const b = e.target.closest('[data-jm]'); if (!b) return; closeSheet(); jumpTo(b.dataset.jm); });
+  });
+}
 
 /* ---------- Später senden (chatSched/{id}; die Server-Funktion chatSchedSend schickt jede Minute fällige Nachrichten) ---------- */
 const schedOf = cid => (S.sched || []).filter(x => x.cid === cid);
@@ -1454,10 +1622,10 @@ function listView() {
   if (S.view === 'chan') {
     const L = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann')
       .sort((a, b) => (a.type === 'ann' ? -2 : a.grp === 'all' ? -1 : 0) - (b.type === 'ann' ? -2 : b.grp === 'all' ? -1 : 0) || chatName(a).localeCompare(chatName(b), 'de'));
-    return `<h2>Kanäle</h2><p class="lead">Ankündigungen des Vereins, alle Mitglieder und deine Gruppe.</p>${L.length ? '<div class="card cl">' + L.map(chatRow).join('') + '</div>' : `<div class="card empty">Noch keine Kanäle.${S.isSuper ? '<div class="btns" style="justify-content:center"><button type="button" class="btn sm" data-a="chanMake">Kanäle anlegen</button></div>' : ' Der Verein legt sie gleich an.'}</div>`}`;
+    return `<div class="lhd"><h2>Kanäle</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><p class="lead">Ankündigungen des Vereins, alle Mitglieder und deine Gruppe.</p>${L.length ? '<div class="card cl">' + L.map(chatRow).join('') + '</div>' : `<div class="card empty">Noch keine Kanäle.${S.isSuper ? '<div class="btns" style="justify-content:center"><button type="button" class="btn sm" data-a="chanMake">Kanäle anlegen</button></div>' : ' Der Verein legt sie gleich an.'}</div>`}`;
   }
   const L = Object.values(S.chatsAll).filter(c => c.type === 'dm' || c.type === 'group').sort((a, b) => lastMs(b) - lastMs(a));
-  return `<h2>Chats</h2><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button></div></div>
+  return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button></div></div>
     ${L.length ? '<div class="card cl">' + L.map(chatRow).join('') + '</div>' : '<div class="card empty">' + (window.wexSleep ? wexSleep() : '') + 'Noch keine Chats. Tippe auf <b>＋ Neu</b>, um einem Mitglied zu schreiben oder eine Gruppe zu erstellen.</div>'}`;
 }
 function pmSet(on) { const p = $('pm'); if (!p) return; p.classList.toggle('open', on); p.querySelector('[data-a=pm]').setAttribute('aria-expanded', on ? 'true' : 'false'); }
@@ -1468,11 +1636,11 @@ function chatPane(host) {
   const c = chatOf(S.cur); if (!c) return;
   if (host.dataset.cid !== S.cur) {
     host.dataset.cid = S.cur; delete host.dataset.h;
-    host.innerHTML = `<section class="chat" aria-label="Chat"><div class="cbar" id="cBar"></div><div class="clist" id="cList" aria-live="polite"></div><div id="cFoot"></div></section>`;
+    host.innerHTML = `<section class="chat" aria-label="Chat"><div class="cbar" id="cBar"></div><div class="cpin" id="cPin"></div><div class="clist" id="cList" aria-live="polite"></div><div id="cFoot"></div></section>`;
     $('cList').addEventListener('scroll', () => { const L = $('cList'); S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; });
     S.stick = true;
   }
-  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b><small>${c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? (c.members || []).length + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal'}${muted(c.id) ? ' · stumm' : ''}</small></button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
+  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b><small>${c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? (c.members || []).length + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal'}${muted(c.id) ? ' · stumm' : ''}</small></button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
   if ($('cBar').dataset.h !== bar) { $('cBar').dataset.h = bar; $('cBar').innerHTML = bar; }
   const foot = canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
   const F0 = $('cFoot');
@@ -1480,16 +1648,16 @@ function chatPane(host) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
     F0.innerHTML = canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
-      <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto senden">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="loc" aria-label="Standort teilen">${svg(ICON.pin)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
+      <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto senden">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
       <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
       <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button></div>
       <button type="button" class="cbt go" id="cGo" data-a="send" aria-label="Senden">${svg(ICON.send)}</button><button type="button" class="cbt go" id="cMic" data-a="mic" aria-label="Sprachnachricht aufnehmen">${svg(ICON.mic)}</button></div>`
       : '<div class="ro">Hier schreiben nur die Moderatoren.</div>';
-    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', txSize); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
+    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', () => { txSize(); menInput(); }); $('cTx').addEventListener('keydown', menKey); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
     recUi();
   }
   const L = $('cList');
-  tickFill(c);
+  tickFill(c); pinFill(c);
   const lh = !S.msgsLoaded || S.msgCid !== S.cur ? '<div class="skel"><i></i><i></i></div>' : msgsHtml(c);
   if (L.dataset.h !== lh) {
     const oldH = L.scrollHeight, oldT = L.scrollTop, stick = S.stick !== false;
@@ -1515,8 +1683,9 @@ function sendText() {
   const t = $('cTx'); if (!t) return; const v = t.value.trim();
   if (S.edit) { if (!v && S.edit.kind === 'text') return; t.value = ''; txSize(); return editMsg(v); }
   if (!v) return;
-  t.value = ''; txSize(); t.focus();
-  sendMsg('text', { text: v }).catch(() => {});
+  const men = menCollect(v);
+  t.value = ''; txSize(); t.focus(); menClose();
+  sendMsg('text', { text: v, men }).catch(() => {});
   render();
 }
 function msgsHtml(c) {
@@ -1534,7 +1703,8 @@ function msgsHtml(c) {
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
       if (m.kind === 'loc') body += locHtml(m);
-      if (m.text) body += `<div class="tx">${linkify(esc(m.text))}</div>`;
+      if (m.kind === 'poll') body += pollHtml(m);
+      else if (m.text) body += `<div class="tx">${menHl(linkify(esc(m.text)), m)}</div>`;
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
@@ -1661,6 +1831,13 @@ document.addEventListener('click', async ev => {
     case 'send': sendText(); return;
     case 'photo': $('picIn').value = ''; $('picIn').click(); return;
     case 'loc': locDlg(); return;
+    case 'more': moreDlg(); return;
+    case 'vote': vote(id, +b.dataset.o); return;
+    case 'pvotes': pollVotes(id); return;
+    case 'pinGo': jumpTo(id); return;
+    case 'pinX': pinSet(null); return;
+    case 'csearch': chatSearch(); return;
+    case 'lsearch': listSearch(); return;
     case 'later': laterDlg(); return;
     case 'sched': schedList(); return;
     case 'lopen': if (Date.now() - (S.lpAt || 0) > 700) locView(b.dataset.id); return;
@@ -1674,7 +1851,7 @@ document.addEventListener('click', async ev => {
     case 'spd': rateNext(); return;
     case 'zoom': if (b.classList.contains('full')) imgView(b.src); else toast('Foto lädt noch …'); return;
     case 'rxi': msgMenu(id); return;
-    case 'jump': { const el = document.querySelector('.msg[data-mid="' + CSS.escape(id) + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); } else toast('Die Nachricht ist weiter oben – „Ältere laden“.'); return; }
+    case 'jump': jumpTo(id); return;
     case 'chanMake': return ensureChannels(true);
     case 'modAdd': { const v = $('modAdd').value; if (!v) return toast('Bitte ein Mitglied auswählen.'); return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayUnion(v) }, { merge: true }), 'Moderator hinzugefügt.', b); }
     case 'modDel': return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayRemove(id) }, { merge: true }), 'Moderator entfernt.');
