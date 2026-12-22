@@ -492,6 +492,17 @@ document.addEventListener('click', e => {
   else if (lastRow && lastRow.dataset.ev) lastSel = 'article[data-ev="' + CSS.escape(lastRow.dataset.ev) + '"]';
 }, true);
 const curRow = () => lastRow && lastRow.isConnected ? lastRow : (lastSel && document.querySelector(lastSel));
+/* Mülleimer: Bei jedem Löschen/Entfernen fliegt das Gelöschte in den Mülleimer (binDrop aus WexBase).
+   binAt(el) merkt das Element für die nächste Bestätigung; ask() wirft es nach „Löschen/Entfernen“ hinein.
+   Ohne Rückfrage: trash(el) direkt. Bleibt das Element stehen (z. B. „Nachricht gelöscht“), wird es danach wieder sichtbar. */
+let binEl = null;
+const binAt = el => { binEl = el || null; };
+function trash(el) {
+  if (!el || !el.isConnected || typeof binDrop !== 'function') return;
+  try { binDrop(el); } catch (e) {}
+  setTimeout(() => { if (el.isConnected) el.style.visibility = ''; }, 900);
+}
+const msgEl = id => document.querySelector('.msg[data-mid="' + CSS.escape(id) + '"]');
 function restoreRows() { document.querySelectorAll('.rm').forEach(x => { x.style.visibility = ''; x.classList.remove('rm'); x.style.maxHeight = ''; }); }
 
 
@@ -635,7 +646,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -698,7 +709,11 @@ function ask(title, text, okLabel = 'OK', danger = false) {
     const b = $('mB'); b.innerHTML = '';
     const ok = document.createElement('button'); ok.className = 'btn'; ok.textContent = okLabel;
     const no = document.createElement('button'); no.className = 'btn sec'; no.textContent = 'Abbrechen';
-    const done = v => { $('modal').hidden = true; res(v); };
+    const done = v => {
+      $('modal').hidden = true;
+      if (v === true && danger && /^(Löschen|Entfernen|Für alle)/.test(okLabel)) trash(binEl && binEl.isConnected ? binEl : curRow());
+      binEl = null; res(v);
+    };
     if (danger) {
       ok.classList.add('hold'); ok.textContent = okLabel + ' · gedrückt halten'; ok.setAttribute('aria-label', okLabel + ' (gedrückt halten oder Eingabetaste)');
       let raf = 0, t0 = 0; const MS = RM() ? 350 : 800;
@@ -860,6 +875,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet); setNet(
 function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.2', ['Löschen mit Mülleimer wie in den anderen Wex-Apps: Nachrichten, geplante Nachrichten, Mitglieder, Gruppen, Meldungen, Chat leeren, Moderatoren.']],
   ['1.7.1', ['Gruppennamen dürfen jetzt bis zu 80 Zeichen lang sein (vorher 40).']],
   ['1.7.0', ['Gruppe zu einem Termin (Einsatz oder Umzug) mit allen Angemeldeten – für Moderatoren (Neu → Gruppe zu Termin, Verwaltung).', 'Chat leeren: nur für mich, oder für alle (Gruppen-Admins und Moderatoren).', 'Selbstlöschende Nachrichten im Einzelchat (24 Std., 48 Std., 1 Woche) – nur wenn beide zustimmen.', 'Speicherzeit für Gruppen und Kanäle (Moderatoren): Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.', 'Geplante Nachrichten: zeigt „wird gesendet …“ und verschwindet zuverlässig nach dem Senden.']],
   ['1.6.0', ['Weiterleiten (gedrückt halten → Weiterleiten, bis zu 10 Chats).', 'Online-Status, „zuletzt online“ und „schreibt …“ im Chat-Kopf – unter Konto → Privatsphäre abschaltbar.', 'Nachrichten-Info: wer eine eigene Nachricht gelesen hat bzw. sie bekommen hat.', 'Chats oben anheften (bis 3) und archivieren: Chat in der Liste gedrückt halten.', 'Link-Vorschau mit Titel, Text und Bild beim Schreiben und in der Nachricht.', 'Sprachnachricht vor dem Senden anhören: während der Aufnahme ⏹ drücken.', 'Mehrere Fotos auf einmal senden (bis 10).', 'Medien und Links eines Chats (Chat-Infos).', 'Melden (an die Moderatoren, mit Grund) und Blockieren im Einzelchat; Moderatoren bearbeiten Meldungen unter Verwaltung.']],
@@ -1128,7 +1144,7 @@ function msgMenu(mid) {
       if (a === 'rep') reportDlg(m);
       if (a === 'pclose') { if (await ask('Umfrage beenden?', 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt sichtbar.', 'Beenden')) run(() => F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', m.id), { closed: true }), 'Umfrage beendet.'); }
       if (a === 'copy') { try { await navigator.clipboard.writeText(m.text); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
-      if (a === 'del') { if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
+      if (a === 'del') { binAt(msgEl(m.id)); if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
     });
   });
 }
@@ -1527,8 +1543,8 @@ function ephAnswer(ok) {
 function canClrAll(c) { return c.type === 'group' ? (isGrpAdm(c) || isMod()) : (c.type === 'chan' || c.type === 'ann') ? isMod() : false; }
 function clearDlg(c) {
   sheet('Chat leeren', `<p class="mut" style="margin:0 0 10px">„${esc(chatName(c))}“</p><div class="mact"><button type="button" class="btn sec" id="clMe">${svg(ICON.broom, 18)} Nur für mich leeren</button>${canClrAll(c) ? `<button type="button" class="btn dng" id="clAll">${svg(ICON.trash, 18)} Für alle leeren</button>` : ''}</div><small class="mut">Nur für mich: Du siehst die bisherigen Nachrichten nicht mehr, die anderen schon.${canClrAll(c) ? ' Für alle: Alle Nachrichten, Fotos und Sprachnachrichten werden endgültig gelöscht.' : ''}</small>`, () => {
-    $('clMe').onclick = () => { closeSheet(); run(() => F.setDoc(F.doc(db, 'chatState', uid()), { clr: { [c.id]: Date.now() } }, { merge: true }), 'Chat geleert (nur für dich).'); };
-    if ($('clAll')) $('clAll').onclick = async () => { if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + chatName(c) + '“ werden für alle Mitglieder endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; closeSheet(); run(async () => { const r = await admCall('clear', { cid: c.id }); toast(r.n + ' Nachrichten gelöscht.'); }); };
+    $('clMe').onclick = () => { closeSheet(); trash($('cList')); run(() => F.setDoc(F.doc(db, 'chatState', uid()), { clr: { [c.id]: Date.now() } }, { merge: true }), 'Chat geleert (nur für dich).'); };
+    if ($('clAll')) $('clAll').onclick = async () => { binAt($('cList')); if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + chatName(c) + '“ werden für alle Mitglieder endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; closeSheet(); run(async () => { const r = await admCall('clear', { cid: c.id }); toast(r.n + ' Nachrichten gelöscht.'); }); };
   });
 }
 function keepSet(cid, v) { run(() => admCall('keep', { cid, keep: v }), v ? 'Speicherzeit: ' + KEEPL[v] + '.' : 'Speicherzeit: unbegrenzt.'); }
@@ -1540,7 +1556,7 @@ async function keepDlg() {
   const row = (id, n, sub, v, grp) => `<div class="prow"><span><b>${esc(n)}</b><small>${esc(sub)}</small></span>${sel(id, v)}${grp ? `<button type="button" class="btn dng sm" data-kc="${esc(id)}" data-kn="${esc(n)}" aria-label="${esc(n)} für alle leeren">${svg(ICON.broom, 16)}</button>` : ''}</div>`;
   sheet('Speicherzeit', `<small class="mut">Ältere Nachrichten werden samt Fotos und Sprachnachrichten gelöscht (spätestens 10 Minuten nach Ablauf). Die Inhalte der Gruppen siehst du hier nicht.</small><b class="lbl">Kanäle</b><div class="plist">${ch.map(c => row(c.id, chatName(c), c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal', c.keep)).join('')}</div><b class="lbl">Gruppen</b><div class="plist">${G.length ? G.map(g => row(g.id, g.name, g.n + ' Mitglieder' + (g.src ? ' · Termin' : ''), g.keep, true)).join('') : '<p class="mut">Noch keine Gruppen.</p>'}</div>`, bx => {
     bx.querySelectorAll('[data-kp]').forEach(x => x.onchange = () => keepSet(x.dataset.kp, +x.value));
-    bx.querySelectorAll('[data-kc]').forEach(x => x.onclick = async () => { if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + x.dataset.kn + '“ werden endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; run(async () => { const r = await admCall('clear', { cid: x.dataset.kc }); toast(r.n + ' Nachrichten gelöscht.'); }); });
+    bx.querySelectorAll('[data-kc]').forEach(x => x.onclick = async () => { binAt(x.closest('.prow')); if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + x.dataset.kn + '“ werden endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; run(async () => { const r = await admCall('clear', { cid: x.dataset.kc }); toast(r.n + ' Nachrichten gelöscht.'); }); });
   });
 }
 async function termDlg() {
@@ -1746,6 +1762,7 @@ function repCard() {
 async function repAct(a, id) {
   const x = (S.reps || []).find(y => y.id === id); if (!x) return;
   if (a === 'repDel') {
+    binAt(document.querySelector('[data-a=repDel][data-id="' + CSS.escape(id) + '"]')?.closest('.rep'));
     if (!await ask('Nachricht löschen?', 'Die Nachricht von ' + (x.whoName || '') + ' wird für alle durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return;
     return run(async () => {
       const ref = F.doc(db, 'chats', x.cid, 'msgs', x.mid), g = await F.getDoc(ref);
@@ -1817,7 +1834,7 @@ function schedList() {
   sheet('Geplante Nachrichten', `<div class="schl">${L.map(x => `<div class="it"><small class="mut"${x.fail ? ' style="color:#c0392b"' : ''}>${x.fail ? '⚠️ Nicht gesendet (' + esc(x.fail) + ') · war ' + whenTxt(x.at0 || x.t, true) : '🕓 ' + whenTxt(x.at)}</small><p>${esc(x.text)}</p>
     <div class="row">${x.fail ? '' : `<button type="button" class="btn sec sm" data-sn="${esc(x.id)}">Jetzt senden</button><button type="button" class="btn sec sm" data-se="${esc(x.id)}">Ändern</button>`}<button type="button" class="btn dng sm" data-sd="${esc(x.id)}">Löschen</button></div></div>`).join('')}</div>`, bx => {
     const by = id => L.find(x => x.id === id);
-    bx.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => run(async () => { await F.deleteDoc(F.doc(db, 'chatSched', b.dataset.sd)); setTimeout(schedList, 50); }, 'Gelöscht.'));
+    bx.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => run(async () => { trash(b.closest('.it')); await F.deleteDoc(F.doc(db, 'chatSched', b.dataset.sd)); setTimeout(schedList, 50); }, 'Gelöscht.'));
     bx.querySelectorAll('[data-se]').forEach(b => b.onclick = () => laterDlg(by(b.dataset.se)));
     bx.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => run(async () => {
       const x = by(b.dataset.sn); if (!x) return;
@@ -1898,14 +1915,14 @@ function chatInfo() {
     if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
     if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
     if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; closeSheet(); blockSet(o, !bl); };
-    document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
+    document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; binAt(x.closest('.prow')); if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { name: n }), 'Umbenannt.'); };
     if ($('ciAdd')) $('ciAdd').onclick = () => sheet('Mitglieder hinzufügen', searchBox + peopleList(c.members, true) + '<div class="btns"><button type="button" class="btn" id="gAddGo">Speichern</button></div>', b => {
       bindSearch(b);
       $('gAddGo').onclick = () => { const picks = [...b.querySelectorAll('[data-pick]:checked')].map(x => x.dataset.pick).filter(u => !c.members.includes(u)); closeSheet(); if (!picks.length) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayUnion(...picks) }), picks.length + ' hinzugefügt.'); };
     });
     if ($('ciLeave')) $('ciLeave').onclick = async () => { if (!await ask('Gruppe verlassen?', 'Du bekommst keine Nachrichten mehr aus „' + chatName(c) + '“.', 'Verlassen', true)) return; closeSheet(); const id = c.id; S.cur = null; run(() => F.updateDoc(F.doc(db, 'chats', id), { members: F.arrayRemove(uid()), admins: F.arrayRemove(uid()) }), 'Gruppe verlassen.'); };
-    if ($('ciDel')) $('ciDel').onclick = async () => { if (!await ask('Gruppe löschen?', 'Die Gruppe verschwindet für alle Mitglieder.', 'Löschen', true)) return; closeSheet(); const id = c.id; S.cur = null; run(() => F.deleteDoc(F.doc(db, 'chats', id)), 'Gruppe gelöscht.'); };
+    if ($('ciDel')) $('ciDel').onclick = async () => { binAt(document.querySelector('#cBar .ti')); if (!await ask('Gruppe löschen?', 'Die Gruppe verschwindet für alle Mitglieder.', 'Löschen', true)) return; closeSheet(); const id = c.id; S.cur = null; run(() => F.deleteDoc(F.doc(db, 'chats', id)), 'Gruppe gelöscht.'); };
   });
 }
 
@@ -2234,7 +2251,7 @@ document.addEventListener('click', async ev => {
     case 'jump': jumpTo(id); return;
     case 'chanMake': return ensureChannels(true);
     case 'modAdd': { const v = $('modAdd').value; if (!v) return toast('Bitte ein Mitglied auswählen.'); return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayUnion(v) }, { merge: true }), 'Moderator hinzugefügt.', b); }
-    case 'modDel': return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayRemove(id) }, { merge: true }), 'Moderator entfernt.');
+    case 'modDel': trash(b.closest('.chip')); return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayRemove(id) }, { merge: true }), 'Moderator entfernt.');
   }
 });
 // Senden-Knopf statt Mikrofon, sobald etwas eingetippt ist; „Senden“ während der Aufnahme schickt die Sprachnachricht

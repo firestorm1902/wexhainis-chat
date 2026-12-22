@@ -39,3 +39,9 @@ Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core
 ## Leeren, Speicherzeit, Termin-Gruppen (ab 1.7.0)
 - Für mich leeren: `chatState.clr[cid]` (Nachrichten-Abfrage ab diesem Zeitpunkt). Für alle leeren, Speicherzeit (`chats.keep`), Gruppen zu Einsatz/Umzug (`chats.src`): Server-Funktion `chatAdm` (functions/chat.js), nur Moderatoren bzw. Gruppen-Admins.
 - Selbstlöschende Einzelchats: Vorschlag `chats.ephAsk`, Zustimmung der anderen Person setzt `chats.eph = { d, since }` (Regeln prüfen das). Gelöscht wird von `chatPurge` (alle 10 Min., samt chatMedia); die App blendet Abgelaufenes sofort aus (`msgVis`).
+
+## Mülleimer beim Löschen (Pflicht in jeder Wex-App)
+- Jede Lösch- bzw. Entfernen-Aktion zeigt den Mülleimer: Das Gelöschte (Zeile, Karte, Chip, Nachricht) fliegt hinein. Gilt auch für Löschen ohne Rückfrage, aus Dialogen/Sheets heraus und für „weiches“ Löschen (Feld setzen statt Dokument löschen).
+- Umsetzung mit WexBase: `collapseRow(el)` (Zeile verschwindet), `binFly(el)` (Element bleibt stehen, z. B. „Nachricht gelöscht“) oder `binDrop(el)`. In der Rückfrage (`ask`) die richtige Zeile übergeben bzw. vorher setzen (`lastRow`, im Chat `binAt(el)`).
+- Sicherheitsnetz im Kern (`wexBinAuto`, über `wexHook`): nach einem Lösch-Knopf und `deleteDoc`/`writeBatch().delete` kommt der Mülleimer automatisch, wenn die App keinen gezeigt hat. Das ersetzt nicht den eigenen Aufruf – vor allem nicht bei Löschen per `updateDoc`/`setDoc`.
+- Neue Lösch-Funktionen immer im Browser prüfen: Mülleimer sichtbar?
