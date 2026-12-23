@@ -445,6 +445,7 @@ html.fx-off .rdot{animation:none}
 
 <nav id="nav" data-wexnav aria-label="Hauptmenü" hidden></nav>
 <input type="file" id="picIn" accept="image/*" multiple hidden aria-hidden="true">
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden aria-hidden="true">
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
 
@@ -654,7 +655,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -666,6 +667,7 @@ const ICON = {
   back: 'M15 18l-6-6 6-6',
   send: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
   mic: 'M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3zM19 10v2a7 7 0 01-14 0v-2M12 19v3',
+  img: 'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM8.5 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM21 15l-5-5L5 21',
   cam: 'M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8z',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   x: 'M18 6L6 18M6 6l12 12',
@@ -865,7 +867,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <p>Der Chat nur für den Verein – mit deinem Konto aus Strichliste und Stundentracker.</p>
   <h4>Chats</h4><p>Unter „Chats“ stehen deine Einzel- und Gruppenchats. Über <b>＋ Neu</b> startest du einen Chat mit einem Mitglied oder legst eine Gruppe an.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
-  <h4>Nachrichten</h4><ul><li>Fotos über das Kamera-Symbol, Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
+  <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
 const THEME_LABEL = {
@@ -893,6 +895,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.18.0', ['Das Kamera-Symbol öffnet jetzt direkt die Kamera: Foto machen und gleich senden. Fotos aus der Galerie findest du unter ＋.']],
   ['1.17.0', ['Manche Mitglieder werden auf Wunsch nur mit Vornamen angezeigt, auch in älteren Nachrichten und in Benachrichtigungen.']],
   ['1.16.1', ['Chat-Infos und Speicherzeit: Überschriften und Texte haben wieder genug Abstand.']],
   ['1.16.0', ['Private Chats: Das Speichern von Fotos kann zentral gesperrt werden, und dein Name kann als blasses Wasserzeichen über dem Chat liegen. Ob das an ist, steht in den Chat-Infos.']],
@@ -1407,11 +1410,11 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation(); imgView(im.src); const v = document.querySelector('.imgv:last-of-type'); if (v) v.classList.add('avz');
 }, true);
 
-/* ---------- Mehr: Standort, Umfrage ---------- */
+/* ---------- Mehr: Fotos aus der Galerie, Standort, Umfrage ---------- */
 function moreDlg() {
   const c = chatOf(S.cur); if (!c || !canWrite(c)) return;
-  sheet('Senden', `<div class="lopt"><button type="button" class="btn sec" id="mLoc">${svg(ICON.pin, 18)} Standort</button><button type="button" class="btn sec" id="mPoll">${svg(ICON.poll, 18)} Umfrage</button></div>`, () => {
-    $('mLoc').onclick = () => locDlg(); $('mPoll').onclick = () => pollDlg();
+  sheet('Senden', `<div class="lopt"><button type="button" class="btn sec" id="mPic">${svg(ICON.img, 18)} Fotos aus der Galerie</button><button type="button" class="btn sec" id="mLoc">${svg(ICON.pin, 18)} Standort</button><button type="button" class="btn sec" id="mPoll">${svg(ICON.poll, 18)} Umfrage</button></div>`, () => {
+    $('mPic').onclick = () => { closeSheet(); picOpen('picIn'); }; $('mLoc').onclick = () => locDlg(); $('mPoll').onclick = () => pollDlg();
   });
 }
 
@@ -2108,7 +2111,7 @@ function chatPane(host) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
     F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dname(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
-      <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto senden">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
+      <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto aufnehmen">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Fotos, Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
       <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
       <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button><button type="button" class="rstop" data-a="recStop" aria-label="Aufnahme beenden und anhören">${svg(ICON.stop, 22)}</button></div><div class="recp" id="recP"></div>
       <button type="button" class="cbt go" id="cGo" data-a="send" aria-label="Senden">${svg(ICON.send)}</button><button type="button" class="cbt go" id="cMic" data-a="mic" aria-label="Sprachnachricht aufnehmen">${svg(ICON.mic)}</button></div>`
@@ -2359,7 +2362,7 @@ document.addEventListener('click', async ev => {
     case 'newChat': pmSet(false); newChatDlg(); return;
     case 'newGroup': pmSet(false); newGroupDlg(); return;
     case 'send': sendText(); return;
-    case 'photo': $('picIn').value = ''; $('picIn').click(); return;
+    case 'photo': picOpen('camIn'); return;
     case 'loc': locDlg(); return;
     case 'more': moreDlg(); return;
     case 'vote': vote(id, +b.dataset.o); return;
@@ -2402,7 +2405,9 @@ document.addEventListener('click', e => {
   if (S.rec && e.target.closest('#cGo')) { e.stopImmediatePropagation(); recEnd(true); return; }
   if (S.recPrev && e.target.closest('#cGo')) { e.stopImmediatePropagation(); const x = S.recPrev; S.recPrev = null; if (player && playId === '__prev') { player.pause(); player = null; playId = ''; } recUi(); sendMsg('voice', { media: newId(), blob: x.data, dur: x.dur }).catch(() => {}); }
 }, true);
-$('picIn').addEventListener('change', e => { const L = [...(e.target.files || [])]; if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); });
+// Kamera-Knopf: camIn öffnet am Handy direkt die Kamera (am PC die Dateiauswahl), Galerie: picIn. Android zeigt in der Galerie-Auswahl keine Kamera an.
+function picOpen(k) { $(k).value = ''; $(k).click(); }
+['picIn', 'camIn'].forEach(k => $(k).addEventListener('change', e => { const L = [...(e.target.files || [])]; if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); }));
 document.addEventListener('submit', async ev => {
   ev.preventDefault();
   if (ev.target.id === 'login') {
