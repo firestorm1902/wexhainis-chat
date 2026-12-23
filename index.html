@@ -655,7 +655,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -762,6 +762,7 @@ const active = () => S.isSuper || (acctOk() && S.me.chat === true);
 const isMod = () => S.isSuper || ((S.cfg.admins || []).includes(uid()) && active());
 const gname = id => { const g = S.groups.find(x => x.id === id); return g ? g.name : ''; };
 // „Nur Vorname“ (WexSuperAdmin): bei manchen Mitgliedern sehen andere nur den Vornamen. Gespeichert wird weiter der volle Name (Regeln).
+if (!window.wexNkH) Object.assign(window, { wexNkOn: () => false, wexNk: () => '', wexNkH: (u, n) => esc(n), wexNkT: (u, n) => n, wexNkRow: () => '' });   // älterer Kern im Zwischenspeicher
 const pubN = (u, n) => (window.wexNm ? wexNm(u, n) : n) || '';
 const dname = u => pubN(u, S.dir[u] && S.dir[u].name) || 'Unbekannt';
 const nmPairs = () => (window.wexNmUids ? wexNmUids() : []).map(u => [S.dir[u] && S.dir[u].name, dname(u)]).filter(x => x[0] && x[0] !== x[1]);
@@ -792,6 +793,9 @@ function chatName(c) {
   if (c.type === 'chan') return c.grp === 'all' ? 'Alle Mitglieder' : (gname(c.grp) || c.name || 'Gruppe');
   return c.name || 'Gruppe';
 }
+// Mit Spitzname (Einzelchat): H = HTML, echter Name darunter · T = „Spitzname (Name)“
+const chatNameH = c => c && c.type === 'dm' ? wexNkH(otherOf(c), chatName(c)) : esc(chatName(c)), chatNameT = c => c && c.type === 'dm' ? wexNkT(otherOf(c), chatName(c)) : chatName(c);
+const dnameT = u => wexNkT(u, dname(u));
 function chatAv(c, s = 46) {
   if (c.type === 'dm') { const o = otherOf(c); return avHtml(o, dname(o), s); }
   return avHtml('', '', s, c.type === 'ann' ? ICON.chan : c.type === 'chan' ? ICON.group : ICON.group);
@@ -896,6 +900,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
   ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.', 'Gruppen: Tippe auf einen Namen, um die Person zu sehen.']],
   ['1.18.1', ['In WexApps: „Zurück“ oben im Chat führt immer zur Chatliste, nicht mehr in eine andere App.', 'Das Eingabefeld rutscht nicht mehr nach oben, z. B. nach dem Fotografieren.']],
   ['1.18.0', ['Das Kamera-Symbol öffnet jetzt direkt die Kamera: Foto machen und gleich senden. Fotos aus der Galerie findest du unter ＋.']],
@@ -1524,11 +1529,11 @@ function listSearch() {
   sheet('Suchen', `<input id="lsQ" type="search" placeholder="Chat, Kanal oder Person" aria-label="Suchen"><div class="srl" id="lsR"></div>`, () => {
     const go = () => {
       const q = $('lsQ').value.trim().toLowerCase(); if (!q) { $('lsR').innerHTML = ''; return; }
-      const cs = Object.values(S.chatsAll).filter(c => chatName(c).toLowerCase().includes(q) || preview(c).toLowerCase().includes(q)).sort((a, b) => lastMs(b) - lastMs(a)).slice(0, 20);
+      const cs = Object.values(S.chatsAll).filter(c => chatNameT(c).toLowerCase().includes(q) || preview(c).toLowerCase().includes(q)).sort((a, b) => lastMs(b) - lastMs(a)).slice(0, 20);
       const dmWith = new Set(Object.values(S.chatsAll).filter(c => c.type === 'dm').map(otherOf));
-      const ps = Object.keys(S.dir).filter(u => u !== uid() && !dmWith.has(u) && dname(u).toLowerCase().includes(q)).slice(0, 10);
-      $('lsR').innerHTML = cs.map(c => `<button type="button" data-oc="${esc(c.id)}">${chatAv(c, 36)}<span class="sx"><b>${hiTxt(chatName(c), q)}</b><small>${hiTxt(preview(c), q)}</small></span></button>`).join('')
-        + ps.map(u => `<button type="button" data-od="${esc(u)}">${avHtml(u, dname(u), 36)}<span class="sx"><b>${hiTxt(dname(u), q)}</b><small>Neuer Chat</small></span></button>`).join('')
+      const ps = Object.keys(S.dir).filter(u => u !== uid() && !dmWith.has(u) && dnameT(u).toLowerCase().includes(q)).slice(0, 10);
+      $('lsR').innerHTML = cs.map(c => `<button type="button" data-oc="${esc(c.id)}">${chatAv(c, 36)}<span class="sx"><b>${hiTxt(chatNameT(c), q)}</b><small>${hiTxt(preview(c), q)}</small></span></button>`).join('')
+        + ps.map(u => `<button type="button" data-od="${esc(u)}">${avHtml(u, dname(u), 36)}<span class="sx"><b>${hiTxt(dnameT(u), q)}</b><small>Neuer Chat</small></span></button>`).join('')
         || '<p class="mut">Nichts gefunden.</p>';
     };
     $('lsQ').addEventListener('input', go); setTimeout(() => $('lsQ').focus(), 50);
@@ -1641,7 +1646,7 @@ async function termDlg() {
 /* ---------- 5. Weiterleiten ---------- */
 function fwdDlg(m) {
   const L = Object.values(S.chatsAll).filter(c => canWrite(c) && !blockedByMe(c)).sort((a, b) => lastMs(b) - lastMs(a));
-  sheet('Weiterleiten an …', `<input id="fwQ" type="search" placeholder="Chat suchen" aria-label="Chat suchen"><div class="plist" id="fwL" style="max-height:50vh;overflow:auto;margin-top:8px">${L.map(c => `<label class="prow" data-n="${esc(chatName(c).toLowerCase())}">${chatAv(c, 34)}<span><b>${esc(chatName(c))}</b></span><input type="checkbox" data-fw="${esc(c.id)}"></label>`).join('')}</div><button type="button" class="btn" id="fwGo" style="width:100%;margin-top:10px">${svg(ICON.fwd, 18)} Senden</button>`, bx => {
+  sheet('Weiterleiten an …', `<input id="fwQ" type="search" placeholder="Chat suchen" aria-label="Chat suchen"><div class="plist" id="fwL" style="max-height:50vh;overflow:auto;margin-top:8px">${L.map(c => `<label class="prow" data-n="${esc(chatNameT(c).toLowerCase())}">${chatAv(c, 34)}<span><b>${chatNameH(c)}</b></span><input type="checkbox" data-fw="${esc(c.id)}"></label>`).join('')}</div><button type="button" class="btn" id="fwGo" style="width:100%;margin-top:10px">${svg(ICON.fwd, 18)} Senden</button>`, bx => {
     $('fwQ').oninput = () => { const q = $('fwQ').value.trim().toLowerCase(); bx.querySelectorAll('#fwL .prow').forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); }); };
     $('fwGo').onclick = () => {
       const to = [...bx.querySelectorAll('[data-fw]:checked')].map(x => x.dataset.fw).slice(0, 10); if (!to.length) return toast('Bitte mindestens einen Chat wählen.');
@@ -1930,11 +1935,11 @@ async function openDm(o) {
   openChat(cid);
 }
 function peopleList(sel, multi) {
-  const L = Object.entries(S.dir).filter(([u]) => u !== uid()).sort((a, b) => dname(a[0]).localeCompare(dname(b[0]), 'de'));
+  const L = Object.entries(S.dir).filter(([u]) => u !== uid()).sort((a, b) => dnameT(a[0]).localeCompare(dnameT(b[0]), 'de'));
   if (!L.length) return '<p class="mut">Noch keine anderen Mitglieder im Chat.</p>';
   return '<div class="plist">' + L.map(([u, d]) => multi
-    ? `<label class="prow" data-n="${esc(dname(u).toLowerCase())}">${avHtml(u, dname(u), 38)}<span><b>${esc(dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span><input type="checkbox" class="wsw" data-pick="${esc(u)}" ${sel && sel.includes(u) ? 'checked' : ''}></label>`
-    : `<button type="button" class="prow" data-n="${esc(dname(u).toLowerCase())}" data-dm="${esc(u)}">${avHtml(u, dname(u), 38)}<span><b>${esc(dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span></button>`).join('') + '</div>';
+    ? `<label class="prow" data-n="${esc(dnameT(u).toLowerCase())}">${avHtml(u, dname(u), 38)}<span><b>${wexNkH(u, dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span><input type="checkbox" class="wsw" data-pick="${esc(u)}" ${sel && sel.includes(u) ? 'checked' : ''}></label>`
+    : `<button type="button" class="prow" data-n="${esc(dnameT(u).toLowerCase())}" data-dm="${esc(u)}">${avHtml(u, dname(u), 38)}<span><b>${wexNkH(u, dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span></button>`).join('') + '</div>';
 }
 const searchBox = '<input type="search" id="pSearch" placeholder="Name suchen …" autocomplete="off" aria-label="Name suchen">';
 function bindSearch(b) { const i = b.querySelector('#pSearch'); if (!i) return; i.oninput = () => { const q = i.value.trim().toLowerCase(); b.querySelectorAll('.prow').forEach(r => { r.hidden = q && !r.dataset.n.includes(q); }); }; }
@@ -1961,7 +1966,7 @@ function chatInfo() {
   const c = chatOf(S.cur); if (!c) return;
   const adm = isGrpAdm(c), mem = c.type === 'group' ? (c.members || []) : c.type === 'dm' ? c.members : null;
   const cnt = c.type === 'chan' ? Object.values(S.dir).filter(d => c.grp === 'all' || d.grp === c.grp).length : c.type === 'ann' ? Object.keys(S.dir).length : (mem || []).length;
-  let h = `<div class="cinfo">${chatAv(c, 64)}<b>${esc(chatName(c))}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
+  let h = `<div class="cinfo">${chatAv(c, 64)}<b>${chatNameH(c)}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
     <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
     <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button><button type="button" class="btn sec" id="ciClr">${svg(ICON.broom, 18)} Chat leeren</button></div>`;
   if (c.type === 'dm' && (S.cfg.dmNoSave === true || S.cfg.dmWm === true)) h += `<b class="lbl">Schutz</b><small class="mut">${[S.cfg.dmNoSave === true ? 'Fotos aus diesem Chat zu speichern ist gesperrt.' : '', S.cfg.dmWm === true ? 'Dein Name liegt als Wasserzeichen über dem Chat – jeder sieht dabei nur den eigenen.' : ''].filter(Boolean).join(' ')}</small>`;
@@ -1980,7 +1985,7 @@ function chatInfo() {
   if (c.type === 'dm' && noBlock(otherOf(c))) h += `<small class="mut">${esc(dname(otherOf(c)))} gehört zur Moderation und kann nicht blockiert werden.</small>`;
   else if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
   if (c.type === 'group') {
-    h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b data-wexp="${esc(u)}" data-wexpn="${esc(dname(u))}">${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
+    h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b data-wexp="${esc(u)}" data-wexpn="${esc(dname(u))}">${wexNkH(u, dname(u) + (u === uid() ? ' (du)' : ''))}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
     h += `<div class="btns"><button type="button" class="btn dng" id="ciLeave">Gruppe verlassen</button>${adm ? '<button type="button" class="btn dng" id="ciDel">Gruppe löschen</button>' : ''}</div>`;
   }
@@ -2099,7 +2104,7 @@ function gateHtml() {
 }
 function chatRow(c) {
   const un = isUnread(c) ? unreadCount(c) : 0, mu = muted(c.id);
-  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${esc(chatName(c))}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
+  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${chatNameH(c)}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
 }
 function listView() {
   if (S.view === 'chan') {
@@ -2127,7 +2132,7 @@ function chatPane(host) {
     $('cList').addEventListener('scroll', () => { const L = $('cList'); S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; });
     S.stick = true;
   }
-  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
+  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${chatNameH(c)}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
   if ($('cBar').dataset.h !== bar) { $('cBar').dataset.h = bar; $('cBar').innerHTML = bar; }
   const foot = blockedByMe(c) ? 'blk' : blockedMe(c) ? 'blkme' + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
   const F0 = $('cFoot');
@@ -2203,7 +2208,7 @@ function msgsHtml(c) {
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
-    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}" data-wexp="${esc(m.by)}" data-wexpn="${esc(pubN(m.by, m.name))}">${esc(pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
+    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}" data-wexp="${esc(m.by)}" data-wexpn="${esc(pubN(m.by, m.name))}">${wexNkH(m.by, pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
     prev = m;
   });
   return h;
@@ -2272,7 +2277,7 @@ function acctFill(b) {
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode(), nm = myName(), role = S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied';
   const pHub = !!(window.wexHubPush && wexHubPush(uid())), pOn = pHub || pushOn(), pOk = pushSupported() && !pHub;
   const one = wexOneAcct(), noPush = one && wexHubRoute(S.me);   // in WexApps: Konto auf der Startseite, hier nur Chat-Einstellungen
-  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>`}
+  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
     ${noPush ? '' : `<b class="lbl">Benachrichtigungen</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
