@@ -649,7 +649,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -883,6 +883,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.15.0', ['Private Chats: Die Speicherzeit kann jetzt zentral festgelegt werden. Dann steht sie oben im Chat. Ist nichts festgelegt, entscheidet ihr wie bisher selbst.']],
   ['1.14.0', ['Neu: Datenschutzhinweis (unten auf der Seite). Er gilt für alle Wex-Apps und zeigt nur, wofür du freigeschaltet bist. Bitte einmal bestätigen.', 'In WexApps stehen Datenschutz und Kontakt & Feedback jetzt nur noch auf der Startseite.']],
   ['1.13.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Schreiben, reagieren, Kanäle und Stummschalten mit erfundenen Chats.']],
   ['1.12.1', ['Moderatoren und den Super-Admin kann man nicht mehr blockieren. Ältere Sperren gegen sie gelten nicht mehr.']],
@@ -1526,18 +1527,22 @@ async function chatSearch() {
 /* ---------- Leeren, Speicherzeit, selbstlöschende Einzelchats, Gruppe zu Termin ----------
    chatState.clr[cid] = Zeitpunkt „für mich geleert“. chats.keep (ms) = Speicherzeit von Gruppen/Kanälen (setzt chatAdm),
    chats.eph = { d, since } im Einzelchat nach Zustimmung (ephAsk = Vorschlag). Gelöscht wird auf dem Server (chatPurge, alle 10 Min.),
-   die App blendet Abgelaufenes sofort aus. */
+   die App blendet Abgelaufenes sofort aus. chatcfg/main.dmKeep (nur Super-Admin, über chatAdm) = zentrale Speicherzeit aller Einzelchats:
+   geht vor, eigene Vereinbarungen enden damit (eph.to). */
 const ADM_FN = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatAdm';
 const KEEPS = [0, 86400000, 172800000, 604800000, 2592000000, 7776000000, 31536000000];
 const KEEPN = { 86400000: '24 Stunden', 172800000: '48 Stunden', 604800000: '1 Woche', 2592000000: '1 Monat', 7776000000: '3 Monaten', 31536000000: '1 Jahr' };
 const KEEPL = Object.assign({}, KEEPN, { 7776000000: '3 Monate' });
 const clrOf = cid => (S.state.clr || {})[cid] || 0;
-setInterval(() => { const c = S.cur && chatOf(S.cur); if (c && !document.hidden && (c.keep || (c.eph && c.eph.d))) render(); }, 60000);
+setInterval(() => { const c = S.cur && chatOf(S.cur); if (c && !document.hidden && (keepOf(c) || (c.eph && c.eph.d))) render(); }, 60000);
+const dmKeep = () => +(S.cfg || {}).dmKeep || 0;
+const keepOf = c => c.type === 'dm' ? dmKeep() : (c.keep || 0);
+const ephOf = c => c.eph && !c.eph.to ? c.eph : {};
 function msgVis(c, m) {
   const t = ms(m.t) || Date.now(), now = Date.now();
   if (t <= clrOf(c.id)) return false;
-  if (c.keep && t < now - c.keep) return false;
-  if (c.eph && c.eph.d && t >= (c.eph.since || 0) && t < now - c.eph.d) return false;
+  const k = keepOf(c); if (k && t < now - k) return false;
+  if (c.eph && c.eph.d && t >= (c.eph.since || 0) && t < now - c.eph.d && !(c.eph.to && t >= c.eph.to)) return false;
   return true;
 }
 async function admCall(op, body) {
@@ -1550,11 +1555,11 @@ async function admCall(op, body) {
 function ephFill(c) {
   const el = $('cEph'); if (!el) return; let h = '';
   const q = c.ephAsk, lab = d => d ? KEEPN[d] : 'Aus';
-  if (c.type === 'dm' && q) h = q.by === uid()
+  if (keepOf(c)) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten werden nach ${KEEPN[keepOf(c)]} gelöscht.</span></span>`;
+  else if (c.type === 'dm' && q) h = q.by === uid()
     ? `${svg(ICON.timer, 18)}<span class="pg"><small>Selbstlöschende Nachrichten</small><span>Dein Vorschlag „${lab(q.d)}“ wartet auf Zustimmung.</span></span><button type="button" class="btn sec sm" data-a="ephNo">Zurückziehen</button>`
     : `${svg(ICON.timer, 18)}<span class="pg"><small>${esc(dname(q.by))} schlägt vor:</small><span>${q.d ? 'Nachrichten nach ' + lab(q.d) + ' löschen' : 'Selbstlöschende Nachrichten ausschalten'}</span></span><button type="button" class="btn sm" data-a="ephOk">Zustimmen</button><button type="button" class="btn sec sm" data-a="ephNo">Ablehnen</button>`;
-  else if (c.type === 'dm' && c.eph && c.eph.d) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten verschwinden nach ${KEEPN[c.eph.d]}.</span></span>`;
-  else if (c.keep) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten werden nach ${KEEPN[c.keep]} gelöscht.</span></span>`;
+  else if (c.type === 'dm' && ephOf(c).d) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten verschwinden nach ${KEEPN[c.eph.d]}.</span></span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 function ephAnswer(ok) {
@@ -1572,13 +1577,21 @@ function clearDlg(c) {
   });
 }
 function keepSet(cid, v) { run(() => admCall('keep', { cid, keep: v }), v ? 'Speicherzeit: ' + KEEPL[v] + '.' : 'Speicherzeit: unbegrenzt.'); }
+async function dmKeepSet(sel) {
+  if (S.busy) { sel.value = dmKeep(); return; }
+  const v = +sel.value, old = dmKeep();
+  if (v && (!old || v < old) && !await ask('Speicherzeit für private Chats?', 'Nachrichten zwischen zwei Mitgliedern, die älter als ' + KEEPL[v] + ' sind, werden sofort und endgültig gelöscht – auch Fotos und Sprachnachrichten. Das gilt für alle privaten Chats. Eigene Vereinbarungen der Mitglieder enden.', 'Festlegen', true)) return keepDlg();
+  sel.disabled = true;
+  await run(async () => { try { const r = await admCall('dmKeep', { keep: v }); toast(r.bad ? r.bad + ' Chats noch nicht aufgeräumt, das passiert automatisch später.' : v ? 'Private Chats: ' + KEEPL[v] + '.' + (r.n ? ' ' + r.n + ' alte Nachrichten gelöscht.' : '') : 'Private Chats: Mitglieder entscheiden selbst.'); } catch (e) { sel.value = dmKeep(); throw e; } finally { sel.disabled = false; } });
+}
 async function keepDlg() {
   sheet('Speicherzeit', '<p class="mut">Lädt …</p>');
   let G = []; try { G = (await admCall('groups')).groups || []; } catch (e) { return sheet('Speicherzeit', '<p class="mut">' + esc(e.userMsg || errMsg(e)) + '</p>'); }
   const ch = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann').sort((a, b) => chatName(a).localeCompare(chatName(b), 'de'));
   const sel = (id, v) => `<select data-kp="${esc(id)}" aria-label="Speicherzeit" style="flex:0 0 auto;max-width:46%">${KEEPS.map(x => `<option value="${x}"${x === (v || 0) ? ' selected' : ''}>${x ? KEEPL[x] : 'Unbegrenzt'}</option>`).join('')}</select>`;
   const row = (id, n, sub, v, grp) => `<div class="prow"><span><b>${esc(n)}</b><small>${esc(sub)}</small></span>${sel(id, v)}${grp ? `<button type="button" class="btn dng sm" data-kc="${esc(id)}" data-kn="${esc(n)}" aria-label="${esc(n)} für alle leeren">${svg(ICON.broom, 16)}</button>` : ''}</div>`;
-  sheet('Speicherzeit', `<small class="mut">Ältere Nachrichten werden samt Fotos und Sprachnachrichten gelöscht (spätestens 10 Minuten nach Ablauf). Die Inhalte der Gruppen siehst du hier nicht.</small><b class="lbl">Kanäle</b><div class="plist">${ch.map(c => row(c.id, chatName(c), c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal', c.keep)).join('')}</div><b class="lbl">Gruppen</b><div class="plist">${G.length ? G.map(g => row(g.id, g.name, g.n + ' Mitglieder' + (g.src ? ' · Termin' : ''), g.keep, true)).join('') : '<p class="mut">Noch keine Gruppen.</p>'}</div>`, bx => {
+  sheet('Speicherzeit', `<small class="mut">Ältere Nachrichten werden samt Fotos und Sprachnachrichten gelöscht (spätestens 10 Minuten nach Ablauf). Die Inhalte der Gruppen siehst du hier nicht.</small><b class="lbl" style="display:block;margin-top:14px">Private Chats</b>${S.isSuper ? `<small class="mut" style="display:block">Einzelchats zwischen zwei Mitgliedern, gilt für alle. Gelöscht wird spätestens eine Stunde nach Ablauf.</small><div class="btns"><select id="kpDm" aria-label="Speicherzeit für private Chats" style="flex:1 1 100%">${KEEPS.map(x => `<option value="${x}"${x === dmKeep() ? ' selected' : ''}>${x ? KEEPL[x] : 'Mitglieder entscheiden selbst'}</option>`).join('')}</select></div>` : `<p class="mut">${dmKeep() ? KEEPL[dmKeep()] + ', vom Super-Admin festgelegt.' : 'Die Mitglieder entscheiden selbst.'}</p>`}<b class="lbl">Kanäle</b><div class="plist">${ch.map(c => row(c.id, chatName(c), c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal', c.keep)).join('')}</div><b class="lbl">Gruppen</b><div class="plist">${G.length ? G.map(g => row(g.id, g.name, g.n + ' Mitglieder' + (g.src ? ' · Termin' : ''), g.keep, true)).join('') : '<p class="mut">Noch keine Gruppen.</p>'}</div>`, bx => {
+    if ($('kpDm')) $('kpDm').onchange = () => dmKeepSet($('kpDm'));
     bx.querySelectorAll('[data-kp]').forEach(x => x.onchange = () => keepSet(x.dataset.kp, +x.value));
     bx.querySelectorAll('[data-kc]').forEach(x => x.onclick = async () => { binAt(x.closest('.prow')); if (!await ask('Für alle leeren?', 'Alle Nachrichten in „' + x.dataset.kn + '“ werden endgültig gelöscht – auch Fotos und Sprachnachrichten.', 'Für alle leeren', true)) return; run(async () => { const r = await admCall('clear', { cid: x.dataset.kc }); toast(r.n + ' Nachrichten gelöscht.'); }); });
   });
@@ -1924,8 +1937,10 @@ function chatInfo() {
   let h = `<div class="cinfo">${chatAv(c, 64)}<b>${esc(chatName(c))}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
     <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
     <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button><button type="button" class="btn sec" id="ciClr">${svg(ICON.broom, 18)} Chat leeren</button></div>`;
-  if (c.type === 'dm') {
-    const e = c.eph || {}, q = c.ephAsk;
+  if (c.type === 'dm' && dmKeep()) {
+    h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">Nachrichten werden nach ${KEEPN[dmKeep()]} gelöscht – auch Fotos und Sprachnachrichten. Das ist für alle privaten Chats zentral festgelegt.</small>`;
+  } else if (c.type === 'dm') {
+    const e = ephOf(c), q = c.ephAsk;
     h += `<b class="lbl">${svg(ICON.timer, 16)} Selbstlöschende Nachrichten</b><small class="mut">${e.d ? 'An: Neue Nachrichten werden nach ' + KEEPN[e.d] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Aus: Nachrichten bleiben gespeichert.'} Ändern geht nur, wenn ${esc(dname(otherOf(c)))} zustimmt.</small>
       ${q ? `<p class="mut">${q.by === uid() ? 'Dein Vorschlag „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ wartet auf Zustimmung.' : esc(dname(q.by)) + ' schlägt „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ vor – siehe oben im Chat.'}</p>` : ''}
       <div class="btns"><select id="ciEph" aria-label="Speicherzeit vorschlagen" style="flex:1 1 160px">${[0, 86400000, 172800000, 604800000].map(v => `<option value="${v}"${v === (e.d || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Aus'}</option>`).join('')}</select><button type="button" class="btn sm" id="ciEphGo">Vorschlagen</button></div>`;
@@ -1945,7 +1960,7 @@ function chatInfo() {
     $('ciMute').onchange = () => { const on = $('ciMute').checked; F.setDoc(F.doc(db, 'chatState', uid()), { mute: { [c.id]: on } }, { merge: true }).then(() => toast(on ? 'Stummgeschaltet' : 'Benachrichtigungen an')).catch(e => toast('Fehler: ' + errMsg(e))); };
     $('ciMed').onclick = () => mediaView(c.id);
     $('ciClr').onclick = () => clearDlg(c);
-    if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === ((c.eph || {}).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dname(otherOf(c)) + ' muss zustimmen.'); };
+    if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === (ephOf(c).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dname(otherOf(c)) + ' muss zustimmen.'); };
     if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
     if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
     if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
@@ -2155,7 +2170,7 @@ function admView() {
   const chans = Object.values(S.chatsAll).filter(c => c.type === 'chan' || c.type === 'ann');
   let h = `<h2>Verwaltung</h2><p class="lead">${S.isSuper ? 'Kanäle und Moderatoren. Wer den Chat nutzen darf, gibst du in der Admin-App frei.' : 'Als Moderator schreibst du in „Ankündigungen“ und kannst Nachrichten in Kanälen für alle löschen (gedrückt halten).'}</p>`;
   h += repCard();
-  h += `<section class="card"><h3>Gruppen und Speicherzeit</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Gruppe für alle Angemeldeten eines Einsatzes oder Umzugs anlegen. Speicherzeit von Gruppen und Kanälen festlegen – Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.</p><div class="btns"><button type="button" class="btn" data-a="termGrp">${svg(ICON.cal, 18)} Gruppe zu Termin</button><button type="button" class="btn sec" data-a="keepDlg">${svg(ICON.timer, 18)} Speicherzeit</button></div></section>`;
+  h += `<section class="card"><h3>Gruppen und Speicherzeit</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Gruppe für alle Angemeldeten eines Einsatzes oder Umzugs anlegen. Speicherzeit von ${S.isSuper ? 'privaten Chats, ' : ''}Gruppen und Kanälen festlegen – Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.</p><div class="btns"><button type="button" class="btn" data-a="termGrp">${svg(ICON.cal, 18)} Gruppe zu Termin</button><button type="button" class="btn sec" data-a="keepDlg">${svg(ICON.timer, 18)} Speicherzeit</button></div></section>`;
   h += `<section class="card"><h3>Überblick</h3><p class="mut" style="margin:4px 0 0">${Object.keys(S.dir).length} Mitglieder im Chat · ${chans.length} Kanäle · ${mods.length} Moderatoren</p></section>`;
   if (!S.isSuper) return h;
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;

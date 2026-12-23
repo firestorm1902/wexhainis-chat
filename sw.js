@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.14.0';
+const VERSION = '1.15.0';
 const CACHE = 'wexchat-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
