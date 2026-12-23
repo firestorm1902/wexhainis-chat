@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.11.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -879,6 +879,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.11.1', ['Push-Nachrichten öffnen jetzt immer den richtigen Chat, auch bei Kanälen und wenn die App vorher geschlossen war.']],
   ['1.11.0', ['In WexApps gibt es nur noch eine Kontoverwaltung auf der Startseite. Hier heißt der Reiter dort „Mehr“ und enthält nur noch, was zum Chat gehört.']],
   ['1.10.2', ['Behoben: Sprachnachrichten vom iPhone wurden abgelehnt, mit dem falschen Hinweis, die Person nehme keine Nachrichten an.', 'Fehlerhinweise drücken das Eingabefeld nicht mehr zusammen.']],
   ['1.10.1', ['Behoben: We(x) Chat und Stundentracker konnten sich auf demselben Handy gegenseitig die Push-Anmeldung löschen.']],
@@ -960,7 +961,7 @@ function sync() {
   }, () => {});
   seenLast = 0; seenPing();
   setTimeout(() => pushAuto(), 1500);
-  const go = new URLSearchParams(location.search).get('go'); if (go) { if (go === '@adm') S.view = 'adm'; else if (go === '@fb') setTimeout(() => FB_UI && FB_UI.open('mine'), 600); else S.cur = go; history.replaceState(null, '', location.pathname); }
+  const go = new URLSearchParams(location.search).get('go'); if (go) { if (go === '@adm') S.view = 'adm'; else if (go === '@fb') setTimeout(() => FB_UI && FB_UI.open('mine'), 600); else chatGo(go); history.replaceState(null, '', location.pathname); }
 }
 function mergeChats() { S.chatsAll = Object.assign({}, S.chatsF, S.chatsA); render(); markDlv(); }
 // Eigenen Eintrag im Chat-Verzeichnis aktuell halten (Name und Gruppe wie im Profil)
@@ -1940,6 +1941,16 @@ function chatInfo() {
 }
 
 /* ---------- Anzeige ---------- */
+// Chat aus einer Push-Nachricht öffnen: Die Chats laden evtl. noch, deshalb bis zu 10 s darauf warten
+let chatGoId = '';
+function chatGo(cid) {
+  const t0 = Date.now(); chatGoId = cid;
+  (function wait() {
+    if (chatGoId !== cid || !S.user) return; const c = chatOf(cid);
+    if (c) { chatGoId = ''; S.view = c.type === 'chan' || c.type === 'ann' ? 'chan' : 'chats'; openChat(cid); return; }
+    if (Date.now() - t0 < 10000) setTimeout(wait, 150);
+  })();
+}
 function openChat(cid) { S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
 function closeChat() { if (!isPC() && history.state && history.state.chat) { history.back(); return; } typing(false); S.cur = null; presListen(null); msgStop(); seenLast = 0; seenPing(); render(); }
 function render() {
@@ -2241,7 +2252,7 @@ async function pushDisable(quiet) {
 // Beim Öffnen: Kennung auffrischen, wenn Push auf diesem Gerät schon erlaubt ist
 function pushAuto() { try { if (window.wexHubPush && wexHubPush(uid())) return; /* Push läuft über WexApps */ if (pushSupported() && Notification.permission === 'granted' && (localStorage.getItem(PT_KEY) || '').startsWith(uid() + ':')) pushRegister().catch(e => console.warn('push', e)); } catch (e) {} }
 // Benachrichtigung angetippt (Service Worker meldet den Chat)
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@fb' && S.user) { if (FB_UI) FB_UI.open('mine'); return; } if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) { S.view = (chatOf(go) || {}).type === 'chan' || (chatOf(go) || {}).type === 'ann' ? 'chan' : 'chats'; openChat(go); } });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const go = e.data && e.data.go; if (go === '@fb' && S.user) { if (FB_UI) FB_UI.open('mine'); return; } if (go === '@adm' && S.user) { S.cur = null; S.view = 'adm'; render(); return; } if (go && S.user) chatGo(go); });
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click', async ev => {
