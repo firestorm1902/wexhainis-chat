@@ -655,7 +655,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -795,7 +795,8 @@ function chatName(c) {
 }
 // Mit Spitzname (Einzelchat): H = HTML, echter Name darunter · T = „Spitzname (Name)“
 const chatNameH = c => c && c.type === 'dm' ? wexNkH(otherOf(c), chatName(c)) : esc(chatName(c)), chatNameT = c => c && c.type === 'dm' ? wexNkT(otherOf(c), chatName(c)) : chatName(c);
-const dnameT = u => wexNkT(u, dname(u));
+const dnameT = u => wexNkT(u, dname(u)), pubNT = (u, n) => wexNkT(u, pubN(u, n));
+const rqN = r => { const o = (S.msgs || []).find(x => x.id === r.id); return o ? pubNT(o.by, o.name) : pubR(r.name); };   // Name in einer Antwort (gespeichert ist nur der echte)
 function chatAv(c, s = 46) {
   if (c.type === 'dm') { const o = otherOf(c); return avHtml(o, dname(o), s); }
   return avHtml('', '', s, c.type === 'ann' ? ICON.chan : c.type === 'chan' ? ICON.group : ICON.group);
@@ -809,7 +810,7 @@ function preview(c) {
   const l = c.last; if (!l) return c.type === 'dm' ? 'Neuer Chat' : c.type === 'group' ? 'Gruppe erstellt' : 'Noch keine Nachrichten';
   if (l.kind === 'clr') return 'Chat wurde für alle geleert';
   if (l.kind === 'exp' || ms(l.t) <= clrOf(c.id)) return '';
-  const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? pubN(l.by, l.name).split(' ')[0] + ': ' : '');
+  const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? wexNkT(l.by, pubN(l.by, l.name).split(' ')[0]) + ': ' : '');
   return who + pubT(l.text);
 }
 const kindTxt = (kind, text, dur, live) => kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
@@ -900,6 +901,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
   ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
   ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.', 'Gruppen: Tippe auf einen Namen, um die Person zu sehen.']],
   ['1.18.1', ['In WexApps: „Zurück“ oben im Chat führt immer zur Chatliste, nicht mehr in eine andere App.', 'Das Eingabefeld rutscht nicht mehr nach oben, z. B. nach dem Fotografieren.']],
@@ -1182,7 +1184,7 @@ function msgMenu(mid) {
   const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c), pinned = c.pin && c.pin.mid === m.id;
   sheet('Nachricht', `<div class="emo" role="group" aria-label="Reagieren">${EMO.map(e => `<button type="button" data-re="${e}" class="${mine === e ? 'on' : ''}" aria-label="Reagieren mit ${e}">${e}</button>`).join('')}</div>
     <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
-    ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dname(u))).join(' · ')}</p>` : ''}`, b => {
+    ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dnameT(u))).join(' · ')}</p>` : ''}`, b => {
     b.querySelectorAll('[data-re]').forEach(x => x.onclick = () => { closeSheet(); react(m, x.dataset.re); });
     b.querySelectorAll('[data-ma]').forEach(x => x.onclick = async () => {
       const a = x.dataset.ma; closeSheet();
@@ -1309,7 +1311,7 @@ setInterval(() => { document.querySelectorAll('.lage').forEach(e => { const m = 
 function locView(id) {
   const m = S.msgs.find(x => x.id === id); if (!m || typeof m.lat !== 'number') return;
   const q = m.lat + ',' + m.lng, W = Math.min(460, innerWidth - 60);
-  sheet(isLive(m) ? 'Live-Standort · ' + pubN(m.by, m.name) : 'Standort · ' + pubN(m.by, m.name), `<div class="lmap lbig${isLive(m) ? (liveOn(m) ? ' live' : ' end') : ''}" style="width:${W}px;max-width:100%">${tileHtml(m.lat, m.lng, W, 300, 17)}<span class="pin"></span><span class="osm">© OpenStreetMap</span></div>
+  sheet(isLive(m) ? 'Live-Standort · ' + pubNT(m.by, m.name) : 'Standort · ' + pubNT(m.by, m.name), `<div class="lmap lbig${isLive(m) ? (liveOn(m) ? ' live' : ' end') : ''}" style="width:${W}px;max-width:100%">${tileHtml(m.lat, m.lng, W, 300, 17)}<span class="pin"></span><span class="osm">© OpenStreetMap</span></div>
     <p class="mut" style="margin:8px 0">${locLabel(m)}</p>
     <div class="lopt"><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a class="btn sec" href="https://maps.apple.com/?q=${encodeURIComponent(pubN(m.by, m.name))}&ll=${q}" target="_blank" rel="noopener">Apple Karten</a></div>
     ${m.by === uid() && liveOn(m) ? `<button type="button" class="btn dng" data-a="lstop" data-id="${esc(m.id)}">Live-Standort beenden</button>` : ''}</div>`);
@@ -1461,7 +1463,7 @@ function vote(mid, i) {
 }
 function pollVotes(mid) {
   const m = S.msgs.find(x => x.id === mid); if (!m) return; const v = m.votes || {};
-  sheet('Stimmen', `<p class="pq" style="margin:0 0 6px"><b>${esc(m.text)}</b></p><div class="pvl">${(m.opts || []).map((o, i) => { const who = Object.keys(v).filter(u => (v[u] || []).includes(i)); return `<h4>${esc(o)} · ${who.length}</h4><p>${who.length ? who.map(u => esc(u === uid() ? 'Du' : dname(u))).join(', ') : '–'}</p>`; }).join('')}</div>`);
+  sheet('Stimmen', `<p class="pq" style="margin:0 0 6px"><b>${esc(m.text)}</b></p><div class="pvl">${(m.opts || []).map((o, i) => { const who = Object.keys(v).filter(u => (v[u] || []).includes(i)); return `<h4>${esc(o)} · ${who.length}</h4><p>${who.length ? who.map(u => esc(u === uid() ? 'Du' : dnameT(u))).join(', ') : '–'}</p>`; }).join('')}</div>`);
 }
 
 /* ---------- @Erwähnungen (Gruppen und Kanäle): men = [uid…] an der Nachricht; Erwähnte bekommen Push auch bei Stummschaltung ---------- */
@@ -1475,11 +1477,11 @@ let menQ = null, menSel = 0;
 function menInput() {
   const t = $('cTx'); if (!t) return; const pre = t.value.slice(0, t.selectionStart), mm = pre.match(/(^|\s)@([^\s@]{0,24})$/);
   if (!mm) return menClose();
-  const q = mm[2].toLowerCase(), L = menPeople().filter(([, n]) => n.toLowerCase().split(/\s+/).some(w => w.startsWith(q)) || n.toLowerCase().startsWith(q)).slice(0, 8);
+  const q = mm[2].toLowerCase(), L = menPeople().filter(([u, n]) => wexNk(u).toLowerCase().startsWith(q) || n.toLowerCase().split(/\s+/).some(w => w.startsWith(q)) || n.toLowerCase().startsWith(q)).slice(0, 8);
   if (!L.length) return menClose();
   menQ = { start: pre.length - mm[2].length - 1, end: t.selectionStart, L }; menSel = Math.min(menSel, L.length - 1);
   let p = $('menP'); if (!p) { p = document.createElement('div'); p.id = 'menP'; p.className = 'menp'; p.setAttribute('role', 'listbox'); $('cFoot').append(p); p.addEventListener('pointerdown', e => e.preventDefault()); p.addEventListener('click', e => { const b = e.target.closest('[data-mu]'); if (b) menPick(b.dataset.mu); }); }
-  p.innerHTML = L.map(([u, n], i) => `<button type="button" data-mu="${esc(u)}" role="option" class="${i === menSel ? 'on' : ''}">${avHtml(u, n, 28)}<span>${esc(n)}</span></button>`).join('');
+  p.innerHTML = L.map(([u, n], i) => `<button type="button" data-mu="${esc(u)}" role="option" class="${i === menSel ? 'on' : ''}">${avHtml(u, n, 28)}<span>${wexNkH(u, n)}</span></button>`).join('');
 }
 function menKey(e) {
   if (!menQ || !$('menP')) return;
@@ -1511,7 +1513,7 @@ function pinSet(m) {
 }
 function pinFill(c) {
   const el = $('cPin'); if (!el) return; const p = c.pin;
-  const h = p ? `${svg(ICON.pinp, 18)}<button type="button" class="pg" data-a="pinGo" data-id="${esc(p.mid)}"><small>Angeheftet · ${esc(pubN(p.by, p.name))}</small><span>${esc(pubT(p.text))}</span></button>${canPin(c) ? `<button type="button" class="px" data-a="pinX" aria-label="Lösen">${svg(ICON.x, 16)}</button>` : ''}` : '';
+  const h = p ? `${svg(ICON.pinp, 18)}<button type="button" class="pg" data-a="pinGo" data-id="${esc(p.mid)}"><small>Angeheftet · ${esc(pubNT(p.by, p.name))}</small><span>${esc(pubT(p.text))}</span></button>${canPin(c) ? `<button type="button" class="px" data-a="pinX" aria-label="Lösen">${svg(ICON.x, 16)}</button>` : ''}` : '';
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 // Zu einer Nachricht springen (lädt bei Bedarf ältere nach)
@@ -1548,8 +1550,8 @@ async function chatSearch() {
       const q = $('csQ') && $('csQ').value.trim().toLowerCase(); if (!q || q.length < 2) { if ($('csR')) $('csR').innerHTML = ''; return; }
       if (!all) { $('csR').innerHTML = '<p class="mut">Suche …</p>'; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(1000))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { $('csR').innerHTML = '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'; return; } }
       if (!$('csR')) return;
-      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || pubN(m.by, m.name).toLowerCase().includes(q))).slice(0, 60);
-      $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : pubN(m.by, m.name))} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
+      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || pubNT(m.by, m.name).toLowerCase().includes(q))).slice(0, 60);
+      $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : pubNT(m.by, m.name))} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
     };
     $('csQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(go, 220); }); setTimeout(() => $('csQ').focus(), 50);
     $('csR').addEventListener('click', e => { const b = e.target.closest('[data-jm]'); if (!b) return; closeSheet(); jumpTo(b.dataset.jm); });
@@ -1590,7 +1592,7 @@ function ephFill(c) {
   if (keepOf(c)) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten werden nach ${KEEPN[keepOf(c)]} gelöscht.</span></span>`;
   else if (c.type === 'dm' && q) h = q.by === uid()
     ? `${svg(ICON.timer, 18)}<span class="pg"><small>Selbstlöschende Nachrichten</small><span>Dein Vorschlag „${lab(q.d)}“ wartet auf Zustimmung.</span></span><button type="button" class="btn sec sm" data-a="ephNo">Zurückziehen</button>`
-    : `${svg(ICON.timer, 18)}<span class="pg"><small>${esc(dname(q.by))} schlägt vor:</small><span>${q.d ? 'Nachrichten nach ' + lab(q.d) + ' löschen' : 'Selbstlöschende Nachrichten ausschalten'}</span></span><button type="button" class="btn sm" data-a="ephOk">Zustimmen</button><button type="button" class="btn sec sm" data-a="ephNo">Ablehnen</button>`;
+    : `${svg(ICON.timer, 18)}<span class="pg"><small>${esc(dnameT(q.by))} schlägt vor:</small><span>${q.d ? 'Nachrichten nach ' + lab(q.d) + ' löschen' : 'Selbstlöschende Nachrichten ausschalten'}</span></span><button type="button" class="btn sm" data-a="ephOk">Zustimmen</button><button type="button" class="btn sec sm" data-a="ephNo">Ablehnen</button>`;
   else if (c.type === 'dm' && ephOf(c).d) h = `${svg(ICON.timer, 16)}<span class="pg"><span>Nachrichten verschwinden nach ${KEEPN[c.eph.d]}.</span></span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
@@ -1701,7 +1703,7 @@ function subTxt(c) {
   const base = c.type === 'dm' ? 'Einzelchat' : c.type === 'group' ? (c.members || []).length + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen' : 'Vereinskanal';
   if (presOn() && (c.type === 'dm' || c.type === 'group')) {
     const ty = (c.members || []).filter(u => u !== uid() && isTyping(u, c.id));
-    if (ty.length) return `<small class="on">${c.type === 'dm' ? 'schreibt …' : esc(ty.map(u => dname(u).split(' ')[0]).join(', ')) + (ty.length > 1 ? ' schreiben …' : ' schreibt …')}</small>`;
+    if (ty.length) return `<small class="on">${c.type === 'dm' ? 'schreibt …' : esc(ty.map(u => wexNkT(u, dname(u).split(' ')[0])).join(', ')) + (ty.length > 1 ? ' schreiben …' : ' schreibt …')}</small>`;
     if (c.type === 'dm') {
       const p = (S.pres || {})[otherOf(c)], t = p && ms(p.t);
       if (p && !p.off && t && Date.now() - t < 90000) return '<small class="on">online</small>';
@@ -1722,7 +1724,7 @@ function presSet(on) {
 function msgInfo(m) {
   const c = chatOf(S.cur); if (!c) return; const t = ms(m.t), oth = (c.members || []).filter(u => u !== uid()), rd = c.rd || {}, dl = c.dl || {};
   const R = oth.filter(u => (rd[u] || 0) >= t), D = oth.filter(u => !R.includes(u) && (dl[u] || 0) >= t), P = oth.filter(u => !R.includes(u) && !D.includes(u));
-  const row = (L, ic, ttl) => `<h4>${ic} ${ttl} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dname(u))).join(', ') : '–'}</p>`;
+  const row = (L, ic, ttl) => `<h4>${ic} ${ttl} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dnameT(u))).join(', ') : '–'}</p>`;
   sheet('Nachrichten-Info', `<p class="mut" style="margin:0 0 4px">${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 120))}</p><small class="mut">Gesendet ${t ? new Date(t).toLocaleDateString('de-DE') + ' um ' + hhmm(t) : ''}</small><div class="minf">${row(R, '<span class="tk rd">' + TK2 + '</span>', 'Gelesen')}${row(D, '<span class="tk">' + TK2 + '</span>', 'Zugestellt')}${row(P, '<span class="tk">' + TK1 + '</span>', 'Noch nicht zugestellt')}</div>`);
 }
 
@@ -1784,8 +1786,8 @@ async function mediaView(cid) {
   const show = tab => {
     const b = $('mB') && $('mB').querySelector('.sh'); if (!b) return;
     b.innerHTML = `<div class="seg3"><button type="button" data-tb="i" class="${tab === 'i' ? 'on' : ''}">Fotos · ${im.length}</button><button type="button" data-tb="l" class="${tab === 'l' ? 'on' : ''}">Links · ${ln.length}</button></div>` +
-      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(pubN(m.by, m.name))}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
-        : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(pubN(m.by, m.name))} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
+      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(pubNT(m.by, m.name))}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
+        : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(pubNT(m.by, m.name))} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
     b.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => show(x.dataset.tb));
     b.querySelectorAll('[data-mm]').forEach(x => { mediaGet(x.dataset.mm).then(u => { if (u) { x.src = u; x.dataset.full = '1'; } }).catch(() => {}); x.onclick = () => { if (x.dataset.full) imgView(x.src); else toast('Foto lädt noch …'); }; });
   };
@@ -1805,18 +1807,18 @@ function blockSet(u, on) {
   const b = F.writeBatch(db), r = F.doc(db, 'chatBlocks', uid() + '_' + u);
   b.set(F.doc(db, 'chatState', uid()), { block: { [u]: on ? true : F.deleteField() } }, { merge: true });
   if (on) b.set(r, { by: uid(), to: u, at: F.serverTimestamp() }); else b.delete(r);
-  b.commit().then(() => toast(on ? dname(u) + ' blockiert.' : dname(u) + ' freigegeben.')).catch(e => toast('Fehler: ' + errMsg(e)));
+  b.commit().then(() => toast(on ? dnameT(u) + ' blockiert.' : dnameT(u) + ' freigegeben.')).catch(e => toast('Fehler: ' + errMsg(e)));
 }
 const REP_WHY = [['beleidigung', 'Beleidigung oder Belästigung'], ['spam', 'Spam oder Werbung'], ['unangemessen', 'Unangemessener Inhalt'], ['sonst', 'Etwas anderes']];
 function reportDlg(m) {
   const c = chatOf(S.cur); if (!c) return;
   const priv = c.type === 'dm' || c.type === 'group';
-  sheet('Nachricht melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(pubN(m.by, m.name) || dname(m.by))}</b>: „${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 160))}“</p>
+  sheet('Nachricht melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(wexNkT(m.by, pubN(m.by, m.name) || dname(m.by)))}</b>: „${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 160))}“</p>
     <div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div>
     <label for="rpN">Hinweis für die Moderatoren (optional)</label><textarea id="rpN" rows="2" maxlength="500"></textarea>
     <small class="mut">${priv ? 'Die Moderatoren sehen nur diese eine Nachricht – nicht den restlichen Chat.' : 'Die Moderatoren sehen die Meldung und können die Nachricht löschen.'}</small>
     <div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>
-    ${c.type === 'dm' && !isBlocked(m.by) && !noBlock(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b><small>Die Person sieht, dass du sie blockiert hast.</small></span></label>` : ''}`, bx => {
+    ${c.type === 'dm' && !isBlocked(m.by) && !noBlock(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dnameT(m.by))} auch blockieren</b><small>Die Person sieht, dass du sie blockiert hast.</small></span></label>` : ''}`, bx => {
     $('rpGo').onclick = () => {
       const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(), blk = $('rpB') && $('rpB').checked;
       closeSheet();
@@ -1974,16 +1976,16 @@ function chatInfo() {
     h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">Nachrichten werden nach ${KEEPN[dmKeep()]} gelöscht – auch Fotos und Sprachnachrichten. Das ist für alle privaten Chats zentral festgelegt.</small>`;
   } else if (c.type === 'dm') {
     const e = ephOf(c), q = c.ephAsk;
-    h += `<b class="lbl">${svg(ICON.timer, 16)} Selbstlöschende Nachrichten</b><small class="mut">${e.d ? 'An: Neue Nachrichten werden nach ' + KEEPN[e.d] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Aus: Nachrichten bleiben gespeichert.'} Ändern geht nur, wenn ${esc(dname(otherOf(c)))} zustimmt.</small>
-      ${q ? `<p class="mut">${q.by === uid() ? 'Dein Vorschlag „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ wartet auf Zustimmung.' : esc(dname(q.by)) + ' schlägt „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ vor – siehe oben im Chat.'}</p>` : ''}
+    h += `<b class="lbl">${svg(ICON.timer, 16)} Selbstlöschende Nachrichten</b><small class="mut">${e.d ? 'An: Neue Nachrichten werden nach ' + KEEPN[e.d] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Aus: Nachrichten bleiben gespeichert.'} Ändern geht nur, wenn ${esc(dnameT(otherOf(c)))} zustimmt.</small>
+      ${q ? `<p class="mut">${q.by === uid() ? 'Dein Vorschlag „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ wartet auf Zustimmung.' : esc(dnameT(q.by)) + ' schlägt „' + (q.d ? KEEPN[q.d] : 'Aus') + '“ vor – siehe oben im Chat.'}</p>` : ''}
       <div class="btns"><select id="ciEph" aria-label="Speicherzeit vorschlagen" style="flex:1 1 160px">${[0, 86400000, 172800000, 604800000].map(v => `<option value="${v}"${v === (e.d || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Aus'}</option>`).join('')}</select><button type="button" class="btn sm" id="ciEphGo">Vorschlagen</button></div>`;
   } else {
     h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">${c.keep ? 'Nachrichten werden nach ' + KEEPN[c.keep] + ' gelöscht – auch Fotos und Sprachnachrichten.' : 'Nachrichten bleiben gespeichert.'}${isMod() ? '' : ' Einstellen können die Moderatoren.'}</small>
       ${isMod() ? `<div class="btns"><select id="ciKeep" aria-label="Speicherzeit" style="flex:1 1 160px">${KEEPS.map(v => `<option value="${v}"${v === (c.keep || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Unbegrenzt'}</option>`).join('')}</select></div>` : ''}`;
     if (c.type === 'group' && c.src && isMod()) h += `<div class="btns"><button type="button" class="btn sec" id="ciSrc">${svg(ICON.cal, 18)} Neu Angemeldete hinzufügen</button></div>`;
   }
-  if (c.type === 'dm' && noBlock(otherOf(c))) h += `<small class="mut">${esc(dname(otherOf(c)))} gehört zur Moderation und kann nicht blockiert werden.</small>`;
-  else if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
+  if (c.type === 'dm' && noBlock(otherOf(c))) h += `<small class="mut">${esc(dnameT(otherOf(c)))} gehört zur Moderation und kann nicht blockiert werden.</small>`;
+  else if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dnameT(o)) + ' freigeben' : esc(dnameT(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b data-wexp="${esc(u)}" data-wexpn="${esc(dname(u))}">${wexNkH(u, dname(u) + (u === uid() ? ' (du)' : ''))}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
@@ -1993,11 +1995,11 @@ function chatInfo() {
     $('ciMute').onchange = () => { const on = $('ciMute').checked; F.setDoc(F.doc(db, 'chatState', uid()), { mute: { [c.id]: on } }, { merge: true }).then(() => toast(on ? 'Stummgeschaltet' : 'Benachrichtigungen an')).catch(e => toast('Fehler: ' + errMsg(e))); };
     $('ciMed').onclick = () => mediaView(c.id);
     $('ciClr').onclick = () => clearDlg(c);
-    if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === (ephOf(c).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dname(otherOf(c)) + ' muss zustimmen.'); };
+    if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === (ephOf(c).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dnameT(otherOf(c)) + ' muss zustimmen.'); };
     if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
     if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
-    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
-    document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; binAt(x.closest('.prow')); if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
+    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dnameT(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
+    document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; binAt(x.closest('.prow')); if (!await ask('Entfernen?', dnameT(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { name: n }), 'Umbenannt.'); };
     if ($('ciAdd')) $('ciAdd').onclick = () => sheet('Mitglieder hinzufügen', searchBox + peopleList(c.members, true) + '<div class="btns"><button type="button" class="btn" id="gAddGo">Speichern</button></div>', b => {
       bindSearch(b);
@@ -2139,7 +2141,7 @@ function chatPane(host) {
   if (F0.dataset.k !== foot) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
-    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dname(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
+    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dnameT(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
       <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto aufnehmen">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Fotos, Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
       <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
       <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button><button type="button" class="rstop" data-a="recStop" aria-label="Aufnahme beenden und anhören">${svg(ICON.stop, 22)}</button></div><div class="recp" id="recP"></div>
@@ -2199,7 +2201,7 @@ function msgsHtml(c) {
     else {
       if (m.fwd) body += `<div class="fwd">${svg(ICON.fwd, 13)} Weitergeleitet</div>`;
       if (m.lp && m.lp.u) body += lpHtml(m.lp);
-      if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(pubR(m.reply.name))}</b>${esc(pubT(m.reply.text))}</button>`;
+      if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(rqN(m.reply))}</b>${esc(pubT(m.reply.text))}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
       if (m.kind === 'loc') body += locHtml(m);
@@ -2246,7 +2248,7 @@ function admView() {
     <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmNoSave" ${S.cfg.dmNoSave === true ? 'checked' : ''}><span><b>Speichern von Fotos sperren</b><small>Kein Speichern-Menü und kein Herausziehen am PC. Weiterleiten und Text kopieren gehen weiter. Hält normale Nutzer ab, ist aber kein vollständiger Schutz.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmWm" ${S.cfg.dmWm === true ? 'checked' : ''}><span><b>Wasserzeichen anzeigen</b><small>Name des Betrachters und Datum liegen blass über Chat und Fotos. So sieht man auf einem Screenshot, von wem er stammt.</small></span></label></section>`;
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
-  h += `<section class="card"><h3>Moderatoren</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Dürfen in „Ankündigungen“ schreiben und Nachrichten für alle löschen.</p><div class="ppl">${mods.map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-a="modDel" data-id="${esc(u)}" aria-label="${esc(dname(u))} entfernen">×</button></span>`).join('') || '<span class="mut">noch keine</span>'}</div>
+  h += `<section class="card"><h3>Moderatoren</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Dürfen in „Ankündigungen“ schreiben und Nachrichten für alle löschen.</p><div class="ppl">${mods.map(u => `<span class="chip"><span>${wexNkH(u, dname(u))}</span><button type="button" data-a="modDel" data-id="${esc(u)}" aria-label="${esc(dname(u))} entfernen">×</button></span>`).join('') || '<span class="mut">noch keine</span>'}</div>
     <div class="btns"><select id="modAdd" aria-label="Moderator auswählen" style="flex:1 1 200px"><option value="">Mitglied wählen …</option>${Object.entries(S.dir).filter(([u]) => !mods.includes(u)).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'de')).map(([u, d]) => `<option value="${esc(u)}">${esc(d.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-a="modAdd">Hinzufügen</button></div></section>`;
   h += `<section class="card"><h3>Alle Chats</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Einzelchats, Gruppen und Kanäle für alle Mitglieder leeren oder löschen. Inhalte siehst du dabei nicht.</p><div class="btns"><button type="button" class="btn dng" data-a="wipeDlg">${svg(ICON.trash, 18)} Alle Chats leeren oder löschen</button></div></section>`;
   return h;
@@ -2277,12 +2279,12 @@ function acctFill(b) {
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode(), nm = myName(), role = S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied';
   const pHub = !!(window.wexHubPush && wexHubPush(uid())), pOn = pHub || pushOn(), pOk = pushSupported() && !pHub;
   const one = wexOneAcct(), noPush = one && wexHubRoute(S.me);   // in WexApps: Konto auf der Startseite, hier nur Chat-Einstellungen
-  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${esc(nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
+  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${wexNkH(uid(), nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
     ${noPush ? '' : `<b class="lbl">Benachrichtigungen</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
-    ${Object.keys(S.state.block || {}).filter(isBlocked).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).filter(isBlocked).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
+    ${Object.keys(S.state.block || {}).filter(isBlocked).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).filter(isBlocked).map(u => `<span class="chip"><span>${wexNkH(u, dname(u))}</span><button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
 ${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
     <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
