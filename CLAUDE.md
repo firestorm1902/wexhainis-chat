@@ -40,6 +40,7 @@ Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core
 - Für mich leeren: `chatState.clr[cid]` (Nachrichten-Abfrage ab diesem Zeitpunkt). Für alle leeren, Speicherzeit (`chats.keep`), Gruppen zu Einsatz/Umzug (`chats.src`): Server-Funktion `chatAdm` (functions/chat.js), nur Moderatoren bzw. Gruppen-Admins.
 - Selbstlöschende Einzelchats: Vorschlag `chats.ephAsk`, Zustimmung der anderen Person setzt `chats.eph = { d, since }` (Regeln prüfen das). Gelöscht wird von `chatPurge` (alle 10 Min., samt chatMedia); die App blendet Abgelaufenes sofort aus (`msgVis`).
 - Zentrale Speicherzeit privater Chats (ab 1.15.0): `chatcfg/main.dmKeep` (ms), nur Super-Admin über `chatAdm` op `dmKeep`. Geht vor; bestehende Vereinbarungen enden (`eph.to`), neue sperren die Regeln (`chatDmFree`). Leer = Mitglieder vereinbaren selbst. `chatPurge` räumt Einzelchats dafür nur einmal je Stunde auf.
+- Schutz privater Chats (ab 1.16.0): `chatcfg/main.dmNoSave` und `dmWm` (Schalter in der Verwaltung, nur Super-Admin), Umsetzung `protSet` (Klassen `nosv`/`wmon` am `<html>`). Gilt nur für Einzelchats. Nur eine Hürde, das auch so beschreiben.
 
 ## Mülleimer beim Löschen (Pflicht in jeder Wex-App)
 - Jede Lösch- bzw. Entfernen-Aktion zeigt den Mülleimer: Das Gelöschte (Zeile, Karte, Chip, Nachricht) fliegt hinein. Gilt auch für Löschen ohne Rückfrage, aus Dialogen/Sheets heraus und für „weiches“ Löschen (Feld setzen statt Dokument löschen).

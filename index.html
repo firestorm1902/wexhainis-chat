@@ -396,6 +396,10 @@ html.wexkb .cin{padding-bottom:6px}
 .ro{flex:none;text-align:center;color:var(--mu);font-size:.88rem;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 .imgv{position:fixed;inset:0;z-index:70;background:rgb(0 0 0 / .92);display:flex;align-items:center;justify-content:center;padding:12px}
 .imgv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.chat{position:relative}
+html.nosv :is(.chat,.imgv,.mgrid) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+html.nosv .imgv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html.nosv .imgv img{pointer-events:none}
+html.wmon :is(.chat,.imgv,#modal)::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--wm)}
 .imgv .wcl-x{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
 /* Fenster: Reaktionen, Personenwahl, Infos */
 .emo{display:flex;justify-content:space-between;gap:4px;background:var(--bg);border-radius:999px;padding:4px 6px;margin:4px 0 12px}
@@ -649,7 +653,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -883,6 +887,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.16.0', ['Private Chats: Das Speichern von Fotos kann zentral gesperrt werden, und dein Name kann als blasses Wasserzeichen über dem Chat liegen. Ob das an ist, steht in den Chat-Infos.']],
   ['1.15.0', ['Private Chats: Die Speicherzeit kann jetzt zentral festgelegt werden. Dann steht sie oben im Chat. Ist nichts festgelegt, entscheidet ihr wie bisher selbst.']],
   ['1.14.0', ['Neu: Datenschutzhinweis (unten auf der Seite). Er gilt für alle Wex-Apps und zeigt nur, wofür du freigeschaltet bist. Bitte einmal bestätigen.', 'In WexApps stehen Datenschutz und Kontakt & Feedback jetzt nur noch auf der Startseite.']],
   ['1.13.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Schreiben, reagieren, Kanäle und Stummschalten mit erfundenen Chats.']],
@@ -1382,6 +1387,11 @@ function markDlv() {
     F.updateDoc(F.doc(db, 'chats', c.id), { ['dl.' + me]: Math.max(Date.now(), t) }).catch(e => console.warn('zugestellt', e));
   });
 }
+document.addEventListener('change', e => {
+  const x = e.target, k = x.dataset && x.dataset.prot; if (!k) return; const v = x.checked;
+  if (S.busy) { x.checked = !v; return; }
+  run(async () => { try { await F.setDoc(F.doc(db, 'chatcfg', 'main'), { [k]: v }, { merge: true }); } catch (er) { x.checked = !v; throw er; } }, (k === 'dmWm' ? 'Wasserzeichen ' : 'Speichersperre ') + (v ? 'an.' : 'aus.'));
+});
 // Profilbild antippen → groß anzeigen
 document.addEventListener('click', e => {
   const im = e.target.closest && e.target.closest('.av img'); if (!im || !im.src) return;
@@ -1937,6 +1947,7 @@ function chatInfo() {
   let h = `<div class="cinfo">${chatAv(c, 64)}<b>${esc(chatName(c))}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
     <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
     <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button><button type="button" class="btn sec" id="ciClr">${svg(ICON.broom, 18)} Chat leeren</button></div>`;
+  if (c.type === 'dm' && (S.cfg.dmNoSave === true || S.cfg.dmWm === true)) h += `<b class="lbl">Schutz</b><small class="mut">${[S.cfg.dmNoSave === true ? 'Fotos aus diesem Chat zu speichern ist gesperrt.' : '', S.cfg.dmWm === true ? 'Dein Name liegt als Wasserzeichen über dem Chat – jeder sieht dabei nur den eigenen.' : ''].filter(Boolean).join(' ')}</small>`;
   if (c.type === 'dm' && dmKeep()) {
     h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">Nachrichten werden nach ${KEEPN[dmKeep()]} gelöscht – auch Fotos und Sprachnachrichten. Das ist für alle privaten Chats zentral festgelegt.</small>`;
   } else if (c.type === 'dm') {
@@ -1989,6 +2000,7 @@ function chatGo(cid) {
 function openChat(cid) { S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
 function closeChat() { if (!isPC() && history.state && history.state.chat) { history.back(); return; } typing(false); S.cur = null; presListen(null); msgStop(); seenLast = 0; seenPing(); render(); }
 function render() {
+  protSet();
   const app = $('app'), nav = $('nav'), R = document.documentElement;
   whoRender(); badgeSet();
   if (F === undefined) return;
@@ -2158,6 +2170,20 @@ function msgsHtml(c) {
   });
   return h;
 }
+/* Schutz privater Chats (chatcfg/main, nur Super-Admin): dmNoSave = Fotos nicht speichern (Menü, Ziehen), dmWm = Name des Betrachters
+   als Wasserzeichen. Hürde, kein echter Schutz: Das Gerät hat die Dateien, Screenshots kann eine Web-App nicht verhindern. */
+function protSet() {
+  const R = document.documentElement, c = S.cur && chatOf(S.cur), dm = !!c && c.type === 'dm', wm = dm && S.cfg.dmWm === true;
+  R.classList.toggle('nosv', dm && S.cfg.dmNoSave === true); R.classList.toggle('wmon', wm);
+  const k = wm ? (myName() || (S.user && S.user.email) || 'Mitglied') + ' · ' + new Date().toLocaleDateString('de-DE') : '';
+  if (R.dataset.wm === k) return; R.dataset.wm = k;
+  if (!k) return R.style.removeProperty('--wm');
+  const w = Math.max(190, k.length * 8 + 40), t = (x, y) => `<text x="${x}" y="${y}" transform="rotate(-24 ${x} ${y})" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#fff" fill-opacity=".22" stroke="#000" stroke-opacity=".16" stroke-width="1.6" paint-order="stroke">${esc(k)}</text>`;
+  R.style.setProperty('--wm', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="120">${t(w / 2, 70)}</svg>`).replace(/'/g, '%27')}")`);
+}
+['contextmenu', 'dragstart'].forEach(n => document.addEventListener(n, e => {
+  if (document.documentElement.classList.contains('nosv') && e.target.closest && e.target.closest('.imgv,.mgrid,.chat img')) e.preventDefault();
+}, true));
 function imgView(src) {
   const o = document.createElement('div'); o.className = 'imgv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Foto');
   o.innerHTML = `<img src="${esc(src)}" alt="Foto"><button type="button" class="wcl-x" aria-label="Schließen">×</button>`;
@@ -2173,6 +2199,9 @@ function admView() {
   h += `<section class="card"><h3>Gruppen und Speicherzeit</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Gruppe für alle Angemeldeten eines Einsatzes oder Umzugs anlegen. Speicherzeit von ${S.isSuper ? 'privaten Chats, ' : ''}Gruppen und Kanälen festlegen – Abgelaufenes wird samt Fotos und Sprachnachrichten gelöscht.</p><div class="btns"><button type="button" class="btn" data-a="termGrp">${svg(ICON.cal, 18)} Gruppe zu Termin</button><button type="button" class="btn sec" data-a="keepDlg">${svg(ICON.timer, 18)} Speicherzeit</button></div></section>`;
   h += `<section class="card"><h3>Überblick</h3><p class="mut" style="margin:4px 0 0">${Object.keys(S.dir).length} Mitglieder im Chat · ${chans.length} Kanäle · ${mods.length} Moderatoren</p></section>`;
   if (!S.isSuper) return h;
+  h += `<section class="card"><h3>Schutz für private Chats</h3><p class="mut" style="margin:4px 0 8px;font-size:.9rem">Gilt für alle Einzelchats, auch für deine. Screenshots lassen sich in einer Web-App nicht verhindern.</p>
+    <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmNoSave" ${S.cfg.dmNoSave === true ? 'checked' : ''}><span><b>Speichern von Fotos sperren</b><small>Kein Speichern-Menü und kein Herausziehen am PC. Weiterleiten und Text kopieren gehen weiter. Hält normale Nutzer ab, ist aber kein vollständiger Schutz.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmWm" ${S.cfg.dmWm === true ? 'checked' : ''}><span><b>Wasserzeichen anzeigen</b><small>Name des Betrachters und Datum liegen blass über Chat und Fotos. So sieht man auf einem Screenshot, von wem er stammt.</small></span></label></section>`;
   h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
   h += `<section class="card"><h3>Moderatoren</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Dürfen in „Ankündigungen“ schreiben und Nachrichten für alle löschen.</p><div class="ppl">${mods.map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-a="modDel" data-id="${esc(u)}" aria-label="${esc(dname(u))} entfernen">×</button></span>`).join('') || '<span class="mut">noch keine</span>'}</div>
     <div class="btns"><select id="modAdd" aria-label="Moderator auswählen" style="flex:1 1 200px"><option value="">Mitglied wählen …</option>${Object.entries(S.dir).filter(([u]) => !mods.includes(u)).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'de')).map(([u, d]) => `<option value="${esc(u)}">${esc(d.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-a="modAdd">Hinzufügen</button></div></section>`;
