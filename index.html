@@ -198,7 +198,7 @@ html.oh .admv{padding-bottom:70px}
 #ohFab[hidden]{display:none}
 #ohTrash[hidden]{display:none}
 .vrow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:var(--ink);font-size:.95rem}
-.vrow input{margin-top:2px}.vrow b{display:block}
+.vrow input{margin-top:2px}.vrow input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;accent-color:var(--wy)}body:has(.stv,.snapv) #ohFab{display:none}.vrow b{display:block}
 /* Konto-Fenster */
 .seg2{display:flex;gap:6px;margin-top:6px}
 .seg2 button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:44px;color:var(--mu);font-size:.88rem}
@@ -400,6 +400,13 @@ html.wexkb .cin{padding-bottom:6px}
 html.nosv :is(.chat,.imgv,.mgrid) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html.nosv .imgv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html.nosv .imgv img{pointer-events:none}
 html.wmon :is(.chat,.imgv,#modal)::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--wm)}
+.snp{display:flex;align-items:center;gap:10px;min-width:170px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}div.snp{cursor:default}.snp .si{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:rgb(128 128 128 / .18);flex:none}.snp.new .si{background:var(--wy)}.snp.op{opacity:.65}.snp b,.snp small{display:block}.snp small{font-size:.78rem;opacity:.8}
+.secs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.secs[hidden]{display:none}.secs label{margin:0;cursor:pointer}.secs input{position:absolute;opacity:0;width:1px;height:1px}.secs span{display:block;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:.88rem;color:var(--ink)}.secs input:checked+span{background:var(--wy);color:#141414;border-color:var(--wy);font-weight:700}.secs input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.snapv,.stv{z-index:75;padding:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background:#000}.snapv img,.stv img{border-radius:0;width:100%;height:100%;pointer-events:none;-webkit-touch-callout:none}.svh{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:16px;right:16px;color:#fff;text-shadow:0 1px 4px #000}.svh b,.svh small{display:block}.svb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;height:4px;border-radius:2px;background:rgb(255 255 255 / .3);overflow:hidden}.svb i{display:block;height:100%;background:var(--wy);animation:svb linear forwards;transform-origin:left}@keyframes svb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.flm{font-size:.82em;font-weight:700;margin-left:6px;white-space:nowrap}
+.srow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 4px;scrollbar-width:none}.srow::-webkit-scrollbar{display:none}.sti{flex:none;width:76px;border:0;background:transparent;color:var(--ink);font:inherit;padding:0;text-align:center;cursor:pointer}.sti .sr{position:relative;display:inline-grid;padding:3px;border-radius:50%;border:3px solid transparent}.sti.has .sr{border-color:var(--line)}.sti.new .sr{border-color:var(--wy)}.sti .spl{position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.9rem;display:grid;place-items:center;border:2px solid var(--bg)}.sti small{display:block;font-size:.76rem;line-height:1.25;margin-top:3px;overflow:hidden;text-overflow:ellipsis;max-height:2.6em}
+.stv img.bl{filter:blur(18px)}.stH{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 26px;background:linear-gradient(rgb(0 0 0 / .6),transparent);color:#fff}.stS{display:flex;gap:4px;margin-bottom:10px}.stS i{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255 / .35);overflow:hidden}.stS b{display:block;height:100%;width:0;background:#fff}.stN{display:flex;align-items:center;gap:10px}.stN>span:nth-child(2){flex:1;min-width:0}.stN b,.stN small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stN small{opacity:.85;font-size:.8rem}.stN button{width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0 / .35);color:#fff;display:grid;place-items:center;padding:0}.stT{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center;font-size:1.05rem;text-shadow:0 1px 3px #000,0 0 10px #000;overflow-wrap:anywhere}.stT[hidden]{display:none}.stF{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.stF button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid rgb(255 255 255 / .4);background:rgb(0 0 0 / .5);color:#fff;font:inherit;font-weight:600}
+.pe{position:fixed;inset:0;z-index:1200;background:#111;color:#fff;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none}.pe [hidden]{display:none!important}.peT{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}.pe button{min-width:44px;height:44px;border:0;border-radius:12px;background:rgb(255 255 255 / .12);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;display:grid;place-items:center;padding:0 8px;cursor:pointer}.pe button.on{background:var(--wy);color:#141414}.pe button.ok{background:var(--wy);color:#141414;padding:0 16px;margin-left:auto}.peX{display:flex;gap:8px;padding:0 10px 8px}.peX input{flex:1;min-width:0;font-size:16px;height:44px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#141414;margin:0;-webkit-user-select:text;user-select:text}.peS{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px}.peS canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:8px}.peB{padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px))}.peR{display:flex;gap:8px;overflow-x:auto;padding:4px 10px;touch-action:pan-x;scrollbar-width:none}.peR::-webkit-scrollbar{display:none}.peR button{flex:none}.peF button{font-size:.88rem;padding:0 14px}.peC button{width:36px;min-width:36px;height:36px;border-radius:50%;border:2px solid rgb(255 255 255 / .4)}.pe .peC button.on{outline:3px solid var(--wy);outline-offset:1px}.peE button{font-size:1.6rem;background:transparent}
 .imgv .wcl-x{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
 /* Fenster: Reaktionen, Personenwahl, Infos */
 .emo{display:flex;justify-content:space-between;gap:4px;background:var(--bg);border-radius:999px;padding:4px 6px;margin:4px 0 12px}
@@ -637,7 +644,8 @@ addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.
      chatMedia/{id}         Foto bzw. Sprachnachricht als data:-URL (verkleinert), cid, by
      chatState/{uid}        read {cid: ms}, mute {cid: true}
      chatDir/{uid}          Verzeichnis für den Chat (Name, Gruppe) – Mitglieder dürfen users/ nicht lesen
-     chatcfg/main           admins (Moderatoren)
+     chatcfg/main           admins (Moderatoren), dmKeep, dmNoSave, dmWm, fSnap/fStory/fEdit/fFire (Zusatzfunktionen, schaltet WexSuperAdmin)
+     chatStory, chatStoryMedia, chatStoryViews  Storys (24 Stunden), siehe „Zusatzfunktionen“
      chatseen/{uid}         zuletzt offen, Version, offener Chat (cur) – Admin-App und Push (kein Push in den gerade offenen Chat)
      chatPushTokens/{uid}   Push-Kennungen der Handys (Server-Teil: functions/chat.js im Strichliste-Repo)
    Zugang: users/{uid}.chat == true (Super-Admin gibt in der Admin-App frei).
@@ -655,7 +663,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -814,7 +822,7 @@ function preview(c) {
   const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? wexNkT(l.by, pubN(l.by, l.name).split(' ')[0]) + ': ' : '');
   return who + pubT(l.text);
 }
-const kindTxt = (kind, text, dur, live) => kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
+const kindTxt = (kind, text, dur, live) => kind === 'snap' ? '👻 Snap' : kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
 const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const p2 = n => String(n).padStart(2, '0');
 function tShort(t) {
@@ -875,6 +883,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
+  ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker und Farbfilter. Text und Sticker verschiebst du mit einem Finger, mit zwei Fingern werden sie größer oder gedreht.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
@@ -903,6 +912,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.23.0', ['Neu, sobald der Verein es einschaltet: Snaps (Foto nur einmal ansehen), Storys für 24 Stunden, Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter) und Flammen für Tage in Folge.', 'Wie es geht, steht dann unter „?“ oben.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Ohne Netz bleiben die Knöpfe bedienbar.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
   ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
   ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
@@ -975,7 +985,7 @@ let syncKey = '';
 function sync() {
   const key = S.user && S.meLoaded && S.supChecked && active() ? S.user.uid + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === syncKey) return;
-  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres', 'blkBy'].forEach(stop); syncKey = key; if (window.wexNmStop) wexNmStop(); S.blockedBy = {}; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
+  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres', 'blkBy', 'stA', 'stG', 'stM', 'stO'].forEach(stop); syncKey = key; stKey = ''; S.stories = {}; if (window.wexNmStop) wexNmStop(); S.blockedBy = {}; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
   if (!key) return;
   if (window.wexNmStart) wexNmStart({ F, db, uid: S.user.uid, on: render });
   const me = S.user.uid, docs = s => { const o = {}; s.docs.forEach(d => { o[d.id] = Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })); }); return o; };
@@ -987,7 +997,7 @@ function sync() {
   // Super-Admin sieht alle Vereinskanäle (auch die Kanäle anderer Gruppen)
   if (S.isSuper) unsub.cSup = F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('type', 'in', ['chan', 'ann'])), s => { Object.assign(S.chatsF, docs(s)); mergeChats(); }, () => {});
   unsub.dir = F.onSnapshot(F.collection(db, 'chatDir'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.dir = o; S.dirLoaded = true; dirSelf(); render(); }, fail('Mitglieder'));
-  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; if (isMod() !== !!unsub.reps) repListen(); render(); }, () => {});
+  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; stListen(); if (isMod() !== !!unsub.reps) repListen(); render(); }, () => {});
   unsub.grp = F.onSnapshot(F.doc(db, 'config', 'groups'), s => { const d = s.exists() ? s.data() : null; S.groups = d && Array.isArray(d.list) ? d.list : []; render(); if (S.isSuper) ensureChannels(); }, () => {});
   repListen();
   unsub.sched = F.onSnapshot(F.query(F.collection(db, 'chatSched'), F.where('by', '==', me)), s => { S.sched = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.fail ? a.at0 : a.at) - (b.fail ? b.at0 : b.at)); render(); }, e => console.warn('chatSched', e));
@@ -1074,7 +1084,9 @@ async function sendMsg(kind, data = {}) {
   if (!canWrite(c)) throw userErr('Hier schreiben nur die Moderatoren.');
   const ref = data.id ? F.doc(db, 'chats', cid, 'msgs', data.id) : F.doc(F.collection(db, 'chats', cid, 'msgs')), b = F.writeBatch(db);
   const m = { by: uid(), name: myName(), t: F.serverTimestamp(), kind, text: (data.text || '').slice(0, 4000) };
-  if (data.media) { m.media = data.media; const mr = F.doc(db, 'chatMedia', data.media); b.set(mr, { cid, by: uid(), data: data.blob, t: Date.now() }); MEDIA[data.media] = data.blob; }
+  if (data.media) { m.media = data.media; const mr = F.doc(db, 'chatMedia', data.media), o = { cid, by: uid(), data: data.blob, t: Date.now() };
+    if (kind === 'snap') { m.sec = data.sec; o.to = (c.members || []).filter(u => u !== uid()); o.exp = Date.now() + SNAP_TTL; if (!o.to.length) throw userErr('Hier ist sonst niemand.'); } else MEDIA[data.media] = data.blob;
+    b.set(mr, o); }
   if (data.thumb) m.thumb = data.thumb;
   if (data.dur) m.dur = Math.round(data.dur);
   if (data.loc) Object.assign(m, data.loc);
@@ -1109,8 +1121,11 @@ async function imgPrep(file) {
 }
 function photoDlg(file) {
   imgPrep(file).then(p => {
-    sheet('Foto senden', `<img src="${p.blob}" alt="" class="pv"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
-      $('phGo').onclick = () => { const cap = $('phCap').value.trim(); closeSheet(); if ($('cTx') && cap && $('cTx').value.trim() === cap) { $('cTx').value = ''; txSize(); } sendMsg('img', { media: newId(), blob: p.blob, thumb: p.thumb, text: cap }).catch(() => {}); };
+    const sn = snapOk(chatOf(S.cur)), sec = SECS.some(x => String(x[0]) === localStorage.getItem('wexchat_sec')) ? localStorage.getItem('wexchat_sec') : '5';
+    sheet('Foto senden', `<img src="${p.blob}" alt="" class="pv" id="phPv">${editBtn()}${sn ? `<label class="vrow" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phSnap"><span><b>👻 Als Snap senden</b><small>Nur einmal ansehen, dann wird das Foto gelöscht. Einen Screenshot kann die App nicht verhindern.</small></span></label><div id="phSec" class="secs" role="group" aria-label="Anzeigedauer" hidden>${SECS.map(([v, t]) => `<label><input type="radio" name="phS" value="${v}"${String(v) === sec ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}<div id="phCB"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"></div><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
+      editBind(p); if ($('phSnap')) $('phSnap').onchange = () => { const on = $('phSnap').checked; $('phSec').hidden = !on; $('phCB').hidden = on; };
+      $('phGo').onclick = () => { if ($('phSnap') && $('phSnap').checked) { const v = +(document.querySelector('[name=phS]:checked') || { value: 5 }).value; try { localStorage.setItem('wexchat_sec', v); } catch (e) {} closeSheet(); return void sendMsg('snap', { media: newId(), blob: p.blob, sec: v }).catch(e => { if (e && e.userMsg) toast(e.userMsg); }); }
+        const cap = $('phCap').value.trim(); closeSheet(); if ($('cTx') && cap && $('cTx').value.trim() === cap) { $('cTx').value = ''; txSize(); } sendMsg('img', { media: newId(), blob: p.blob, thumb: p.thumb, text: cap }).catch(() => {}); };
     });
   }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
 }
@@ -1186,7 +1201,7 @@ function msgMenu(mid) {
   hap(12);
   const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c), pinned = c.pin && c.pin.mid === m.id;
   sheet('Nachricht', `<div class="emo" role="group" aria-label="Reagieren">${EMO.map(e => `<button type="button" data-re="${e}" class="${mine === e ? 'on' : ''}" aria-label="Reagieren mit ${e}">${e}</button>`).join('')}</div>
-    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
+    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) && m.kind !== 'snap' ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}${m.kind === 'snap' ? '' : `<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>`}${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
     ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dnameT(u))).join(' · ')}</p>` : ''}`, b => {
     b.querySelectorAll('[data-re]').forEach(x => x.onclick = () => { closeSheet(); react(m, x.dataset.re); });
     b.querySelectorAll('[data-ma]').forEach(x => x.onclick = async () => {
@@ -1233,7 +1248,7 @@ function react(m, e) {
 }
 async function delMsg(m) {
   const cid = S.cur, c = chatOf(cid), b = F.writeBatch(db);
-  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), fwd: F.deleteField(), lp: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
+  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), fwd: F.deleteField(), lp: F.deleteField(), sec: F.deleteField(), op: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
   if (c && c.pin && c.pin.mid === m.id) F.updateDoc(F.doc(db, 'chats', cid), { pin: F.deleteField() }).catch(() => {});
   if (m.until) livesSet(lives().filter(y => y.mid !== m.id));
   if (m.media) b.delete(F.doc(db, 'chatMedia', m.media));
@@ -1521,6 +1536,7 @@ function pinFill(c) {
 }
 // Zu einer Nachricht springen (lädt bei Bedarf ältere nach)
 function jumpTo(id, n) {
+  if (id === 'story') return toast('Antwort auf eine Story.');
   const el = document.querySelector('.msg[data-mid="' + CSS.escape(id) + '"]');
   if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); S.stick = false; return; }
   if ((n || 0) > 12 || !S.more) return toast('Nachricht nicht mehr vorhanden.');
@@ -1840,16 +1856,18 @@ function repListen() {
 function repCard() {
   const L = S.reps || [], open = L.filter(x => !x.done);
   return `<section class="card"><h3>Meldungen${open.length ? ' · ' + open.length + ' offen' : ''}</h3>${L.length ? L.slice(0, 30).map(x => `<div class="rep${x.done ? ' done' : ''}"><small>${esc(x.name || '')} meldet · ${esc((REP_WHY.find(w => w[0] === x.reason) || [, x.reason])[1])} · ${new Date(x.t).toLocaleDateString('de-DE')} ${hhmm(x.t)}</small><p><b>${esc(x.whoName || '')}</b> in ${esc(x.cname || '')}: „${esc(x.text || '')}“</p>${x.note ? `<small>Hinweis: ${esc(x.note)}</small>` : ''}
-    <div class="btns">${x.done ? `<small>Erledigt${x.doneName ? ' von ' + esc(x.doneName) : ''}</small>` : `<button type="button" class="btn sec sm" data-a="repDone" data-id="${esc(x.id)}">Erledigt</button>${(x.ctype === 'chan' || x.ctype === 'ann') && S.chatsAll[x.cid] ? `<button type="button" class="btn dng sm" data-a="repDel" data-id="${esc(x.id)}">Nachricht löschen</button>` : ''}`}</div></div>`).join('') : '<p class="mut" style="margin:4px 0 0">Keine Meldungen.</p>'}</section>`;
+    <div class="btns">${x.done ? `<small>Erledigt${x.doneName ? ' von ' + esc(x.doneName) : ''}</small>` : `<button type="button" class="btn sec sm" data-a="repDone" data-id="${esc(x.id)}">Erledigt</button>${x.ctype === 'story' || ((x.ctype === 'chan' || x.ctype === 'ann') && S.chatsAll[x.cid]) ? `<button type="button" class="btn dng sm" data-a="repDel" data-id="${esc(x.id)}">${x.ctype === 'story' ? 'Story' : 'Nachricht'} löschen</button>` : ''}`}</div></div>`).join('') : '<p class="mut" style="margin:4px 0 0">Keine Meldungen.</p>'}</section>`;
 }
 async function repAct(a, id) {
   const x = (S.reps || []).find(y => y.id === id); if (!x) return;
   if (a === 'repDel') {
     binAt(document.querySelector('[data-a=repDel][data-id="' + CSS.escape(id) + '"]')?.closest('.rep'));
-    if (!await ask('Nachricht löschen?', 'Die Nachricht von ' + (x.whoName || '') + ' wird für alle durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return;
+    if (!await ask(x.cid === 'story' ? 'Story löschen?' : 'Nachricht löschen?', x.cid === 'story' ? 'Das Foto von ' + (x.whoName || '') + ' verschwindet sofort für alle.' : 'Die Nachricht von ' + (x.whoName || '') + ' wird für alle durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return;
     return run(async () => {
+      if (x.cid === 'story') await stRemove(x.mid); else {
       const ref = F.doc(db, 'chats', x.cid, 'msgs', x.mid), g = await F.getDoc(ref);
       if (g.exists() && !g.data().del) { const m = Object.assign({ id: x.mid }, g.data()), keep = S.cur; S.cur = x.cid; try { await delMsg(m); } finally { S.cur = keep; } }
+      }
       await F.updateDoc(F.doc(db, 'chatReports', id), { done: true, doneBy: uid(), doneName: myName(), doneT: Date.now() });
     }, 'Gelöscht und erledigt.');
   }
@@ -1974,6 +1992,7 @@ function chatInfo() {
   let h = `<div class="cinfo">${chatAv(c, 64)}<b>${chatNameH(c)}</b><small class="mut">${c.type === 'dm' ? esc(gname((S.dir[otherOf(c)] || {}).grp) || 'Einzelchat') : c.type === 'group' ? 'Gruppe · ' + cnt + ' Mitglieder' : c.type === 'ann' ? 'Ankündigungen · nur Moderatoren schreiben' : 'Vereinskanal · ' + cnt + ' Mitglieder'}</small></div>
     <label class="vrow"><input type="checkbox" class="wsw" id="ciMute" ${muted(c.id) ? 'checked' : ''}><span><b>Stummschalten</b><small>Keine Push-Benachrichtigungen aus diesem Chat.</small></span></label>
     <div class="btns"><button type="button" class="btn sec" id="ciMed">${svg(ICON.img, 18)} Medien und Links</button><button type="button" class="btn sec" id="ciClr">${svg(ICON.broom, 18)} Chat leeren</button></div>`;
+  if (c.type === 'dm' && feat('fFire')) { const f = flOf(c), n = f ? f.n : 0; h += `<b class="lbl">🔥 Flammen</b><small class="mut">${n ? n + (n === 1 ? ' Tag' : ' Tage') + ' in Folge. ' : ''}Schreibt ihr euch beide jeden Tag, zählt die Flamme hoch. Sie erscheint ab 3 Tagen, ⏳ heißt: läuft heute ab.</small>`; }
   if (c.type === 'dm' && (S.cfg.dmNoSave === true || S.cfg.dmWm === true)) h += `<b class="lbl">Schutz</b><small class="mut">${[S.cfg.dmNoSave === true ? 'Fotos aus diesem Chat zu speichern ist gesperrt.' : '', S.cfg.dmWm === true ? 'Dein Name liegt als Wasserzeichen über dem Chat – jeder sieht dabei nur den eigenen.' : ''].filter(Boolean).join(' ')}</small>`;
   if (c.type === 'dm' && dmKeep()) {
     h += `<b class="lbl">${svg(ICON.timer, 16)} Speicherzeit</b><small class="mut">Nachrichten werden nach ${KEEPN[dmKeep()]} gelöscht – auch Fotos und Sprachnachrichten. Das ist für alle privaten Chats zentral festgelegt.</small>`;
@@ -2109,7 +2128,7 @@ function gateHtml() {
 }
 function chatRow(c) {
   const un = isUnread(c) ? unreadCount(c) : 0, mu = muted(c.id);
-  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${chatNameH(c)}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
+  return `<button type="button" class="crow${un ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${chatNameH(c)}${flHtml(c)}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
 }
 function listView() {
   if (S.view === 'chan') {
@@ -2122,7 +2141,7 @@ function listView() {
   if (!A.length) S.showArch = false;
   const L = (S.showArch ? A : All.filter(c => !arch[c.id])).sort((a, b) => ((pins[b.id] || 0) - (pins[a.id] || 0)) || lastMs(b) - lastMs(a));
   const archRow = A.length ? `<button type="button" class="arow" data-a="arch">${svg(S.showArch ? ICON.back : ICON.arch, 20)} ${S.showArch ? 'Zurück zu den Chats' : 'Archiviert'}<small>${S.showArch ? '' : A.length + (A.some(isUnread) ? ' · ungelesen' : '')}</small></button>` : '';
-  return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div><div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button>${isMod() ? `<button type="button" class="btn sec" data-a="termGrp" role="menuitem">${svg(ICON.cal, 18)} Gruppe zu Termin</button>` : ''}</div></div>
+  return `<div class="lhd"><h2>Chats</h2><button type="button" class="sbt" data-a="lsearch" aria-label="Chats und Personen suchen">${svg(ICON.search, 20)}</button></div>${S.showArch ? '' : stRow()}<div class="pm" id="pm"><button type="button" class="btn pmb" data-a="pm" aria-expanded="false"><span class="pmx" aria-hidden="true"></span> Neu</button><div class="pml" role="menu"><button type="button" class="btn sec" data-a="newChat" role="menuitem">${svg(ICON.person, 18)} Neuer Chat</button><button type="button" class="btn sec" data-a="newGroup" role="menuitem">${svg(ICON.group, 18)} Neue Gruppe</button>${isMod() ? `<button type="button" class="btn sec" data-a="termGrp" role="menuitem">${svg(ICON.cal, 18)} Gruppe zu Termin</button>` : ''}</div></div>
     ${L.length || archRow ? '<div class="card cl">' + (S.showArch ? archRow : '') + L.map(chatRow).join('') + (S.showArch ? '' : archRow) + '</div>' : '<div class="card empty">' + (window.wexSleep ? wexSleep() : '') + 'Noch keine Chats. Tippe auf <b>＋ Neu</b>, um einem Mitglied zu schreiben oder eine Gruppe zu erstellen.</div>'}`;
 }
 function pmSet(on) { const p = $('pm'); if (!p) return; p.classList.toggle('open', on); p.querySelector('[data-a=pm]').setAttribute('aria-expanded', on ? 'true' : 'false'); }
@@ -2137,7 +2156,7 @@ function chatPane(host) {
     $('cList').addEventListener('scroll', () => { const L = $('cList'); S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; });
     S.stick = true;
   }
-  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${chatNameH(c)}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
+  const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${chatNameH(c)}${flHtml(c)}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
   if ($('cBar').dataset.h !== bar) { $('cBar').dataset.h = bar; $('cBar').innerHTML = bar; }
   const foot = blockedByMe(c) ? 'blk' : blockedMe(c) ? 'blkme' + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
   const F0 = $('cFoot');
@@ -2207,6 +2226,7 @@ function msgsHtml(c) {
       if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(rqN(m.reply))}</b>${esc(pubT(m.reply.text))}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
+      if (m.kind === 'snap') body += snapHtml(m);
       if (m.kind === 'loc') body += locHtml(m);
       if (m.kind === 'poll') body += pollHtml(m);
       else if (m.text) body += `<div class="tx">${menHl(linkify(esc(pubT(m.text))), m)}</div>`;
@@ -2236,6 +2256,229 @@ function imgView(src) {
   const o = document.createElement('div'); o.className = 'imgv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Foto');
   o.innerHTML = `<img src="${esc(src)}" alt="Foto"><button type="button" class="wcl-x" aria-label="Schließen">×</button>`;
   o.onclick = () => o.remove(); document.body.append(o);
+}
+
+/* ---------- Zusatzfunktionen (chatcfg/main, einzeln schaltbar in WexSuperAdmin, aus = Feld fehlt) ----------
+   fSnap  Snap: Foto zum einmaligen Ansehen. msgs.kind 'snap', sec (0 = bis zum Schließen), op {uid: geöffnet}; Foto in chatMedia mit
+          to = wer es noch nicht geöffnet hat. Beim Öffnen trägt man sich aus, der Letzte löscht das Foto; sonst löscht es der Server nach 7 Tagen.
+   fStory Story: Foto für 24 Stunden. chatStory (Liste), chatStoryMedia (Foto), chatStoryViews ({Story}_{uid}); vis = all | g_{Gruppe} | einzelne Mitglieder
+   fEdit  Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter)
+   fFire  Flammen: Tage in Folge im Einzelchat, zählt der Server (chats.fl) */
+const feat = k => S.cfg[k] === true;
+const SNAP_TTL = 7 * 864e5, STORY_TTL = 864e5, SECS = [[3, '3 Sek.'], [5, '5 Sek.'], [10, '10 Sek.'], [0, 'ohne Limit']];
+const snapOk = c => feat('fSnap') && !!c && (c.type === 'dm' || c.type === 'group');
+
+/* Flammen */
+const berDay = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+function flOf(c) {
+  if (!feat('fFire') || !c || c.type !== 'dm' || !c.fl) return null;
+  const now = Date.now(), td = berDay(now), yd = new Date(Date.parse(td + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), l = c.fl.l;
+  if (l !== td && l !== yd) return null;
+  return { n: +c.fl.n || 0, soon: l === yd && +new Date(now).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }).replace(/\D/g, '') >= 18 };
+}
+function flHtml(c) { const f = flOf(c); return f && f.n >= 3 ? `<span class="flm" title="${f.n} Tage in Folge" aria-label="Flamme: ${f.n} Tage in Folge${f.soon ? ', läuft heute ab' : ''}">🔥${f.n}${f.soon ? '⏳' : ''}</span>` : ''; }
+
+/* Snaps */
+function snapHtml(m) {
+  const op = m.op || {}, me = m.by === uid(), c = chatOf(S.cur), old = Date.now() - (ms(m.t) || Date.now()) > SNAP_TTL, n = Object.keys(op).length;
+  if (me) {
+    const all = ((c && c.members) || []).length - 1, st = c && c.type === 'dm' ? (n ? 'Geöffnet ' + hhmm(ms(Object.values(op)[0]) || Date.now()) : old ? 'Abgelaufen' : 'Noch nicht geöffnet') : n + ' von ' + all + ' geöffnet';
+    return `<button type="button" class="snp${n ? ' op' : ''}" data-a="snapWho" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${st}</small></span></button>`;
+  }
+  if (op[uid()] || old) return `<div class="snp op"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${op[uid()] ? 'Geöffnet' : 'Abgelaufen'}</small></span></div>`;
+  return `<button type="button" class="snp new" data-a="snapOpen" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap ansehen</b><small>nur einmal${m.sec ? ' · ' + m.sec + ' Sek.' : ''}</small></span></button>`;
+}
+function snapWho(id) {
+  const m = S.msgs.find(x => x.id === id), c = chatOf(S.cur); if (!m || !c) return;
+  const op = m.op || {}, oth = (c.members || []).filter(u => u !== uid()), row = (L, t) => `<h4>${t} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dnameT(u)) + (op[u] ? ' (' + hhmm(ms(op[u]) || Date.now()) + ')' : '')).join(', ') : '–'}</p>`;
+  sheet('Snap', `<div class="minf">${row(oth.filter(u => op[u]), 'Geöffnet')}${row(oth.filter(u => !op[u]), 'Noch nicht geöffnet')}</div><p class="mut" style="font-size:.88rem">Nach dem Öffnen wird das Foto vom Server gelöscht, ungeöffnet nach 7 Tagen. Auch du kannst es nicht mehr ansehen.</p>`);
+}
+let snapBusy = false;
+async function snapOpen(id) {
+  const cid = S.cur, m = S.msgs.find(x => x.id === id); if (!m || snapBusy) return;
+  if (navigator.onLine === false && !window.__DEMO) return toast('Für Snaps brauchst du Internet.');
+  snapBusy = true; toast('Snap lädt …');
+  try {
+    const ref = F.doc(db, 'chatMedia', m.media), s = await F.getDocFromServer(ref).catch(e => { if (e && e.code === 'permission-denied') return null; throw e; });
+    if (!s || !s.exists()) throw userErr('Der Snap ist nicht mehr verfügbar.');
+    const d = s.data(), src = d.data, im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(userErr('Das Foto konnte nicht geladen werden.')); im.src = src; });
+    // erst als geöffnet melden, dann zeigen
+    const b = F.writeBatch(db); b.update(F.doc(db, 'chats', cid, 'msgs', id), { ['op.' + uid()]: F.serverTimestamp() });
+    if ((d.to || []).length <= 1) b.delete(ref); else b.update(ref, { to: F.arrayRemove(uid()) });
+    await b.commit();
+    snapShow(im, m);
+  } catch (e) { console.warn('Snap', e); toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
+  finally { snapBusy = false; }
+}
+function snapShow(im, m) {
+  const o = document.createElement('div'); o.className = 'imgv snapv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Snap von ' + pubNT(m.by, m.name));
+  o.innerHTML = `<div class="svh"><b>${esc(pubNT(m.by, m.name))}</b><small>Tippen schließt den Snap</small></div>${m.sec ? '<div class="svb"><i></i></div>' : ''}`;
+  im.alt = 'Snap'; im.draggable = false; o.prepend(im);
+  let t = 0; const end = () => { clearTimeout(t); document.removeEventListener('visibilitychange', hid); removeEventListener('keydown', key); im.src = ''; o.remove(); }, hid = () => { if (document.hidden) end(); }, key = e => { if (e.key === 'Escape') end(); };
+  o.onclick = end; document.addEventListener('visibilitychange', hid); addEventListener('keydown', key); document.body.append(o); hap(10);
+  if (m.sec) { const i = o.querySelector('.svb i'); i.style.animationDuration = m.sec + 's'; t = setTimeout(end, m.sec * 1000); }
+}
+
+/* Foto bearbeiten: malen, Text, Sticker, Farbfilter. Gibt { blob, thumb } oder null (abgebrochen) zurück */
+const PE_COL = ['#ffffff', '#141414', '#f5c000', '#e5302a', '#ff7ab6', '#2f7de1', '#2faa4b', '#8b5a2b'];
+const PE_EMO = ['🐝', '😂', '😍', '😎', '🥳', '😜', '🤘', '👍', '❤️', '🔥', '🎉', '🍻', '🎺', '🥁', '🎭', '👑', '⭐', '💛', '🖤', '👻'];
+const PE_FIL = { o: ['Original'], sw: ['S/W', (r, g, b) => { const y = .3 * r + .59 * g + .11 * b; return [y, y, y]; }], warm: ['Warm', (r, g, b) => [r * 1.1 + 8, g * 1.02 + 3, b * .88]], kalt: ['Kühl', (r, g, b) => [r * .9, g * 1.01, b * 1.12 + 6]],
+  pop: ['Kräftig', (r, g, b) => { const y = .3 * r + .59 * g + .11 * b, f = v => ((y + (v - y) * 1.5) - 128) * 1.12 + 128; return [f(r), f(g), f(b)]; }], alt: ['Retro', (r, g, b) => [.45 * r + .68 * g + .16 * b, .36 * r + .62 * g + .13 * b, .3 * r + .48 * g + .11 * b]] };
+function photoEdit(src) {
+  return new Promise(res => {
+    const im = new Image(); im.onerror = () => res(null); im.onload = () => {
+      const W = im.naturalWidth, H = im.naturalHeight, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, base = mk(); base.getContext('2d').drawImage(im, 0, 0);
+      let look = base, fil = 'o', ops = [], sel = null, mode = '', col = PE_COL[2], dirty = false; const U = Math.max(W, H) / 1000;
+      const o = document.createElement('div'); o.className = 'pe'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Foto bearbeiten');
+      o.innerHTML = `<div class="peT"><button type="button" data-p="x" aria-label="Abbrechen">${svg(ICON.x, 22)}</button><button type="button" data-p="undo" aria-label="Rückgängig">↶</button><button type="button" data-p="pen" aria-label="Malen">✏️</button><button type="button" data-p="txt" aria-label="Text">Aa</button><button type="button" data-p="emo" aria-label="Sticker">😀</button><button type="button" class="ok" data-p="ok">Fertig</button></div>
+        <form class="peX" hidden><input maxlength="80" placeholder="Text eingeben" aria-label="Text" enterkeyhint="done"><button type="submit" class="ok">OK</button></form>
+        <div class="peS"></div>
+        <div class="peB"><div class="peR peSel" hidden><button type="button" data-p="minus" aria-label="Kleiner">−</button><button type="button" data-p="plus" aria-label="Größer">＋</button><button type="button" data-p="rot" aria-label="Drehen">⟳</button><button type="button" data-p="del" aria-label="Entfernen">${svg(ICON.trash, 20)}</button></div>
+        <div class="peR peC" hidden>${PE_COL.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join('')}</div>
+        <div class="peR peE" hidden>${PE_EMO.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>
+        <div class="peR peF">${Object.entries(PE_FIL).map(([k, v]) => `<button type="button" data-f="${k}">${v[0]}</button>`).join('')}</div></div>`;
+      const cv = mk(), cx = cv.getContext('2d'), q = s => o.querySelector(s); q('.peS').append(cv);
+      const font = (x) => (x.k === 'txt' ? '700 ' : '') + x.s + 'px system-ui,-apple-system,"Segoe UI",sans-serif';
+      const lines = x => { if (x.k !== 'txt') return [x.v]; cx.font = font(x); const out = []; let l = ''; x.v.split(/\s+/).forEach(w => { const n = l ? l + ' ' + w : w; if (l && cx.measureText(n).width > W * .9) { out.push(l); l = w; } else l = n; }); out.push(l); return out; };
+      const box = x => { const L = lines(x); cx.font = font(x); return { w: Math.max(...L.map(l => cx.measureText(l).width)) / 2 + x.s * .25, h: L.length * x.s * .6 + x.s * .15 }; };
+      const draw = out => {
+        cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(look, 0, 0);
+        ops.forEach(x => {
+          if (x.k === 'pen') { cx.strokeStyle = x.c; cx.lineWidth = x.w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); x.p.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); if (x.p.length === 1) cx.lineTo(x.p[0][0] + .1, x.p[0][1]); cx.stroke(); return; }
+          cx.save(); cx.translate(x.x, x.y); cx.rotate(x.r); cx.font = font(x); cx.textAlign = 'center'; cx.textBaseline = 'middle'; const L = lines(x);
+          L.forEach((l, i) => { const y = (i - (L.length - 1) / 2) * x.s * 1.2; if (x.k === 'txt') { cx.lineWidth = x.s * .16; cx.lineJoin = 'round'; cx.strokeStyle = x.c === '#141414' ? 'rgb(255 255 255 / .85)' : 'rgb(0 0 0 / .7)'; cx.strokeText(l, 0, y); } cx.fillStyle = x.c || '#000'; cx.fillText(l, 0, y); });
+          if (x === sel && !out) { const b = box(x); cx.setLineDash([10 * U, 8 * U]); cx.lineWidth = 3 * U; cx.strokeStyle = '#f5c000'; cx.strokeRect(-b.w, -b.h, b.w * 2, b.h * 2); }
+          cx.restore();
+        });
+      };
+      const ui = () => { q('.peSel').hidden = !sel; q('.peC').hidden = !(mode === 'pen' || (sel && sel.k === 'txt')); q('.peE').hidden = mode !== 'emo'; q('.peF').hidden = mode === 'pen' || mode === 'emo' || !!sel; q('.peX').hidden = mode !== 'txt';
+        o.querySelectorAll('[data-p=pen],[data-p=txt],[data-p=emo]').forEach(b => b.classList.toggle('on', b.dataset.p === mode)); o.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === (sel && sel.k === 'txt' ? sel.c : col))); o.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fil)); draw(); };
+      const add = x => { ops.push(x); sel = x; mode = ''; dirty = true; ui(); };
+      const setFil = k => { fil = k; dirty = true; const f = PE_FIL[k][1]; if (!f) look = base; else { look = mk(); const c = look.getContext('2d'); c.drawImage(base, 0, 0); const d = c.getImageData(0, 0, W, H), a = d.data; for (let i = 0; i < a.length; i += 4) { const v = f(a[i], a[i + 1], a[i + 2]); a[i] = v[0]; a[i + 1] = v[1]; a[i + 2] = v[2]; } c.putImageData(d, 0, 0); } ui(); };
+      const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+      const hit = p => [...ops].reverse().find(x => { if (x.k === 'pen') return false; const b = box(x), dx = p[0] - x.x, dy = p[1] - x.y, c = Math.cos(-x.r), s = Math.sin(-x.r), m = 14 * U; return Math.abs(dx * c - dy * s) <= b.w + m && Math.abs(dx * s + dy * c) <= b.h + m; });
+      const P = new Map(); let pin = null, off = null, cur = null;
+      const two = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, w: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} const p = pt(e); P.set(e.pointerId, p);
+        if (P.size === 2 && sel) { const z = two(); pin = { d: z.d, w: z.w, s: sel.s, r: sel.r }; off = null; return; }
+        if (P.size > 1) return;
+        if (mode === 'pen') { cur = { k: 'pen', c: col, w: 9 * U, p: [p] }; ops.push(cur); dirty = true; draw(); return; }
+        sel = hit(p) || null; mode = ''; off = sel ? [sel.x - p[0], sel.y - p[1]] : null; ui(); });
+      cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const p = pt(e); P.set(e.pointerId, p);
+        if (pin && sel && P.size === 2) { const z = two(); sel.s = Math.min(H, Math.max(24 * U, pin.s * z.d / pin.d)); sel.r = pin.r + z.w - pin.w; draw(); } else if (cur) { cur.p.push(p); draw(); } else if (off && sel) { sel.x = Math.min(W, Math.max(0, p[0] + off[0])); sel.y = Math.min(H, Math.max(0, p[1] + off[1])); draw(); } });
+      ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { P.delete(e.pointerId); if (P.size < 2) pin = null; if (!P.size) { cur = null; off = null; } }));
+      q('.peX').addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); const i = q('.peX input'), v = i.value.trim(); i.value = ''; i.blur(); if (!v) { mode = ''; return ui(); } add({ k: 'txt', v, c: col, s: 80 * U, r: 0, x: W / 2, y: H / 2 }); });
+      const end = v => { o.remove(); res(v); };
+      o.addEventListener('click', async e => {
+        const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.dataset.c) { col = b.dataset.c; if (sel && sel.k === 'txt') sel.c = col; return ui(); }
+        if (b.dataset.f) return setFil(b.dataset.f);
+        if (b.dataset.e) return add({ k: 'emo', v: b.dataset.e, s: 150 * U, r: 0, x: W / 2 + (Math.random() - .5) * W * .2, y: H / 2 + (Math.random() - .5) * H * .2 });
+        const a = b.dataset.p;
+        if (a === 'pen' || a === 'emo' || a === 'txt') { mode = mode === a ? '' : a; sel = null; ui(); if (mode === 'txt') q('.peX input').focus(); }
+        if (a === 'undo') { const x = ops.pop(); if (x === sel) sel = null; if (!x && fil !== 'o') return setFil('o'); ui(); }
+        if (sel && (a === 'plus' || a === 'minus')) { sel.s = Math.min(H, Math.max(24 * U, sel.s * (a === 'plus' ? 1.2 : 1 / 1.2))); draw(); }
+        if (sel && a === 'rot') { sel.r += Math.PI / 12; draw(); }
+        if (sel && a === 'del') { ops = ops.filter(x => x !== sel); sel = null; ui(); }
+        if (a === 'x') { if (ops.length && !b.dataset.sure) { const h = b.innerHTML; b.dataset.sure = '1'; b.textContent = 'Verwerfen?'; setTimeout(() => { delete b.dataset.sure; b.innerHTML = h; }, 2500); return; } end(null); }
+        if (a === 'ok') { if (!dirty) return end(null); draw(true); let k = .85, big = cv.toDataURL('image/jpeg', k); while (big.length > 900000 && k > .35) { k -= .1; big = cv.toDataURL('image/jpeg', k); }
+          if (big.length > 900000) { const c = document.createElement('canvas'); c.width = Math.round(W * .7); c.height = Math.round(H * .7); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); big = c.toDataURL('image/jpeg', .6); }
+          const t = document.createElement('canvas'), z = 32 / Math.max(W, H); t.width = Math.max(1, Math.round(W * z)); t.height = Math.max(1, Math.round(H * z)); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); end({ blob: big, thumb: t.toDataURL('image/jpeg', .5) }); }
+      });
+      document.body.append(o); ui();
+    }; im.src = src;
+  });
+}
+// Knopf „Bearbeiten“ im Senden-Fenster: ersetzt das Bild in p und in der Vorschau
+const editBtn = () => feat('fEdit') ? '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn sec sm" id="phEd">✏️ Bearbeiten</button></div>' : '';
+function editBind(p) { if ($('phEd')) $('phEd').onclick = async () => { const r = await photoEdit(p.blob); if (r) { Object.assign(p, r); if ($('phPv')) $('phPv').src = r.blob; } }; }
+
+/* Storys */
+const STM = {};
+let stSeen = {}; try { stSeen = JSON.parse(localStorage.getItem('wexchat_sv') || '{}') || {}; } catch (e) {}
+function stMark(s) { stSeen[s.id] = s.exp; const n = Date.now(); Object.keys(stSeen).forEach(k => { if (stSeen[k] < n) delete stSeen[k]; }); try { localStorage.setItem('wexchat_sv', JSON.stringify(stSeen)); } catch (e) {} }
+let stKey = '';
+function stListen() {
+  const k = feat('fStory') && syncKey ? syncKey : ''; if (k === stKey) return; stKey = k; ['stA', 'stG', 'stM', 'stO'].forEach(stop); S.stories = {}; if (!k) return;
+  const on = (n, f, op, v) => { S.stories[n] = {}; unsub[n] = F.onSnapshot(F.query(F.collection(db, 'chatStory'), F.where(f, op, v)), s => { const o = {}; s.docs.forEach(d => { o[d.id] = Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })); }); S.stories[n] = o; render(); }, e => console.warn('Storys', n, e)); };
+  on('stA', 'vis', 'array-contains', 'all'); on('stM', 'vis', 'array-contains', uid()); on('stO', 'by', '==', uid());
+  if (S.me && S.me.grp) on('stG', 'vis', 'array-contains', 'g_' + S.me.grp);
+}
+// Storys je Person: { uid: [älteste … neueste] }, ohne Abgelaufene und Blockierte
+function stAll() {
+  const o = {}, n = Date.now(), M = Object.assign({}, ...Object.values(S.stories || {}));
+  Object.values(M).filter(s => s.exp > n && (s.by === uid() || (!isBlocked(s.by) && (isMod() || !(S.blockedBy || {})[s.by])))).sort((a, b) => ms(a.t) - ms(b.t)).forEach(s => { (o[s.by] = o[s.by] || []).push(s); });
+  return o;
+}
+setInterval(() => { if (stKey && !document.hidden) render(); }, 300000);   // Abgelaufene ausblenden
+function stRow() {
+  if (!feat('fStory')) return '';
+  const A = stAll(), mine = A[uid()] || [], fresh = u => A[u].some(s => !stSeen[s.id]);
+  const L = Object.keys(A).filter(u => u !== uid()).sort((a, b) => (fresh(b) ? 1 : 0) - (fresh(a) ? 1 : 0) || ms(A[b][A[b].length - 1].t) - ms(A[a][A[a].length - 1].t));
+  return `<div class="srow" role="list" aria-label="Storys"><button type="button" class="sti${mine.length ? ' has' : ''}" data-a="stMine" role="listitem"><span class="sr">${avHtml(uid(), myName(), 56)}${mine.length ? '' : '<i class="spl" aria-hidden="true">＋</i>'}</span><small>Deine Story</small></button>${L.map(u => { const n = pubN(u, A[u][0].name) || dname(u); return `<button type="button" class="sti ${fresh(u) ? 'new' : 'has'}" data-a="stOpen" data-id="${esc(u)}" role="listitem" aria-label="Story von ${esc(wexNkT(u, n))}"><span class="sr">${avHtml(u, n, 56)}</span><small>${wexNkH(u, n)}</small></button>`; }).join('')}</div>`;
+}
+function stAdd() {
+  if ((stAll()[uid()] || []).length >= 10) return toast('Du hast schon 10 laufende Fotos in deiner Story.');
+  sheet('Neue Story', `<p class="mut" style="margin:0 0 10px">Ein Foto, das nach 24 Stunden verschwindet.</p><div class="lopt"><button type="button" class="btn sec" id="stCam">${svg(ICON.cam, 18)} Foto aufnehmen</button><button type="button" class="btn sec" id="stGal">${svg(ICON.img, 18)} Aus der Galerie</button></div>`, () => { $('stCam').onclick = () => { closeSheet(); picOpen('camIn', 'story'); }; $('stGal').onclick = () => { closeSheet(); picOpen('picIn', 'story'); }; });
+}
+function storyDlg(file) {
+  imgPrep(file).then(p => {
+    const g = S.me && S.me.grp, last = localStorage.getItem('wexchat_stvis') || 'all', R = [['all', 'Alle im Chat', 'Jedes Mitglied mit Zugang zu We(x) Chat']].concat(g ? [['grp', 'Meine Gruppe', gname(g) || 'Nur Mitglieder deiner Gruppe']] : []).concat([['sel', 'Bestimmte Personen', 'Nur wen du auswählst']]), def = R.some(r => r[0] === last) ? last : 'all'; let picks = [];
+    try { picks = JSON.parse(localStorage.getItem('wexchat_stsel') || '[]').filter(u => S.dir[u]); } catch (e) {}
+    sheet('Story posten', `<img src="${p.blob}" alt="" class="pv" id="phPv">${editBtn()}<label for="phCap">Text (optional)</label><input id="phCap" maxlength="200"><b class="lbl">Wer darf sie sehen?</b>${R.map(([k, t, d]) => `<label class="vrow"><input type="radio" name="stV" value="${k}"${k === def ? ' checked' : ''}><span><b>${t}</b><small>${esc(d)}</small></span></label>`).join('')}<div id="stP"${def === 'sel' ? '' : ' hidden'}>${searchBox}${peopleList(picks, true)}</div><small class="mut">Wen du blockiert hast, der sieht deine Story nicht.</small><div class="btns"><button type="button" class="btn" id="phGo">Posten</button></div>`, bx => {
+      editBind(p); bindSearch(bx); bx.querySelectorAll('[name=stV]').forEach(x => x.onchange = () => { $('stP').hidden = bx.querySelector('[name=stV]:checked').value !== 'sel'; });
+      $('phGo').onclick = () => {
+        const v = bx.querySelector('[name=stV]:checked').value, sel = [...bx.querySelectorAll('[data-pick]:checked')].map(x => x.dataset.pick).slice(0, 300); if (v === 'sel' && !sel.length) return toast('Bitte mindestens eine Person wählen.');
+        const text = $('phCap').value.trim(), vis = v === 'all' ? ['all'] : v === 'grp' ? ['g_' + g] : [uid(), ...sel]; try { localStorage.setItem('wexchat_stvis', v); if (v === 'sel') localStorage.setItem('wexchat_stsel', JSON.stringify(sel)); } catch (e) {}
+        closeSheet();
+        run(async () => { const id = newId(), exp = Date.now() + STORY_TTL, b = F.writeBatch(db); STM[id] = p.blob; b.set(F.doc(db, 'chatStory', id), { by: uid(), name: myName(), t: F.serverTimestamp(), exp, vis, thumb: p.thumb, text }); b.set(F.doc(db, 'chatStoryMedia', id), { by: uid(), exp, vis, data: p.blob }); await b.commit(); }, 'Deine Story ist online. Sie verschwindet nach 24 Stunden.');
+      };
+    });
+  }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
+}
+const stGet = s => STM[s.id] ? Promise.resolve(STM[s.id]) : F.getDoc(F.doc(db, 'chatStoryMedia', s.id)).then(d => { if (!d.exists()) throw userErr('Die Story ist nicht mehr da.'); return (STM[s.id] = d.data().data); });
+const stVisT = s => s.vis[0] === 'all' && s.vis.length === 1 ? 'Alle im Chat' : /^g_/.test(s.vis[0]) && s.vis.length === 1 ? 'Gruppe ' + (gname(s.vis[0].slice(2)) || '') : s.vis.length - 1 + (s.vis.length === 2 ? ' Person' : ' Personen');
+function stView(who, rest) {
+  let L = stAll()[who] || [], i = Math.max(0, L.findIndex(s => !stSeen[s.id])); if (!L.length) return; const own = who === uid(), DUR = 6000;
+  document.querySelectorAll('.stv').forEach(x => x.remove());
+  const o = document.createElement('div'); o.className = 'imgv stv'; o.setAttribute('role', 'dialog'); const nm = () => pubNT(who, L[0].name); o.setAttribute('aria-label', 'Story von ' + nm());
+  o.innerHTML = `<img alt="Story" draggable="false"><div class="stH"><div class="stS">${L.map(() => '<i><b></b></i>').join('')}</div><div class="stN">${avHtml(who, L[0].name, 36)}<span><b>${esc(own ? 'Deine Story' : nm())}</b><small></small></span><button type="button" data-s="x" aria-label="Schließen">${svg(ICON.x, 24)}</button></div></div><div class="stT"></div><div class="stF">${own ? `<button type="button" data-s="who">👁 <span>…</span></button><button type="button" data-s="add">${svg(ICON.plus, 18)} Foto</button><button type="button" data-s="del">${svg(ICON.trash, 18)} Löschen</button>` : `<button type="button" data-s="re">${svg(ICON.reply, 18)} Antworten</button><button type="button" data-s="rep">${svg(ICON.flag, 18)} Melden</button>`}</div>`;
+  const im = o.querySelector('img'); let raf = 0, t0 = 0, done = 0, hold = false, ready = false, no = 0;
+  const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); o.remove(); render(); };
+  const step = d => { const n = i + d; if (n < 0) { done = 0; t0 = performance.now(); return; } if (n >= L.length) { const nx = rest && rest[0]; end(); if (nx) stView(nx, rest.slice(1)); return; } i = n; show(); };
+  const key = e => { if (e.key === 'Escape') end(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+  const tick = t => { raf = requestAnimationFrame(tick); if (hold || !ready || document.hidden) { t0 = t; return; } done += t - t0; t0 = t; const b = o.querySelectorAll('.stS b')[i]; if (b) b.style.width = Math.min(100, done / DUR * 100) + '%'; if (done >= DUR) { done = 0; step(1); } };
+  async function show() {
+    const s = L[i], my = ++no; ready = false; done = 0; o.querySelectorAll('.stS b').forEach((b, k) => { b.style.width = k < i ? '100%' : '0'; });
+    im.src = s.thumb; im.classList.add('bl'); const min = Math.max(0, Math.round((Date.now() - (ms(s.t) || Date.now())) / 60000)); o.querySelector('.stN small').textContent = (min < 1 ? 'gerade eben' : min < 60 ? 'vor ' + min + ' Min.' : 'vor ' + Math.floor(min / 60) + ' Std.') + (own ? ' · ' + stVisT(s) : ''); const T = o.querySelector('.stT'); T.textContent = pubT(s.text || ''); T.hidden = !s.text;
+    try { const src = await stGet(s); if (my !== no) return; im.src = src; await im.decode().catch(() => {}); im.classList.remove('bl'); } catch (e) { if (my !== no) return; toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
+    if (my !== no) return; ready = true;
+    if (own) { const w = o.querySelector('[data-s=who] span'); w.textContent = '…'; try { const v = await stViews(s); if (my === no) w.textContent = v.length; } catch (e) { w.textContent = '–'; } }
+    else if (!stSeen[s.id]) { stMark(s); F.setDoc(F.doc(db, 'chatStoryViews', s.id + '_' + uid()), { sid: s.id, uid: uid(), by: s.by, t: F.serverTimestamp(), exp: s.exp }).catch(e => { if (e.code !== 'permission-denied') console.warn('Story angesehen', e); }); }
+  }
+  let dn = 0; o.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = true; dn = Date.now(); });
+  o.addEventListener('pointerup', e => { if (!hold) return; hold = false; if (Date.now() - dn < 300) step(e.clientX < innerWidth * .33 ? -1 : 1); }); o.addEventListener('pointercancel', () => { hold = false; });
+  o.addEventListener('contextmenu', e => e.preventDefault());
+  o.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; const a = b.dataset.s, s = L[i]; if (a === 'x') return end();
+    if (a === 'add') { end(); stAdd(); }
+    if (a === 'who') { end(); stWho(s); }
+    if (a === 'del') { end(); stDel(s); }
+    if (a === 're') { end(); run(async () => { await openDm(who); S.reply = { id: 'story', name: S.dir[who] ? S.dir[who].name || s.name : s.name, text: '📖 Story' + (s.text ? ': ' + s.text.slice(0, 120) : ''), kind: 'text' }; render(); setTimeout(() => $('cTx') && $('cTx').focus(), 60); }); }
+    if (a === 'rep') { end(); stReport(s); } });
+  addEventListener('keydown', key); document.body.append(o); t0 = performance.now(); raf = requestAnimationFrame(tick); show();
+}
+const stViews = async s => (await F.getDocs(F.query(F.collection(db, 'chatStoryViews'), F.where('by', '==', uid()), F.where('sid', '==', s.id)))).docs.map(d => d.data()).sort((a, b) => ms(b.t) - ms(a.t));
+async function stWho(s) {
+  sheet('Angesehen von', '<p class="mut">Lädt …</p>'); let v; try { v = await stViews(s); } catch (e) { return sheet('Angesehen von', '<p class="mut">' + esc(errMsg(e)) + '</p>'); }
+  if (!$('modal').hidden) sheet('Angesehen von', v.length ? '<div class="plist">' + v.map(x => `<div class="prow">${avHtml(x.uid, dname(x.uid), 38)}<span><b>${wexNkH(x.uid, dname(x.uid))}</b><small>${hhmm(ms(x.t) || Date.now())}</small></span></div>`).join('') + '</div>' : '<p class="mut">Noch niemand.</p>');
+}
+const stRemove = async id => { const b = F.writeBatch(db); b.delete(F.doc(db, 'chatStory', id)); b.delete(F.doc(db, 'chatStoryMedia', id)); await b.commit(); delete STM[id]; };
+async function stDel(s) { binAt(document.querySelector('[data-a=stMine]')); if (!await ask('Foto aus der Story löschen?', 'Es verschwindet sofort für alle.', 'Löschen', true)) return; run(() => stRemove(s.id), 'Gelöscht.'); }
+function stReport(s) {
+  sheet('Story melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(pubNT(s.by, s.name))}</b></p><div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div><label for="rpN">Was ist zu sehen? (hilft den Moderatoren)</label><textarea id="rpN" rows="2" maxlength="500"></textarea><small class="mut">Die Moderatoren können die Story löschen. Das Foto sehen sie nur, wenn die Story auch für sie freigegeben ist.</small><div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>`, bx => {
+    $('rpGo').onclick = () => { const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(); closeSheet();
+      run(() => F.setDoc(F.doc(F.collection(db, 'chatReports')), { by: uid(), name: myName(), cid: 'story', ctype: 'story', cname: 'Story', mid: s.id, who: s.by, whoName: (s.name || dname(s.by)).slice(0, 40), kind: 'story', text: ('Story' + (s.text ? ': ' + s.text : '')).slice(0, 1000), reason: why, note, t: Date.now(), done: false }), 'Gemeldet. Die Moderatoren schauen es sich an.'); };
+  });
 }
 
 /* ---------- Verwaltung (Moderatoren / Super-Admin) ---------- */
@@ -2397,6 +2640,10 @@ document.addEventListener('click', async ev => {
     case 'newGroup': pmSet(false); newGroupDlg(); return;
     case 'send': sendText(); return;
     case 'photo': picOpen('camIn'); return;
+    case 'snapOpen': snapOpen(id); return;
+    case 'snapWho': snapWho(id); return;
+    case 'stMine': if ((stAll()[uid()] || []).length) stView(uid()); else stAdd(); return;
+    case 'stOpen': { const L = [...document.querySelectorAll('[data-a=stOpen]')].map(x => x.dataset.id); stView(id, L.slice(L.indexOf(id) + 1)); return; }
     case 'loc': locDlg(); return;
     case 'more': moreDlg(); return;
     case 'vote': vote(id, +b.dataset.o); return;
@@ -2440,8 +2687,9 @@ document.addEventListener('click', e => {
   if (S.recPrev && e.target.closest('#cGo')) { e.stopImmediatePropagation(); const x = S.recPrev; S.recPrev = null; if (player && playId === '__prev') { player.pause(); player = null; playId = ''; } recUi(); sendMsg('voice', { media: newId(), blob: x.data, dur: x.dur }).catch(() => {}); }
 }, true);
 // Kamera-Knopf: camIn öffnet am Handy direkt die Kamera (am PC die Dateiauswahl), Galerie: picIn. Android zeigt in der Galerie-Auswahl keine Kamera an.
-function picOpen(k) { $(k).value = ''; $(k).click(); }
-['picIn', 'camIn'].forEach(k => $(k).addEventListener('change', e => { const L = [...(e.target.files || [])]; if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); }));
+let picFor = '';
+function picOpen(k, f) { picFor = f || ''; $(k).value = ''; $(k).click(); }
+['picIn', 'camIn'].forEach(k => $(k).addEventListener('change', e => { const L = [...(e.target.files || [])]; if (picFor === 'story') { picFor = ''; if (L.length) storyDlg(L[0]); } else if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); }));
 document.addEventListener('submit', async ev => {
   ev.preventDefault();
   if (ev.target.id === 'login') {

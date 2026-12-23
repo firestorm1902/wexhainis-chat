@@ -86,3 +86,8 @@ Die Admin-App schätzt unter Mehr → Kosten & Nutzung die Monatskosten aller Ap
 - Service Worker löscht beim Aktivieren **nur eigene** alte Caches (Namens-Präfix der App), nie alles: alle Apps teilen sich den Speicher von `firestorm1902.github.io`. Vorab gesichert werden App-Seite, WexCore (`WEXCORE`) und Firebase; offline zuerst aus dem eigenen Cache lesen.
 - Netzanzeige mit `wexNetT(online)` aus dem Kern, neu zeichnen bei `online`, `offline` und `wexpend` (zählt wartende Einträge, auch nach Neustart). Neue Hintergrund-Schreibvorgänge („gelesen“, „zuletzt da“) in `pendOk` im Kern ausnehmen.
 - Schreibvorgänge an Knöpfen über `wexSend(fn, late)` abwarten, damit ohne Netz nichts hängt. Transaktionen gehen offline nicht: vorher eine klare Meldung zeigen.
+
+## Zusatzfunktionen (Snaps, Storys, Fotos bearbeiten, Flammen)
+- Einzeln schaltbar in WexSuperAdmin (Einstellungen, `CH_F`), gespeichert in `chatcfg/main` als `fSnap`, `fStory`, `fEdit`, `fFire`; fehlt das Feld, ist es aus. Code im Abschnitt „Zusatzfunktionen“, Abfrage immer über `feat(k)`, in den Regeln über `chatFeat(k)`.
+- Snaps: Nach dem Öffnen muss das Foto vom Server weg sein (`chatMedia.to`). Nie weiterleiten, speichern oder in `MEDIA` zwischenspeichern. Nie versprechen, dass Screenshots verhindert oder gemeldet werden.
+- Storys für ausgewählte Personen und die Ansichten darf auch der Super-Admin nicht lesen. Alles mit Ablauf trägt `exp` (ms), `chatPurge` räumt darüber auf.
