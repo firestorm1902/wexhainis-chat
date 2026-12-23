@@ -654,7 +654,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.17.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -759,7 +759,12 @@ const acctOk = () => !!S.me && S.me.pending !== true && S.me.blocked !== true &&
 const active = () => S.isSuper || (acctOk() && S.me.chat === true);
 const isMod = () => S.isSuper || ((S.cfg.admins || []).includes(uid()) && active());
 const gname = id => { const g = S.groups.find(x => x.id === id); return g ? g.name : ''; };
-const dname = u => (S.dir[u] && S.dir[u].name) || 'Unbekannt';
+// „Nur Vorname“ (WexSuperAdmin): bei manchen Mitgliedern sehen andere nur den Vornamen. Gespeichert wird weiter der volle Name (Regeln).
+const pubN = (u, n) => (window.wexNm ? wexNm(u, n) : n) || '';
+const dname = u => pubN(u, S.dir[u] && S.dir[u].name) || 'Unbekannt';
+const nmPairs = () => (window.wexNmUids ? wexNmUids() : []).map(u => [S.dir[u] && S.dir[u].name, dname(u)]).filter(x => x[0] && x[0] !== x[1]);
+const pubR = n => { const x = nmPairs().find(y => y[0] === n); return x ? x[1] : n || ''; };   // Name ohne Nutzer-ID (Antwort auf …)
+const pubT = t => { t = String(t || ''); if (t.includes('@')) nmPairs().forEach(([a, b]) => { t = t.split('@' + a).join('@' + b); }); return t; };   // Erwähnungen in älteren Texten
 const initials = n => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
@@ -798,8 +803,8 @@ function preview(c) {
   const l = c.last; if (!l) return c.type === 'dm' ? 'Neuer Chat' : c.type === 'group' ? 'Gruppe erstellt' : 'Noch keine Nachrichten';
   if (l.kind === 'clr') return 'Chat wurde für alle geleert';
   if (l.kind === 'exp' || ms(l.t) <= clrOf(c.id)) return '';
-  const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? (l.name || '').split(' ')[0] + ': ' : '');
-  return who + (l.text || '');
+  const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? pubN(l.by, l.name).split(' ')[0] + ': ' : '');
+  return who + pubT(l.text);
 }
 const kindTxt = (kind, text, dur, live) => kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
 const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -888,6 +893,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.17.0', ['Manche Mitglieder werden auf Wunsch nur mit Vornamen angezeigt, auch in älteren Nachrichten und in Benachrichtigungen.']],
   ['1.16.1', ['Chat-Infos und Speicherzeit: Überschriften und Texte haben wieder genug Abstand.']],
   ['1.16.0', ['Private Chats: Das Speichern von Fotos kann zentral gesperrt werden, und dein Name kann als blasses Wasserzeichen über dem Chat liegen. Ob das an ist, steht in den Chat-Infos.']],
   ['1.15.0', ['Private Chats: Die Speicherzeit kann jetzt zentral festgelegt werden. Dann steht sie oben im Chat. Ist nichts festgelegt, entscheidet ihr wie bisher selbst.']],
@@ -953,8 +959,9 @@ let syncKey = '';
 function sync() {
   const key = S.user && S.meLoaded && S.supChecked && active() ? S.user.uid + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === syncKey) return;
-  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres', 'blkBy'].forEach(stop); syncKey = key; S.blockedBy = {}; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
+  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres', 'blkBy'].forEach(stop); syncKey = key; if (window.wexNmStop) wexNmStop(); S.blockedBy = {}; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
   if (!key) return;
+  if (window.wexNmStart) wexNmStart({ F, db, uid: S.user.uid, on: render });
   const me = S.user.uid, docs = s => { const o = {}; s.docs.forEach(d => { o[d.id] = Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })); }); return o; };
   const fail = n => e => { console.warn(n, e); S.err = n + ': ' + errMsg(e); render(); };
   const one = (k, id) => { unsub[k] = F.onSnapshot(F.doc(db, 'chats', id), s => { if (s.exists()) S.chatsF[id] = Object.assign({ id }, s.data({ serverTimestamps: 'estimate' })); else delete S.chatsF[id]; mergeChats(); }, () => { delete S.chatsF[id]; mergeChats(); }); };
@@ -1175,7 +1182,7 @@ function msgMenu(mid) {
       if (a === 'info') msgInfo(m);
       if (a === 'rep') reportDlg(m);
       if (a === 'pclose') { if (await ask('Umfrage beenden?', 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt sichtbar.', 'Beenden')) run(() => F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', m.id), { closed: true }), 'Umfrage beendet.'); }
-      if (a === 'copy') { try { await navigator.clipboard.writeText(m.text); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
+      if (a === 'copy') { try { await navigator.clipboard.writeText(pubT(m.text)); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
       if (a === 'del') { binAt(msgEl(m.id)); if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
     });
   });
@@ -1185,12 +1192,12 @@ const canEdit = (m, c) => !!m && !!c && m.by === uid() && !m.del && !m.pend && (
 function startReply(m) {
   if (!m || m.del) return; const c = chatOf(S.cur); if (!c || !canWrite(c)) return;
   if (S.edit) { S.edit = null; if ($('cTx')) { $('cTx').value = ''; txSize(); } }
-  S.reply = { id: m.id, name: m.name, text: kindTxt(m.kind, m.text, m.dur), kind: m.kind }; render(); setTimeout(() => $('cTx') && $('cTx').focus(), 30);
+  S.reply = { id: m.id, name: pubN(m.by, m.name), text: kindTxt(m.kind, pubT(m.text), m.dur), kind: m.kind }; render(); setTimeout(() => $('cTx') && $('cTx').focus(), 30);
 }
 function startEdit(m) {
   if (!canEdit(m, chatOf(S.cur))) return toast('Bearbeiten geht nur 15 Minuten nach dem Senden.');
   S.reply = null; S.edit = { id: m.id, kind: m.kind, text: m.text || '' }; render();
-  const t = $('cTx'); if (t) { t.value = m.text || ''; txSize(); setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 30); }
+  const t = $('cTx'); if (t) { t.value = pubT(m.text); txSize(); setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 30); }
 }
 async function editMsg(v) {
   const e = S.edit, cid = S.cur, c = chatOf(cid), m = S.msgs.find(x => x.id === (e && e.id)); S.edit = null;
@@ -1291,9 +1298,9 @@ setInterval(() => { document.querySelectorAll('.lage').forEach(e => { const m = 
 function locView(id) {
   const m = S.msgs.find(x => x.id === id); if (!m || typeof m.lat !== 'number') return;
   const q = m.lat + ',' + m.lng, W = Math.min(460, innerWidth - 60);
-  sheet(isLive(m) ? 'Live-Standort · ' + m.name : 'Standort · ' + m.name, `<div class="lmap lbig${isLive(m) ? (liveOn(m) ? ' live' : ' end') : ''}" style="width:${W}px;max-width:100%">${tileHtml(m.lat, m.lng, W, 300, 17)}<span class="pin"></span><span class="osm">© OpenStreetMap</span></div>
+  sheet(isLive(m) ? 'Live-Standort · ' + pubN(m.by, m.name) : 'Standort · ' + pubN(m.by, m.name), `<div class="lmap lbig${isLive(m) ? (liveOn(m) ? ' live' : ' end') : ''}" style="width:${W}px;max-width:100%">${tileHtml(m.lat, m.lng, W, 300, 17)}<span class="pin"></span><span class="osm">© OpenStreetMap</span></div>
     <p class="mut" style="margin:8px 0">${locLabel(m)}</p>
-    <div class="lopt"><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a class="btn sec" href="https://maps.apple.com/?q=${encodeURIComponent(m.name)}&ll=${q}" target="_blank" rel="noopener">Apple Karten</a></div>
+    <div class="lopt"><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a class="btn sec" href="https://maps.apple.com/?q=${encodeURIComponent(pubN(m.by, m.name))}&ll=${q}" target="_blank" rel="noopener">Apple Karten</a></div>
     ${m.by === uid() && liveOn(m) ? `<button type="button" class="btn dng" data-a="lstop" data-id="${esc(m.id)}">Live-Standort beenden</button>` : ''}</div>`);
 }
 function getPos() {
@@ -1478,7 +1485,9 @@ function menClose() { menQ = null; menSel = 0; const p = $('menP'); if (p) p.rem
 function menCollect(v) { const out = Object.entries(S.men).filter(([n]) => v.includes('@' + n)).map(([, u]) => u); S.men = {}; return [...new Set(out)]; }
 function menHl(html, m) {
   if (!m.men || !m.men.length) return html;
-  m.men.forEach(u => { const n = esc('@' + dname(u)); html = html.split(n).join(`<span class="men${u === uid() ? ' me' : ''}">${n}</span>`); });
+  // eigener Name: andere erwähnen mich evtl. nur mit Vornamen
+  m.men.forEach(u => { const n = [dname(u), window.wexNmOf ? wexNmOf(u) : ''].filter(Boolean).map(x => esc('@' + x)).find(x => html.includes(x)); if (!n) return;
+    html = html.split(n).map((x, i) => i && /^[\p{L}\p{N}]/u.test(x) ? n + x : i ? `<span class="men${u === uid() ? ' me' : ''}">${n}</span>` + x : x).join(''); });
   return html;
 }
 
@@ -1486,12 +1495,12 @@ function menHl(html, m) {
 const canPin = c => !!c && (c.type === 'dm' ? (c.members || []).includes(uid()) : c.type === 'group' ? isGrpAdm(c) : isMod());
 function pinSet(m) {
   const c = chatOf(S.cur); if (!c || !canPin(c)) return;
-  const v = m ? { mid: m.id, text: kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 200), kind: m.kind, by: m.by, name: m.name || '', t: ms(m.t) || Date.now() } : F.deleteField();
+  const v = m ? { mid: m.id, text: kindTxt(m.kind, pubT(m.text), m.dur, !!m.until).slice(0, 200), kind: m.kind, by: m.by, name: pubN(m.by, m.name), t: ms(m.t) || Date.now() } : F.deleteField();
   run(() => F.updateDoc(F.doc(db, 'chats', S.cur), { pin: v }), m ? 'Angeheftet.' : 'Gelöst.');
 }
 function pinFill(c) {
   const el = $('cPin'); if (!el) return; const p = c.pin;
-  const h = p ? `${svg(ICON.pinp, 18)}<button type="button" class="pg" data-a="pinGo" data-id="${esc(p.mid)}"><small>Angeheftet · ${esc(p.name || '')}</small><span>${esc(p.text)}</span></button>${canPin(c) ? `<button type="button" class="px" data-a="pinX" aria-label="Lösen">${svg(ICON.x, 16)}</button>` : ''}` : '';
+  const h = p ? `${svg(ICON.pinp, 18)}<button type="button" class="pg" data-a="pinGo" data-id="${esc(p.mid)}"><small>Angeheftet · ${esc(pubN(p.by, p.name))}</small><span>${esc(pubT(p.text))}</span></button>${canPin(c) ? `<button type="button" class="px" data-a="pinX" aria-label="Lösen">${svg(ICON.x, 16)}</button>` : ''}` : '';
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 // Zu einer Nachricht springen (lädt bei Bedarf ältere nach)
@@ -1528,8 +1537,8 @@ async function chatSearch() {
       const q = $('csQ') && $('csQ').value.trim().toLowerCase(); if (!q || q.length < 2) { if ($('csR')) $('csR').innerHTML = ''; return; }
       if (!all) { $('csR').innerHTML = '<p class="mut">Suche …</p>'; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(1000))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { $('csR').innerHTML = '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'; return; } }
       if (!$('csR')) return;
-      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || (m.name || '').toLowerCase().includes(q))).slice(0, 60);
-      $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : m.name || '')} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
+      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || pubN(m.by, m.name).toLowerCase().includes(q))).slice(0, 60);
+      $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : pubN(m.by, m.name))} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
     };
     $('csQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(go, 220); }); setTimeout(() => $('csQ').focus(), 50);
     $('csR').addEventListener('click', e => { const b = e.target.closest('[data-jm]'); if (!b) return; closeSheet(); jumpTo(b.dataset.jm); });
@@ -1764,8 +1773,8 @@ async function mediaView(cid) {
   const show = tab => {
     const b = $('mB') && $('mB').querySelector('.sh'); if (!b) return;
     b.innerHTML = `<div class="seg3"><button type="button" data-tb="i" class="${tab === 'i' ? 'on' : ''}">Fotos · ${im.length}</button><button type="button" data-tb="l" class="${tab === 'l' ? 'on' : ''}">Links · ${ln.length}</button></div>` +
-      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(m.name || '')}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
-        : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(m.name || '')} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
+      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(pubN(m.by, m.name))}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
+        : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(pubN(m.by, m.name))} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
     b.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => show(x.dataset.tb));
     b.querySelectorAll('[data-mm]').forEach(x => { mediaGet(x.dataset.mm).then(u => { if (u) { x.src = u; x.dataset.full = '1'; } }).catch(() => {}); x.onclick = () => { if (x.dataset.full) imgView(x.src); else toast('Foto lädt noch …'); }; });
   };
@@ -1791,7 +1800,7 @@ const REP_WHY = [['beleidigung', 'Beleidigung oder Belästigung'], ['spam', 'Spa
 function reportDlg(m) {
   const c = chatOf(S.cur); if (!c) return;
   const priv = c.type === 'dm' || c.type === 'group';
-  sheet('Nachricht melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(m.name || dname(m.by))}</b>: „${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 160))}“</p>
+  sheet('Nachricht melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(pubN(m.by, m.name) || dname(m.by))}</b>: „${esc(kindTxt(m.kind, m.text, m.dur, !!m.until).slice(0, 160))}“</p>
     <div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div>
     <label for="rpN">Hinweis für die Moderatoren (optional)</label><textarea id="rpN" rows="2" maxlength="500"></textarea>
     <small class="mut">${priv ? 'Die Moderatoren sehen nur diese eine Nachricht – nicht den restlichen Chat.' : 'Die Moderatoren sehen die Meldung und können die Nachricht löschen.'}</small>
@@ -1915,11 +1924,11 @@ async function openDm(o) {
   openChat(cid);
 }
 function peopleList(sel, multi) {
-  const L = Object.entries(S.dir).filter(([u]) => u !== uid()).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'de'));
+  const L = Object.entries(S.dir).filter(([u]) => u !== uid()).sort((a, b) => dname(a[0]).localeCompare(dname(b[0]), 'de'));
   if (!L.length) return '<p class="mut">Noch keine anderen Mitglieder im Chat.</p>';
   return '<div class="plist">' + L.map(([u, d]) => multi
-    ? `<label class="prow" data-n="${esc((d.name || '').toLowerCase())}">${avHtml(u, d.name, 38)}<span><b>${esc(d.name)}</b><small>${esc(gname(d.grp) || '')}</small></span><input type="checkbox" class="wsw" data-pick="${esc(u)}" ${sel && sel.includes(u) ? 'checked' : ''}></label>`
-    : `<button type="button" class="prow" data-n="${esc((d.name || '').toLowerCase())}" data-dm="${esc(u)}">${avHtml(u, d.name, 38)}<span><b>${esc(d.name)}</b><small>${esc(gname(d.grp) || '')}</small></span></button>`).join('') + '</div>';
+    ? `<label class="prow" data-n="${esc(dname(u).toLowerCase())}">${avHtml(u, dname(u), 38)}<span><b>${esc(dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span><input type="checkbox" class="wsw" data-pick="${esc(u)}" ${sel && sel.includes(u) ? 'checked' : ''}></label>`
+    : `<button type="button" class="prow" data-n="${esc(dname(u).toLowerCase())}" data-dm="${esc(u)}">${avHtml(u, dname(u), 38)}<span><b>${esc(dname(u))}</b><small>${esc(gname(d.grp) || '')}</small></span></button>`).join('') + '</div>';
 }
 const searchBox = '<input type="search" id="pSearch" placeholder="Name suchen …" autocomplete="off" aria-label="Name suchen">';
 function bindSearch(b) { const i = b.querySelector('#pSearch'); if (!i) return; i.oninput = () => { const q = i.value.trim().toLowerCase(); b.querySelectorAll('.prow').forEach(r => { r.hidden = q && !r.dataset.n.includes(q); }); }; }
@@ -2158,16 +2167,16 @@ function msgsHtml(c) {
     else {
       if (m.fwd) body += `<div class="fwd">${svg(ICON.fwd, 13)} Weitergeleitet</div>`;
       if (m.lp && m.lp.u) body += lpHtml(m.lp);
-      if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(m.reply.name)}</b>${esc(m.reply.text)}</button>`;
+      if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(pubR(m.reply.name))}</b>${esc(pubT(m.reply.text))}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
       if (m.kind === 'loc') body += locHtml(m);
       if (m.kind === 'poll') body += pollHtml(m);
-      else if (m.text) body += `<div class="tx">${menHl(linkify(esc(m.text)), m)}</div>`;
+      else if (m.text) body += `<div class="tx">${menHl(linkify(esc(pubT(m.text))), m)}</div>`;
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
-    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}">${esc(m.name)}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
+    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}">${esc(pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
     prev = m;
   });
   return h;
