@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.12.0';
+const VERSION = '1.12.1';
 const CACHE = 'wexchat-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
@@ -19,9 +19,30 @@ self.addEventListener('push', event => {
   // Zugestellt-Haken: Empfang an den Server melden (functions/chat.js → chatDlv)
   const dlv = n.dlv ? fetch('https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatDlv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: n.dlv, c: n.go || '' }) }).catch(() => {}) : null;
   if (dlv) event.waitUntil(dlv);
-  event.waitUntil(self.registration.showNotification(n.title || 'We(x) Chat', { body: n.body || '', tag: n.tag || 'chat', renotify: n.silent !== '1', silent: n.silent === '1', data: { go: n.go || '' },
-    icon: new URL('icon-192.png?v=1', self.registration.scope).href, badge: new URL('badge-96.png?v=1', self.registration.scope).href }));
+  event.waitUntil(wexRcpt(n, 'r').then(() => self.registration.showNotification(n.title || 'We(x) Chat', { body: n.body || '', tag: n.tag || 'chat', renotify: n.silent !== '1', silent: n.silent === '1', data: { go: n.go || '' },
+    icon: new URL('icon-192.png?v=1', self.registration.scope).href, badge: new URL('badge-96.png?v=1', self.registration.scope).href })).then(() => wexRcpt(n)).then(wexRcptFlush));
 });
+// Empfangsquittungen für Test-Pushes (Push mit rid) wie in den anderen Apps; Zugangsdaten legt die App beim Anmelden in den Cache 'wex-diag'
+async function wexRcptFlush() {
+  try {
+    const c = await caches.open('wex-diag'), pre = self.registration.scope + '__rq/', ks = (await c.keys()).filter(k => k.url.startsWith(pre));
+    for (const k of ks) {
+      let x; try { x = await (await c.match(k)).json(); } catch (e) { await c.delete(k); continue; }
+      try {
+        const r = await fetch('https://europe-west3-' + x.p + '.cloudfunctions.net/pushReceipt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) });
+        if (!((r.status >= 500 || r.status === 403) && Date.now() - x.g < 2 * 864e5)) await c.delete(k);
+      } catch (e) { if (Date.now() - x.g > 2 * 864e5) await c.delete(k); }
+    }
+  } catch (e) {}
+}
+async function wexRcpt(n, st) {
+  try {
+    if (!n || !n.rid) return;
+    const c = await caches.open('wex-diag'), sc = self.registration.scope, rr = await c.match(sc + '__renew'); if (!rr) return;
+    const g = await rr.json(); if (!g || !g.u || !g.d || !g.s || !g.p) return;
+    await c.put(sc + '__rq/' + String(n.rid) + (st ? '.r' : ''), new Response(JSON.stringify({ st: st || '', app: 'ch', u: g.u, d: g.d, s: g.s, p: g.p, rid: String(n.rid), ts: +n.ts || 0, g: Date.now() })));
+  } catch (e) {}
+}
 // Benachrichtigung antippen: App nach vorne holen und den Chat öffnen
 self.addEventListener('notificationclick', event => {
   event.notification.close();

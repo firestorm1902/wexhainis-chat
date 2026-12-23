@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.12.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -879,6 +879,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.12.1', ['Moderatoren und den Super-Admin kann man nicht mehr blockieren. Ältere Sperren gegen sie gelten nicht mehr.']],
   ['1.12.0', ['Wer in einem Einzelchat blockiert wird, sieht das jetzt beim Öffnen des Chats und kann dort nicht mehr schreiben. Gilt für neue Sperren, ältere bleiben ohne Hinweis.', 'Wird eine Nachricht wegen einer Sperre abgelehnt, steht das jetzt klar da.']],
   ['1.11.1', ['Push-Nachrichten öffnen jetzt immer den richtigen Chat, auch bei Kanälen und wenn die App vorher geschlossen war.']],
   ['1.11.0', ['In WexApps gibt es nur noch eine Kontoverwaltung auf der Startseite. Hier heißt der Reiter dort „Mehr“ und enthält nur noch, was zum Chat gehört.']],
@@ -1741,10 +1742,14 @@ async function mediaView(cid) {
 }
 
 /* ---------- 14. Melden und Blockieren ---------- */
-const isBlocked = u => !!(S.state.block || {})[u];
-const blockedMe = c => !!c && c.type === 'dm' && !!(S.blockedBy || {})[otherOf(c)];   // hat mich die andere Person blockiert? (chatBlocks)
+// Super-Admin und Moderatoren kann man nicht blockieren (Regeln: chatUnblockable). Kennung wie superUids() in firestore.rules
+const SUPER_UIDS = ['M6oUtrEDdAd7dKlrOGxdUezuSsE3'];
+const noBlock = u => SUPER_UIDS.includes(u) || (S.cfg.admins || []).includes(u);
+const isBlocked = u => !noBlock(u) && !!(S.state.block || {})[u];
+const blockedMe = c => !!c && c.type === 'dm' && !isMod() && !!(S.blockedBy || {})[otherOf(c)];   // hat mich die andere Person blockiert? (chatBlocks)
 const blockedByMe = c => !!c && c.type === 'dm' && isBlocked(otherOf(c));
 function blockSet(u, on) {
+  if (on && noBlock(u)) return toast('Moderatoren und den Super-Admin kann man nicht blockieren.');
   // chatState = eigene Sperrliste (wirkt beim Schreiben), chatBlocks = für die blockierte Person sichtbar
   const b = F.writeBatch(db), r = F.doc(db, 'chatBlocks', uid() + '_' + u);
   b.set(F.doc(db, 'chatState', uid()), { block: { [u]: on ? true : F.deleteField() } }, { merge: true });
@@ -1760,7 +1765,7 @@ function reportDlg(m) {
     <label for="rpN">Hinweis für die Moderatoren (optional)</label><textarea id="rpN" rows="2" maxlength="500"></textarea>
     <small class="mut">${priv ? 'Die Moderatoren sehen nur diese eine Nachricht – nicht den restlichen Chat.' : 'Die Moderatoren sehen die Meldung und können die Nachricht löschen.'}</small>
     <div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>
-    ${c.type === 'dm' && !isBlocked(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b><small>Die Person sieht, dass du sie blockiert hast.</small></span></label>` : ''}`, bx => {
+    ${c.type === 'dm' && !isBlocked(m.by) && !noBlock(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b><small>Die Person sieht, dass du sie blockiert hast.</small></span></label>` : ''}`, bx => {
     $('rpGo').onclick = () => {
       const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(), blk = $('rpB') && $('rpB').checked;
       closeSheet();
@@ -1923,7 +1928,8 @@ function chatInfo() {
       ${isMod() ? `<div class="btns"><select id="ciKeep" aria-label="Speicherzeit" style="flex:1 1 160px">${KEEPS.map(v => `<option value="${v}"${v === (c.keep || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Unbegrenzt'}</option>`).join('')}</select></div>` : ''}`;
     if (c.type === 'group' && c.src && isMod()) h += `<div class="btns"><button type="button" class="btn sec" id="ciSrc">${svg(ICON.cal, 18)} Neu Angemeldete hinzufügen</button></div>`;
   }
-  if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
+  if (c.type === 'dm' && noBlock(otherOf(c))) h += `<small class="mut">${esc(dname(otherOf(c)))} gehört zur Moderation und kann nicht blockiert werden.</small>`;
+  else if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
@@ -2183,7 +2189,7 @@ function acctFill(b) {
     <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
-    ${Object.keys(S.state.block || {}).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
+    ${Object.keys(S.state.block || {}).filter(isBlocked).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).filter(isBlocked).map(u => `<span class="chip">${esc(dname(u))}<button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
 ${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
     <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -2228,11 +2234,21 @@ async function pushRegister() {
   }
   const tok = g.tok; if (!tok) return false;
   if (!S.user || uid() !== me) return false;
-  const k = pKey(tok), have = (old.tokens || []).includes(tok) && old.devs && old.devs[k] && old.devs[k].n === devLabel();
+  const k = pKey(tok);
+  // Geräte-Kennung und Geheimnis: damit meldet der Service Worker den Empfang von Test-Pushes zurück (pushReceipt)
+  let did = '', h = '';
+  try {
+    did = localStorage.getItem('wexchat_devid') || ''; if (!did) localStorage.setItem('wexchat_devid', did = Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+    const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    let sec = localStorage.getItem('wexchat_pushsec') || ''; if (!sec) localStorage.setItem('wexchat_pushsec', sec = hx(crypto.getRandomValues(new Uint8Array(16)).buffer));
+    h = hx(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sec)));
+    await (await caches.open('wex-diag')).put(reg.scope + '__renew', new Response(JSON.stringify({ app: 'ch', u: me, d: did, s: sec, p: firebaseConfig.projectId })));
+  } catch (e) { console.warn('Push-Quittung', e); }
+  const cur = old.devs && old.devs[k], have = (old.tokens || []).includes(tok) && cur && cur.n === devLabel() && (!h || (cur.h === h && cur.d === did));
   if (!have) {
     const toks = [tok].concat((old.tokens || []).filter(x => x !== tok && x !== prev)).slice(0, 8), devs = {};   // prev: bisherige Kennung dieses Geräts
     toks.forEach(x => { const kk = pKey(x); if (old.devs && old.devs[kk]) devs[kk] = old.devs[kk]; });
-    devs[k] = { n: devLabel(), t: (old.devs && old.devs[k] && old.devs[k].t) || Date.now(), av: APP_VERSION };
+    devs[k] = { n: devLabel(), t: (old.devs && old.devs[k] && old.devs[k].t) || Date.now(), av: APP_VERSION, ...(h ? { d: did, h } : {}) };
     await F.setDoc(ref, { tokens: toks, t: Date.now(), devs });
   }
   try { localStorage.setItem(PT_KEY, me + ':' + tok); localStorage.setItem('wexchat_pushreg', JSON.stringify({ tok, ep: g.ep, t: g.t })); } catch (e) {}
