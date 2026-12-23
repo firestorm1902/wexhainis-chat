@@ -88,6 +88,8 @@ Die Admin-App schätzt unter Mehr → Kosten & Nutzung die Monatskosten aller Ap
 - Schreibvorgänge an Knöpfen über `wexSend(fn, late)` abwarten, damit ohne Netz nichts hängt. Transaktionen gehen offline nicht: vorher eine klare Meldung zeigen.
 
 ## Zusatzfunktionen (Snaps, Storys, Fotos bearbeiten, Flammen)
-- Einzeln schaltbar in WexSuperAdmin (Einstellungen, `CH_F`), gespeichert in `chatcfg/main` als `fSnap`, `fStory`, `fEdit`, `fFire`; fehlt das Feld, ist es aus. Code im Abschnitt „Zusatzfunktionen“, Abfrage immer über `feat(k)`, in den Regeln über `chatFeat(k)`.
+- Einzeln schaltbar in WexSuperAdmin (Einstellungen, `CH_F`), gespeichert in `chatcfg/main` als `fSnap`, `fStory`, `fEdit`, `fFire`, `fVideo`, `fFace`; fehlt das Feld, ist es aus. Code im Abschnitt „Zusatzfunktionen“, Abfrage immer über `feat(k)`, in den Regeln über `chatFeat(k)`.
 - Snaps: Nach dem Öffnen muss das Foto vom Server weg sein (`chatMedia.to`). Nie weiterleiten, speichern oder in `MEDIA` zwischenspeichern. Nie versprechen, dass Screenshots verhindert oder gemeldet werden.
 - Storys für ausgewählte Personen und die Ansichten darf auch der Super-Admin nicht lesen. Alles mit Ablauf trägt `exp` (ms), `chatPurge` räumt darüber auf.
+- Videos: höchstens 10 Sekunden und 1 MB, als `Bytes` mit `mt` im selben Dokument wie sonst das Foto (`chatVidOk` in den Regeln). Damit greifen Löschen, Speicherzeit und Ablauf ohne Zusatz.
+- Gesichtsfilter: `face/` = MediaPipe 0.10.21, selbst ausgeliefert. Nicht auf 1.x aktualisieren: dort schickt die Bibliothek Nutzungsdaten an Google. Bei neuen Dateien den Speichernamen `wex-face-1` in `sw.js` hochzählen. Gesichtsdaten nie speichern oder senden.

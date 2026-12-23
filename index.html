@@ -198,7 +198,7 @@ html.oh .admv{padding-bottom:70px}
 #ohFab[hidden]{display:none}
 #ohTrash[hidden]{display:none}
 .vrow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:var(--ink);font-size:.95rem}
-.vrow input{margin-top:2px}.vrow input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;accent-color:var(--wy)}body:has(.stv,.snapv) #ohFab{display:none}.vrow b{display:block}
+.vrow input{margin-top:2px}.vrow input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;accent-color:var(--wy)}body:has(.stv,.snapv,.vv,.pe) #ohFab{display:none}.vrow b{display:block}
 /* Konto-Fenster */
 .seg2{display:flex;gap:6px;margin-top:6px}
 .seg2 button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:44px;color:var(--mu);font-size:.88rem}
@@ -403,6 +403,10 @@ html.wmon :is(.chat,.imgv,#modal)::after{content:"";position:absolute;inset:0;z-
 .snp{display:flex;align-items:center;gap:10px;min-width:170px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}div.snp{cursor:default}.snp .si{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:rgb(128 128 128 / .18);flex:none}.snp.new .si{background:var(--wy)}.snp.op{opacity:.65}.snp b,.snp small{display:block}.snp small{font-size:.78rem;opacity:.8}
 .secs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.secs[hidden]{display:none}.secs label{margin:0;cursor:pointer}.secs input{position:absolute;opacity:0;width:1px;height:1px}.secs span{display:block;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:.88rem;color:var(--ink)}.secs input:checked+span{background:var(--wy);color:#141414;border-color:var(--wy);font-weight:700}.secs input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .snapv,.stv{z-index:75;padding:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background:#000}.snapv img,.stv img{border-radius:0;width:100%;height:100%;pointer-events:none;-webkit-touch-callout:none}.svh{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:16px;right:16px;color:#fff;text-shadow:0 1px 4px #000}.svh b,.svh small{display:block}.svb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;height:4px;border-radius:2px;background:rgb(255 255 255 / .3);overflow:hidden}.svb i{display:block;height:100%;background:var(--wy);animation:svb linear forwards;transform-origin:left}@keyframes svb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.mv{position:relative;display:block;border:0;padding:0;background:#000;border-radius:12px;overflow:hidden;cursor:pointer;line-height:0}.mv img{display:block;width:min(220px,56vw);max-height:300px;min-height:120px;object-fit:cover;opacity:.85}.mv i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--wy);color:#141414;display:grid;place-items:center}.mv small{position:absolute;right:8px;bottom:8px;padding:0 7px;border-radius:9px;background:rgb(0 0 0 / .65);color:#fff;font-size:.76rem;line-height:1.6}
+.mgv{position:relative;border:0;padding:0;background:#000;cursor:pointer}.mgv img{width:100%;height:100%;object-fit:cover;display:block}.mgv i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:1.5rem;text-shadow:0 1px 5px #000}
+video.pv{background:#000}.imgv video{max-width:100%;max-height:100%;border-radius:6px}.snapv video,.stv video{width:100%;height:100%;object-fit:contain;border-radius:0;pointer-events:none}.stv img[hidden]{display:none}.vv img{width:100%;height:100%;filter:blur(18px)}.vld{position:absolute;color:#fff;text-shadow:0 1px 4px #000}.vsnd{position:fixed;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top,0px));min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--wy);color:#141414;font:inherit;font-weight:700;z-index:2}
+.cam .peT{justify-content:space-between}.caI{flex:1;text-align:center;font-size:.9rem;font-weight:600;text-wrap:balance}.cam .peS canvas{background:#000}.pe .caF button{height:auto;min-width:62px;padding:6px 6px 5px;gap:1px}.caF span{font-size:1.55rem;line-height:1.2}.cam small{font-size:.7rem;font-weight:600}.caB{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 10px 2px}.pe .caB button:not(.caS){height:auto;padding:6px 10px;justify-self:center;background:transparent}.caB span{font-size:1.4rem;line-height:1.2}.pe .caS{width:76px;height:76px;border-radius:50%;padding:0;background:conic-gradient(#e5302a var(--p,0%),#fff 0)}.caS i{width:62px;height:62px;border-radius:50%;background:#fff;border:3px solid #111}.caS.v i{background:#e5302a}.caS.rec i{width:30px;height:30px;border-radius:7px;border:0;outline:16px solid #111}.isrec .caF,.isrec [data-k=nat],.isrec [data-k=mode],.isrec [data-k=flip]{opacity:.35;pointer-events:none}.isrec .caF{opacity:1;pointer-events:auto}
 .flm{font-size:.82em;font-weight:700;margin-left:6px;white-space:nowrap}
 .srow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 4px;scrollbar-width:none}.srow::-webkit-scrollbar{display:none}.sti{flex:none;width:76px;border:0;background:transparent;color:var(--ink);font:inherit;padding:0;text-align:center;cursor:pointer}.sti .sr{position:relative;display:inline-grid;padding:3px;border-radius:50%;border:3px solid transparent}.sti.has .sr{border-color:var(--line)}.sti.new .sr{border-color:var(--wy)}.sti .spl{position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.9rem;display:grid;place-items:center;border:2px solid var(--bg)}.sti small{display:block;font-size:.76rem;line-height:1.25;margin-top:3px;overflow:hidden;text-overflow:ellipsis;max-height:2.6em}
 .stv img.bl{filter:blur(18px)}.stH{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 26px;background:linear-gradient(rgb(0 0 0 / .6),transparent);color:#fff}.stS{display:flex;gap:4px;margin-bottom:10px}.stS i{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255 / .35);overflow:hidden}.stS b{display:block;height:100%;width:0;background:#fff}.stN{display:flex;align-items:center;gap:10px}.stN>span:nth-child(2){flex:1;min-width:0}.stN b,.stN small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stN small{opacity:.85;font-size:.8rem}.stN button{width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0 / .35);color:#fff;display:grid;place-items:center;padding:0}.stT{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center;font-size:1.05rem;text-shadow:0 1px 3px #000,0 0 10px #000;overflow-wrap:anywhere}.stT[hidden]{display:none}.stF{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.stF button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid rgb(255 255 255 / .4);background:rgb(0 0 0 / .5);color:#fff;font:inherit;font-weight:600}
@@ -644,7 +648,7 @@ addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.
      chatMedia/{id}         Foto bzw. Sprachnachricht als data:-URL (verkleinert), cid, by
      chatState/{uid}        read {cid: ms}, mute {cid: true}
      chatDir/{uid}          Verzeichnis für den Chat (Name, Gruppe) – Mitglieder dürfen users/ nicht lesen
-     chatcfg/main           admins (Moderatoren), dmKeep, dmNoSave, dmWm, fSnap/fStory/fEdit/fFire (Zusatzfunktionen, schaltet WexSuperAdmin)
+     chatcfg/main           admins (Moderatoren), dmKeep, dmNoSave, dmWm, fSnap/fStory/fEdit/fFire/fVideo/fFace (Zusatzfunktionen, schaltet WexSuperAdmin)
      chatStory, chatStoryMedia, chatStoryViews  Storys (24 Stunden), siehe „Zusatzfunktionen“
      chatseen/{uid}         zuletzt offen, Version, offener Chat (cur) – Admin-App und Push (kein Push in den gerade offenen Chat)
      chatPushTokens/{uid}   Push-Kennungen der Handys (Server-Teil: functions/chat.js im Strichliste-Repo)
@@ -663,7 +667,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -822,7 +826,7 @@ function preview(c) {
   const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? wexNkT(l.by, pubN(l.by, l.name).split(' ')[0]) + ': ' : '');
   return who + pubT(l.text);
 }
-const kindTxt = (kind, text, dur, live) => kind === 'snap' ? '👻 Snap' : kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
+const kindTxt = (kind, text, dur, live) => kind === 'snap' ? '👻 Snap' : kind === 'video' ? '🎬 ' + (text || 'Video') : kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
 const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const p2 = n => String(n).padStart(2, '0');
 function tShort(t) {
@@ -884,6 +888,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
   ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker und Farbfilter. Text und Sticker verschiebst du mit einem Finger, mit zwei Fingern werden sie größer oder gedreht.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
+  ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen. Beim ersten Mal lädt die App dafür etwa 13 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
@@ -912,6 +917,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.24.0', ['Neu, sobald der Verein es einschaltet: kurze Videos (bis 10 Sekunden) in Chats, Snaps und Storys, und Gesichtsfilter in der Kamera – zum Beispiel Wespe, Hexe, Hund, Clown oder Glubschaugen.', 'Dein Gesicht wird nur auf deinem Gerät erkannt, davon wird nichts verschickt.']],
   ['1.23.0', ['Neu, sobald der Verein es einschaltet: Snaps (Foto nur einmal ansehen), Storys für 24 Stunden, Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter) und Flammen für Tage in Folge.', 'Wie es geht, steht dann unter „?“ oben.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Ohne Netz bleiben die Knöpfe bedienbar.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
   ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
@@ -1084,8 +1090,8 @@ async function sendMsg(kind, data = {}) {
   if (!canWrite(c)) throw userErr('Hier schreiben nur die Moderatoren.');
   const ref = data.id ? F.doc(db, 'chats', cid, 'msgs', data.id) : F.doc(F.collection(db, 'chats', cid, 'msgs')), b = F.writeBatch(db);
   const m = { by: uid(), name: myName(), t: F.serverTimestamp(), kind, text: (data.text || '').slice(0, 4000) };
-  if (data.media) { m.media = data.media; const mr = F.doc(db, 'chatMedia', data.media), o = { cid, by: uid(), data: data.blob, t: Date.now() };
-    if (kind === 'snap') { m.sec = data.sec; o.to = (c.members || []).filter(u => u !== uid()); o.exp = Date.now() + SNAP_TTL; if (!o.to.length) throw userErr('Hier ist sonst niemand.'); } else MEDIA[data.media] = data.blob;
+  if (data.media) { m.media = data.media; const mr = F.doc(db, 'chatMedia', data.media), o = { cid, by: uid(), data: data.v ? F.Bytes.fromUint8Array(data.v.bytes) : data.blob, t: Date.now() }; if (data.v) o.mt = data.v.mt;
+    if (kind === 'snap') { m.sec = data.sec; if (data.v) m.vid = true; o.to = (c.members || []).filter(u => u !== uid()); o.exp = Date.now() + SNAP_TTL; if (!o.to.length) throw userErr('Hier ist sonst niemand.'); } else if (data.v) VMEM[data.media] = data.v; else MEDIA[data.media] = data.blob;
     b.set(mr, o); }
   if (data.thumb) m.thumb = data.thumb;
   if (data.dur) m.dur = Math.round(data.dur);
@@ -1120,12 +1126,13 @@ async function imgPrep(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 function photoDlg(file) {
-  imgPrep(file).then(p => {
+  medPrep(file).then(p => {
+    if (!p) return;
     const sn = snapOk(chatOf(S.cur)), sec = SECS.some(x => String(x[0]) === localStorage.getItem('wexchat_sec')) ? localStorage.getItem('wexchat_sec') : '5';
-    sheet('Foto senden', `<img src="${p.blob}" alt="" class="pv" id="phPv">${editBtn()}${sn ? `<label class="vrow" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phSnap"><span><b>👻 Als Snap senden</b><small>Nur einmal ansehen, dann wird das Foto gelöscht. Einen Screenshot kann die App nicht verhindern.</small></span></label><div id="phSec" class="secs" role="group" aria-label="Anzeigedauer" hidden>${SECS.map(([v, t]) => `<label><input type="radio" name="phS" value="${v}"${String(v) === sec ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}<div id="phCB"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"></div><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
-      editBind(p); if ($('phSnap')) $('phSnap').onchange = () => { const on = $('phSnap').checked; $('phSec').hidden = !on; $('phCB').hidden = on; };
-      $('phGo').onclick = () => { if ($('phSnap') && $('phSnap').checked) { const v = +(document.querySelector('[name=phS]:checked') || { value: 5 }).value; try { localStorage.setItem('wexchat_sec', v); } catch (e) {} closeSheet(); return void sendMsg('snap', { media: newId(), blob: p.blob, sec: v }).catch(e => { if (e && e.userMsg) toast(e.userMsg); }); }
-        const cap = $('phCap').value.trim(); closeSheet(); if ($('cTx') && cap && $('cTx').value.trim() === cap) { $('cTx').value = ''; txSize(); } sendMsg('img', { media: newId(), blob: p.blob, thumb: p.thumb, text: cap }).catch(() => {}); };
+    sheet(p.vid ? 'Video senden' : 'Foto senden', `${medPv(p)}${p.vid ? '' : editBtn()}${sn ? `<label class="vrow" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phSnap"><span><b>👻 Als Snap senden</b><small>Nur einmal ansehen, dann wird ${p.vid ? 'das Video' : 'das Foto'} gelöscht. Einen Screenshot kann die App nicht verhindern.</small></span></label><div id="phSec" class="secs" role="group" aria-label="Anzeigedauer" hidden>${SECS.map(([v, t]) => `<label><input type="radio" name="phS" value="${v}"${String(v) === sec ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}<div id="phCB"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"></div><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
+      editBind(p); if ($('phSnap')) $('phSnap').onchange = () => { const on = $('phSnap').checked; $('phSec').hidden = !on || p.vid; $('phCB').hidden = on; };
+      $('phGo').onclick = () => { if ($('phSnap') && $('phSnap').checked) { const v = +(document.querySelector('[name=phS]:checked') || { value: 5 }).value; try { localStorage.setItem('wexchat_sec', v); } catch (e) {} closeSheet(); return void sendMsg('snap', p.vid ? { media: newId(), v: p, dur: p.dur, sec: 0 } : { media: newId(), blob: p.blob, sec: v }).catch(e => { if (e && e.userMsg) toast(e.userMsg); }); }
+        const cap = $('phCap').value.trim(); closeSheet(); if ($('cTx') && cap && $('cTx').value.trim() === cap) { $('cTx').value = ''; txSize(); } sendMsg(p.vid ? 'video' : 'img', p.vid ? { media: newId(), v: p, dur: p.dur, thumb: p.thumb, text: cap } : { media: newId(), blob: p.blob, thumb: p.thumb, text: cap }).catch(() => {}); };
     });
   }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
 }
@@ -1219,7 +1226,7 @@ function msgMenu(mid) {
   });
 }
 const EDIT_MS = 15 * 60e3;
-const canEdit = (m, c) => !!m && !!c && m.by === uid() && !m.del && !m.pend && (m.kind === 'text' || m.kind === 'img') && canWrite(c) && Date.now() - (ms(m.t) || Date.now()) < EDIT_MS - 5000;
+const canEdit = (m, c) => !!m && !!c && m.by === uid() && !m.del && !m.pend && /^(text|img|video)$/.test(m.kind) && canWrite(c) && Date.now() - (ms(m.t) || Date.now()) < EDIT_MS - 5000;
 function startReply(m) {
   if (!m || m.del) return; const c = chatOf(S.cur); if (!c || !canWrite(c)) return;
   if (S.edit) { S.edit = null; if ($('cTx')) { $('cTx').value = ''; txSize(); } }
@@ -1248,7 +1255,7 @@ function react(m, e) {
 }
 async function delMsg(m) {
   const cid = S.cur, c = chatOf(cid), b = F.writeBatch(db);
-  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), fwd: F.deleteField(), lp: F.deleteField(), sec: F.deleteField(), op: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
+  b.update(F.doc(db, 'chats', cid, 'msgs', m.id), { del: true, text: '', media: F.deleteField(), thumb: F.deleteField(), reply: F.deleteField(), re: F.deleteField(), dur: F.deleteField(), lat: F.deleteField(), lng: F.deleteField(), acc: F.deleteField(), until: F.deleteField(), lu: F.deleteField(), end: F.deleteField(), fwd: F.deleteField(), lp: F.deleteField(), sec: F.deleteField(), vid: F.deleteField(), op: F.deleteField(), opts: F.deleteField(), multi: F.deleteField(), votes: F.deleteField(), closed: F.deleteField(), men: F.deleteField() });
   if (c && c.pin && c.pin.mid === m.id) F.updateDoc(F.doc(db, 'chats', cid), { pin: F.deleteField() }).catch(() => {});
   if (m.until) livesSet(lives().filter(y => y.mid !== m.id));
   if (m.media) b.delete(F.doc(db, 'chatMedia', m.media));
@@ -1675,9 +1682,11 @@ function fwdDlg(m) {
       run(async () => {
         let blob = '';
         if (m.kind === 'img' || m.kind === 'voice') { blob = await mediaGet(m.media).catch(() => ''); if (!blob) throw userErr('Das Foto bzw. die Sprachnachricht ist nicht mehr verfügbar.'); }
+        const v = m.kind === 'video' ? await vidGet(m.media) : null;
         for (const cid of to) {
           const d = { cid, fwd: true, text: m.text || '' };
           if (m.kind === 'img') Object.assign(d, { media: newId(), blob, thumb: m.thumb || '' });
+          if (v) Object.assign(d, { media: newId(), v, thumb: m.thumb || '', dur: m.dur || 0 });
           if (m.kind === 'voice') Object.assign(d, { media: newId(), blob, dur: m.dur || 0 });
           if (m.kind === 'loc') d.loc = { lat: m.lat, lng: m.lng, acc: m.acc || 0 };
           if (m.kind === 'poll') d.poll = { opts: (m.opts || []).slice(), multi: !!m.multi };
@@ -1801,13 +1810,14 @@ async function photosDlg(files) {
 async function mediaView(cid) {
   sheet('Medien und Links', '<p class="mut">Lädt …</p>');
   let all; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(600))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(m => !m.del); } catch (e) { return sheet('Medien und Links', '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'); }
-  const im = all.filter(m => m.kind === 'img'), ln = all.filter(m => m.kind === 'text' && urlIn(m.text));
+  const im = all.filter(m => m.kind === 'img' || m.kind === 'video'), ln = all.filter(m => m.kind === 'text' && urlIn(m.text));
   const show = tab => {
     const b = $('mB') && $('mB').querySelector('.sh'); if (!b) return;
     b.innerHTML = `<div class="seg3"><button type="button" data-tb="i" class="${tab === 'i' ? 'on' : ''}">Fotos · ${im.length}</button><button type="button" data-tb="l" class="${tab === 'l' ? 'on' : ''}">Links · ${ln.length}</button></div>` +
-      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(pubNT(m.by, m.name))}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
+      (tab === 'i' ? (im.length ? `<div class="mgrid">${im.map(m => m.kind === 'video' ? `<button type="button" class="mgv" data-mv="${esc(m.media || '')}" aria-label="Video von ${esc(pubNT(m.by, m.name))}"><img src="${esc(m.thumb || '')}" alt=""><i>▶</i></button>` : `<img data-mm="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto von ${esc(pubNT(m.by, m.name))}">`).join('')}</div>` : '<p class="mut">Noch keine Fotos.</p>')
         : (ln.length ? `<div class="srl">${ln.map(m => { const u = urlIn(m.text); return `<a class="lpc" style="max-width:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><i>${esc(pubNT(m.by, m.name))} · ${ms(m.t) ? new Date(ms(m.t)).toLocaleDateString('de-DE') : ''}</i><b>${esc((m.lp && m.lp.t) || u)}</b><small>${esc(u)}</small></span></a>`; }).join('')}</div>` : '<p class="mut">Noch keine Links.</p>'));
     b.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => show(x.dataset.tb));
+    b.querySelectorAll('[data-mv]').forEach(x => { x.onclick = () => vidOpen(x.dataset.mv, x.querySelector('img').src); });
     b.querySelectorAll('[data-mm]').forEach(x => { mediaGet(x.dataset.mm).then(u => { if (u) { x.src = u; x.dataset.full = '1'; } }).catch(() => {}); x.onclick = () => { if (x.dataset.full) imgView(x.src); else toast('Foto lädt noch …'); }; });
   };
   show('i');
@@ -2225,6 +2235,7 @@ function msgsHtml(c) {
       if (m.lp && m.lp.u) body += lpHtml(m.lp);
       if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(rqN(m.reply))}</b>${esc(pubT(m.reply.text))}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
+      if (m.kind === 'video') body += `<button type="button" class="mv" data-a="vidPlay" data-media="${esc(m.media || '')}" aria-label="Video abspielen, ${+m.dur || 0} Sekunden"><img src="${esc(m.thumb || '')}" alt=""><i aria-hidden="true">${svg(ICON.play, 26)}</i><small>${fmtDur(+m.dur || 0)}</small></button>`;
       if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
       if (m.kind === 'snap') body += snapHtml(m);
       if (m.kind === 'loc') body += locHtml(m);
@@ -2233,7 +2244,7 @@ function msgsHtml(c) {
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
-    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}" data-wexp="${esc(m.by)}" data-wexpn="${esc(pubN(m.by, m.name))}">${wexNkH(m.by, pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
+    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${(m.kind === 'img' || m.kind === 'video') && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}" data-wexp="${esc(m.by)}" data-wexpn="${esc(pubN(m.by, m.name))}">${wexNkH(m.by, pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
     prev = m;
   });
   return h;
@@ -2263,6 +2274,8 @@ function imgView(src) {
           to = wer es noch nicht geöffnet hat. Beim Öffnen trägt man sich aus, der Letzte löscht das Foto; sonst löscht es der Server nach 7 Tagen.
    fStory Story: Foto für 24 Stunden. chatStory (Liste), chatStoryMedia (Foto), chatStoryViews ({Story}_{uid}); vis = all | g_{Gruppe} | einzelne Mitglieder
    fEdit  Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter)
+   fVideo Videos bis 10 Sekunden: msgs.kind 'video', bei Snap und Story vid: true; Inhalt als Bytes
+   fFace  Gesichtsfilter in der Kamera der App (nur auf dem Gerät)
    fFire  Flammen: Tage in Folge im Einzelchat, zählt der Server (chats.fl) */
 const feat = k => S.cfg[k] === true;
 const SNAP_TTL = 7 * 864e5, STORY_TTL = 864e5, SECS = [[3, '3 Sek.'], [5, '5 Sek.'], [10, '10 Sek.'], [0, 'ohne Limit']];
@@ -2286,12 +2299,12 @@ function snapHtml(m) {
     return `<button type="button" class="snp${n ? ' op' : ''}" data-a="snapWho" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${st}</small></span></button>`;
   }
   if (op[uid()] || old) return `<div class="snp op"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${op[uid()] ? 'Geöffnet' : 'Abgelaufen'}</small></span></div>`;
-  return `<button type="button" class="snp new" data-a="snapOpen" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap ansehen</b><small>nur einmal${m.sec ? ' · ' + m.sec + ' Sek.' : ''}</small></span></button>`;
+  return `<button type="button" class="snp new" data-a="snapOpen" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap ansehen</b><small>${m.vid ? 'Video, nur einmal' : 'nur einmal'}${m.sec ? ' · ' + m.sec + ' Sek.' : ''}</small></span></button>`;
 }
 function snapWho(id) {
   const m = S.msgs.find(x => x.id === id), c = chatOf(S.cur); if (!m || !c) return;
   const op = m.op || {}, oth = (c.members || []).filter(u => u !== uid()), row = (L, t) => `<h4>${t} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dnameT(u)) + (op[u] ? ' (' + hhmm(ms(op[u]) || Date.now()) + ')' : '')).join(', ') : '–'}</p>`;
-  sheet('Snap', `<div class="minf">${row(oth.filter(u => op[u]), 'Geöffnet')}${row(oth.filter(u => !op[u]), 'Noch nicht geöffnet')}</div><p class="mut" style="font-size:.88rem">Nach dem Öffnen wird das Foto vom Server gelöscht, ungeöffnet nach 7 Tagen. Auch du kannst es nicht mehr ansehen.</p>`);
+  sheet('Snap', `<div class="minf">${row(oth.filter(u => op[u]), 'Geöffnet')}${row(oth.filter(u => !op[u]), 'Noch nicht geöffnet')}</div><p class="mut" style="font-size:.88rem">Haben es alle geöffnet, löscht der Server den Snap, sonst nach 7 Tagen. Auch du kannst ihn nicht mehr ansehen.</p>`);
 }
 let snapBusy = false;
 async function snapOpen(id) {
@@ -2301,7 +2314,9 @@ async function snapOpen(id) {
   try {
     const ref = F.doc(db, 'chatMedia', m.media), s = await F.getDocFromServer(ref).catch(e => { if (e && e.code === 'permission-denied') return null; throw e; });
     if (!s || !s.exists()) throw userErr('Der Snap ist nicht mehr verfügbar.');
-    const d = s.data(), src = d.data, im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(userErr('Das Foto konnte nicht geladen werden.')); im.src = src; });
+    const d = s.data(); let im;
+    if (d.mt) { im = document.createElement('video'); im.playsInline = true; im.preload = 'auto'; await new Promise((ok, no) => { im.onloadeddata = ok; im.onloadedmetadata = () => setTimeout(ok, 800); im.onerror = () => no(userErr('Dieses Gerät kann das Video nicht abspielen. Der Snap bleibt ungeöffnet.')); setTimeout(() => no(userErr('Das Video lädt nicht. Der Snap bleibt ungeöffnet.')), 12000); im.src = vidUrl(d.data.toUint8Array(), d.mt); im.load(); }); im.onerror = null; }
+    else { im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(userErr('Das Foto konnte nicht geladen werden.')); im.src = d.data; }); }
     // erst als geöffnet melden, dann zeigen
     const b = F.writeBatch(db); b.update(F.doc(db, 'chats', cid, 'msgs', id), { ['op.' + uid()]: F.serverTimestamp() });
     if ((d.to || []).length <= 1) b.delete(ref); else b.update(ref, { to: F.arrayRemove(uid()) });
@@ -2312,10 +2327,11 @@ async function snapOpen(id) {
 }
 function snapShow(im, m) {
   const o = document.createElement('div'); o.className = 'imgv snapv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Snap von ' + pubNT(m.by, m.name));
-  o.innerHTML = `<div class="svh"><b>${esc(pubNT(m.by, m.name))}</b><small>Tippen schließt den Snap</small></div>${m.sec ? '<div class="svb"><i></i></div>' : ''}`;
+  o.innerHTML = `<div class="svh"><b>${esc(pubNT(m.by, m.name))}</b><small>Tippen schließt den Snap</small></div>${m.sec || m.vid ? '<div class="svb"><i></i></div>' : ''}`;
   im.alt = 'Snap'; im.draggable = false; o.prepend(im);
-  let t = 0; const end = () => { clearTimeout(t); document.removeEventListener('visibilitychange', hid); removeEventListener('keydown', key); im.src = ''; o.remove(); }, hid = () => { if (document.hidden) end(); }, key = e => { if (e.key === 'Escape') end(); };
+  let t = 0; const end = () => { clearTimeout(t); document.removeEventListener('visibilitychange', hid); removeEventListener('keydown', key); if (m.vid) { im.pause(); URL.revokeObjectURL(im.src); im.removeAttribute('src'); } else im.src = ''; o.remove(); }, hid = () => { if (document.hidden) end(); }, key = e => { if (e.key === 'Escape') end(); };
   o.onclick = end; document.addEventListener('visibilitychange', hid); addEventListener('keydown', key); document.body.append(o); hap(10);
+  if (m.vid) { im.onended = end; const i = o.querySelector('.svb i'); i.style.animationDuration = (isFinite(im.duration) && im.duration > 0 ? im.duration : +m.dur || VID_SEC) + 's'; vidPlay(im, o); return; }
   if (m.sec) { const i = o.querySelector('.svb i'); i.style.animationDuration = m.sec + 's'; t = setTimeout(end, m.sec * 1000); }
 }
 
@@ -2393,6 +2409,195 @@ function photoEdit(src) {
 const editBtn = () => feat('fEdit') ? '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn sec sm" id="phEd">✏️ Bearbeiten</button></div>' : '';
 function editBind(p) { if ($('phEd')) $('phEd').onclick = async () => { const r = await photoEdit(p.blob); if (r) { Object.assign(p, r); if ($('phPv')) $('phPv').src = r.blob; } }; }
 
+/* ---------- Videos (fVideo) und Kamera mit Gesichtsfiltern (fFace) ----------
+   Video: höchstens 10 Sekunden und 1 MB, liegt als Bytes in chatMedia bzw. chatStoryMedia (mt = Typ). Im Speicher:
+   { vid: true, bytes, mt, dur, thumb, url }. Aufgenommen wird immer die Zeichenfläche, damit Filter im Video sind. */
+const VID_SEC = 10, VID_MAXB = 1000000, VMEM = {};
+const vidMime = () => window.MediaRecorder && MediaRecorder.isTypeSupported && HTMLCanvasElement.prototype.captureStream ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '' : '';
+const vidUrl = (bytes, mt) => URL.createObjectURL(new Blob([bytes], { type: mt }));
+const isVidF = f => /^video\//.test((f && f.type) || '');
+// Foto/Video vorbereiten: Datei aus der Galerie oder schon fertig aus der eigenen Kamera; null = abgebrochen
+const medPrep = x => !(x instanceof Blob) ? Promise.resolve(x) : isVidF(x) ? vidPrep(x) : imgPrep(x);
+const medPv = p => p.vid ? `<video src="${p.url}" class="pv" id="phPv" controls playsinline loop></video>` : `<img src="${p.blob}" alt="" class="pv" id="phPv">`;
+function cvSmall(src, w, h, max, q) { const z = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * z)); c.height = Math.max(1, Math.round(h * z)); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+function vidThumb(src, w, h) { let t = cvSmall(src, w, h, 120, .5); if (t.length > 7500) t = cvSmall(src, w, h, 48, .4); return t; }
+function cvPhoto(cv) { let q = .85, big = cv.toDataURL('image/jpeg', q); while (big.length > 900000 && q > .35) { q -= .1; big = cv.toDataURL('image/jpeg', q); } return { blob: big, thumb: cvSmall(cv, cv.width, cv.height, 32, .5) }; }
+// Zeichenfläche (und Ton) aufnehmen; hält von selbst bei 10 Sekunden oder kurz vor 1 MB an
+function vidRec(cv, audio, onStart) {
+  const mime = vidMime(), st = cv.captureStream(24); if (audio) st.addTrack(audio);
+  const mr = new MediaRecorder(st, Object.assign({ videoBitsPerSecond: 680000, audioBitsPerSecond: 48000 }, mime ? { mimeType: mime } : {})), parts = []; let size = 0, t0 = performance.now(), T = 0;
+  const stop = () => { if (mr.state !== 'inactive') mr.stop(); };
+  const done = new Promise((ok, no) => {
+    mr.ondataavailable = e => { if (e.data && e.data.size) { parts.push(e.data); size += e.data.size; if (size > VID_MAXB - 90000) stop(); } };
+    mr.onerror = () => { clearTimeout(T); no(userErr('Die Aufnahme hat nicht geklappt.')); };
+    mr.onstop = async () => { clearTimeout(T); st.getVideoTracks().forEach(t => t.stop()); const dur = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      if (!size) return no(userErr('Die Aufnahme ist leer. Bitte noch einmal versuchen.')); if (size > 1020000) return no(userErr('Das Video ist zu groß geworden. Bitte kürzer aufnehmen.'));
+      const mt = /mp4/.test(mr.mimeType || mime) ? 'video/mp4' : 'video/webm'; ok({ vid: true, bytes: new Uint8Array(await new Blob(parts).arrayBuffer()), mt, dur: Math.min(VID_SEC, dur) }); };
+  });
+  mr.start(500); T = setTimeout(stop, VID_SEC * 1000); if (onStart) onStart();
+  return { stop, done, t0 };
+}
+// Video aus der Galerie: passt es, bleibt es wie es ist; sonst Ausschnitt wählen und auf dem Gerät umrechnen (dauert so lange wie der Ausschnitt)
+async function vidPrep(file) {
+  const url = URL.createObjectURL(file), vd = document.createElement('video'); vd.playsInline = true; vd.muted = true; vd.preload = 'auto';
+  await new Promise((ok, no) => { const t = setTimeout(() => no(userErr('Das Video lässt sich nicht öffnen.')), 15000); vd.onloadedmetadata = () => { clearTimeout(t); ok(); }; vd.onerror = () => { clearTimeout(t); no(userErr('Dieses Video kann dein Gerät nicht lesen.')); }; vd.src = url; vd.load(); });
+  const D = isFinite(vd.duration) && vd.duration > 0 ? vd.duration : VID_SEC, W = vd.videoWidth, H = vd.videoHeight; if (!W) throw userErr('In dieser Datei ist kein Bild.');
+  const seek = t => new Promise(ok => { const x = setTimeout(ok, 2500); vd.onseeked = () => { clearTimeout(x); ok(); }; vd.currentTime = t; });
+  const mt = /^video\/(mp4|webm)/.exec(file.type);
+  if (file.size <= VID_MAXB && mt && D <= VID_SEC + .6) { await seek(Math.min(.1, D / 2)); return { vid: true, bytes: new Uint8Array(await file.arrayBuffer()), mt: mt[0], dur: Math.max(1, Math.round(D)), thumb: vidThumb(vd, W, H), url }; }
+  if (!vidMime()) throw userErr('Dieses Gerät kann das Video nicht verkleinern. Bitte ein kürzeres wählen (höchstens 1 MB).');
+  return new Promise((res, rej) => {
+    const long = D > VID_SEC + .3; let on = false, fin = false; const end = (f, v) => { if (fin) return; fin = true; clearInterval(iv); vd.pause(); f(v); };
+    sheet(long ? 'Ausschnitt wählen' : 'Video vorbereiten', `<div id="vpV"></div>${long ? `<label for="vpS">Beginn: <b id="vpT">0:00</b></label><input type="range" id="vpS" min="0" max="${(D - VID_SEC).toFixed(1)}" step="0.1" value="0">` : ''}<p class="mut" id="vpI" role="status">${long ? 'Verschickt werden 10 Sekunden ab hier. ' : ''}Das Video wird auf deinem Gerät verkleinert. Das dauert etwa ${Math.round(Math.min(D, VID_SEC))} Sekunden.</p><div class="btns"><button type="button" class="btn" id="vpGo">Übernehmen</button></div>`, () => {
+      vd.className = 'pv'; $('vpV').append(vd); seek(.05);
+      if (long) $('vpS').oninput = () => { if (on) return; $('vpT').textContent = fmtDur(+$('vpS').value); vd.currentTime = +$('vpS').value; };
+      $('vpGo').onclick = async () => {
+        if (on) return; on = true; const from = long ? +$('vpS').value : 0, len = Math.min(VID_SEC, D - from); $('vpGo').disabled = true; if (long) $('vpS').disabled = true; let ac = null, raf = 0;
+        try {
+          let tr = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); const dst = ac.createMediaStreamDestination(); ac.createMediaElementSource(vd).connect(dst); vd.muted = false; tr = dst.stream.getAudioTracks()[0]; await ac.resume(); } catch (e) { console.warn('Video ohne Ton', e); }
+          await seek(from); const z = Math.min(1, 854 / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.round(W * z / 2) * 2; cv.height = Math.round(H * z / 2) * 2; const cx = cv.getContext('2d'); cx.drawImage(vd, 0, 0, cv.width, cv.height); const thumb = vidThumb(cv, cv.width, cv.height);
+          await vd.play(); const r = vidRec(cv, tr);
+          const step = () => { if (fin) return r.stop(); cx.drawImage(vd, 0, 0, cv.width, cv.height); const p = Math.min(1, (vd.currentTime - from) / len); if ($('vpI')) $('vpI').textContent = 'Wird verkleinert … ' + Math.round(p * 100) + ' %. Bitte offen lassen.'; if (p >= 1 || vd.ended) return r.stop(); raf = requestAnimationFrame(step); }; step();
+          const v = await r.done; if (fin) return; v.thumb = thumb; v.url = vidUrl(v.bytes, v.mt); end(res, v);
+        } catch (e) { end(rej, e); } finally { cancelAnimationFrame(raf); if (ac) ac.close().catch(() => {}); }
+      };
+    });
+    const iv = setInterval(() => { if (!vd.isConnected || $('modal').hidden) end(res, null); else if (on && document.hidden) end(rej, userErr('Abgebrochen, weil die App im Hintergrund war.')); }, 300);
+  });
+}
+// Video laden (chatMedia oder chatStoryMedia), im Speicher gemerkt
+async function vidGet(id, col = 'chatMedia') {
+  if (VMEM[id]) return VMEM[id]; const s = await F.getDoc(F.doc(db, col, id)); if (!s.exists()) throw userErr('Das Video ist nicht mehr da.');
+  const d = s.data(), bytes = d.data.toUint8Array(); return (VMEM[id] = { vid: true, bytes, mt: d.mt, url: vidUrl(bytes, d.mt) });
+}
+// Mit Ton starten; erlaubt das Handy das nicht von selbst, stumm mit Knopf „Ton an“
+function vidPlay(vd, host) {
+  return vd.play().catch(() => { vd.muted = true; const b = document.createElement('button'); b.type = 'button'; b.className = 'vsnd'; b.textContent = '🔇 Ton an'; b.onclick = e => { e.stopPropagation(); vd.muted = false; vd.play().catch(() => {}); b.remove(); }; ['pointerdown', 'pointerup'].forEach(n => b.addEventListener(n, e => e.stopPropagation())); host.append(b); return vd.play().catch(() => {}); });
+}
+async function vidOpen(media, thumb) {
+  const o = document.createElement('div'); o.className = 'imgv vv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Video');
+  o.innerHTML = `<img src="${esc(thumb || '')}" alt="" class="bl"><span class="vld" role="status">Video lädt …</span><button type="button" class="wcl-x" aria-label="Schließen">×</button>`;
+  const vd = document.createElement('video'); vd.controls = true; vd.playsInline = true; vd.setAttribute('controlslist', 'nodownload noremoteplayback'); vd.disablePictureInPicture = true;
+  const end = () => { vd.pause(); vd.removeAttribute('src'); removeEventListener('keydown', key); o.remove(); }, key = e => { if (e.key === 'Escape') end(); };
+  o.onclick = e => { if (e.target !== vd) end(); }; addEventListener('keydown', key); document.body.append(o); if (player) player.pause();
+  try { const v = await vidGet(media); if (!o.isConnected) return; vd.onerror = () => { if (o.isConnected && vd.getAttribute('src')) { end(); toast('Dieses Gerät kann das Video nicht abspielen.'); } }; vd.src = v.url; o.querySelector('img').remove(); o.querySelector('.vld').remove(); o.prepend(vd); vd.play().catch(() => {}); }
+  catch (e) { end(); toast(e && e.userMsg ? e.userMsg : navigator.onLine === false ? 'Zum Laden brauchst du Internet.' : errMsg(e)); }
+}
+
+/* Gesichtsfilter: MediaPipe Face Landmarker 0.10.21 (Apache 2.0) aus ./face/, wird erst beim ersten Filter geladen (danach im Speicher
+   „wex-face“, siehe sw.js). Läuft nur auf dem Gerät: kein Bild und keine Gesichtsdaten gehen irgendwohin. Nicht auf 1.x
+   aktualisieren, ohne zu prüfen: Dort schickt die Bibliothek Nutzungsdaten an Google (odml.pa.googleapis.com). */
+let faceP = null;
+function faceLoad() {
+  return faceP || (faceP = (async () => { const b = new URL('./face/', location.href).href, { FaceLandmarker } = await import(b + 'vision_bundle.js');
+    return FaceLandmarker.createFromOptions({ wasmLoaderPath: b + 'vision_wasm_internal.js', wasmBinaryPath: b + 'vision_wasm_internal.wasm' }, { baseOptions: { modelAssetPath: b + 'face_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numFaces: 3 }); })().catch(e => { faceP = null; throw e; }));
+}
+const FACE = [['o', '🚫', 'Ohne'], ['wespe', '🐝', 'Wespe'], ['hexe', '🧙', 'Hexe'], ['hund', '🐶', 'Hund'], ['katze', '🐱', 'Katze'], ['hase', '🐰', 'Hase'], ['clown', '🤡', 'Clown'], ['krone', '👑', 'Krone'], ['brille', '😎', 'Brille'], ['bart', '🥸', 'Bart'], ['herz', '😍', 'Herzaugen'], ['glubsch', '👀', 'Glubschaugen'], ['mund', '👄', 'Riesenmund']];
+let lupC = null;
+// Zeichnet einen Filter auf ein Gesicht. L = 478 Punkte (0–1). Einheit in at(): Gesichtsbreite = 1, gedreht wie der Kopf
+function faceDraw(cx, W, H, L, k) {
+  const p = i => [L[i].x * W, L[i].y * H], di = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const a = p(33), b = p(263), r = Math.atan2(b[1] - a[1], b[0] - a[0]), s = Math.max(di(p(234), p(454)), di(p(10), p(152)) * .72), top = p(10), eyL = mid(p(33), p(133)), eyR = mid(p(263), p(362));
+  const at = (q, f) => { cx.save(); cx.translate(q[0], q[1]); cx.rotate(r); cx.scale(s, s); cx.lineCap = cx.lineJoin = 'round'; f(); cx.restore(); };
+  const el = (x, y, rx, ry, c, rot) => { cx.beginPath(); cx.ellipse(x, y, rx, ry, rot || 0, 0, 7); cx.fillStyle = c; cx.fill(); };
+  const pg = (P, c, ln, lw) => { cx.beginPath(); P.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); if (c) { cx.fillStyle = c; cx.fill(); } if (ln) { cx.strokeStyle = ln; cx.lineWidth = lw || .02; cx.stroke(); } };
+  const cu = (x0, y0, x1, y1, x2, y2, c, w) => { cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(x1, y1, x2, y2); cx.strokeStyle = c; cx.lineWidth = w; cx.stroke(); };
+  const both = f => [-1, 1].forEach(m => { cx.save(); cx.scale(m, 1); f(m); cx.restore(); });
+  const lup = (q, rx, ry, z) => { const w = Math.ceil(rx * 2), h = Math.ceil(ry * 2); if (w < 4 || h < 4 || w > 3000) return; lupC = lupC || document.createElement('canvas'); lupC.width = w; lupC.height = h; const c = lupC.getContext('2d'); c.drawImage(cx.canvas, q[0] - rx / z, q[1] - ry / z, w / z, h / z, 0, 0, w, h);
+    c.globalCompositeOperation = 'destination-in'; c.scale(rx, ry); const g = c.createRadialGradient(1, 1, .55, 1, 1, 1); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgb(0 0 0 / 0)'); c.fillStyle = g; c.fillRect(0, 0, 2, 2); cx.drawImage(lupC, q[0] - rx, q[1] - ry); };
+  const open = di(p(13), p(14)) / s;
+  if (k === 'wespe') {
+    at(mid(p(234), p(454)), () => both(() => { el(.78, -.1, .3, .15, 'rgb(255 255 255 / .6)', -.5); el(.74, .16, .22, .11, 'rgb(255 255 255 / .5)', .35); cx.strokeStyle = 'rgb(20 20 20 / .5)'; cx.lineWidth = .012; cx.stroke(); }));
+    at(top, () => { both(() => { cu(.13, .02, .16, -.32, .36, -.44, '#141414', .035); el(.37, -.45, .06, .06, '#f5c000'); cx.strokeStyle = '#141414'; cx.lineWidth = .02; cx.stroke(); });
+      cu(-.4, .13, 0, -.1, .4, .13, '#141414', .15); cu(-.39, .13, 0, -.1, .39, .13, '#f5c000', .115); both(() => { cu(.07, -.05, .06, .02, .07, .07, '#141414', .05); cu(.21, 0, .2, .05, .2, .11, '#141414', .05); }); });
+    at(p(1), () => el(0, 0, .075, .055, '#141414'));
+  }
+  if (k === 'hexe') at(top, () => {
+    both(() => cu(.44, .02, .6, .4, .5, .78, '#d9772b', .1)); pg([[-.4, -.04], [-.16, -.62], [.12, -.98], [.33, -.9], [.17, -.72], [.4, -.04]], '#1b1522', '#0b0810', .02); pg([[-.4, -.02], [-.33, -.2], [.335, -.2], [.4, -.02]], '#f5c000'); el(0, .02, .72, .12, '#1b1522'); cu(-.7, .02, 0, .2, .7, .02, '#332a40', .025); pg([[-.08, -.19], [.08, -.19], [.08, -.04], [-.08, -.04]], null, '#141414', .03);
+  });
+  if (k === 'hexe') at(p(1), () => { el(.03, .02, .025, .025, '#5d7a35'); });
+  if (k === 'hund') {
+    at(top, () => both(() => { cx.beginPath(); cx.moveTo(.2, -.02); cx.bezierCurveTo(.34, -.34, .66, -.26, .68, .1); cx.bezierCurveTo(.69, .36, .52, .42, .48, .22); cx.bezierCurveTo(.45, .06, .36, .04, .2, -.02); cx.fillStyle = '#7a4a24'; cx.fill(); cx.strokeStyle = '#4d2c12'; cx.lineWidth = .02; cx.stroke(); el(.56, .12, .05, .15, '#a8713f', -.15); }));
+    if (open > .07) at(p(14), () => { cx.beginPath(); cx.moveTo(-.1, -.02); cx.lineTo(-.1, .16); cx.arc(0, .16, .1, Math.PI, 0, true); cx.lineTo(.1, -.02); cx.closePath(); cx.fillStyle = '#f0708a'; cx.fill(); cu(0, 0, 0, .1, 0, .17, '#c94a66', .014); });
+    at(p(1), () => { el(0, 0, .12, .085, '#1c1512'); el(-.035, -.03, .03, .016, 'rgb(255 255 255 / .7)', -.3); both(() => { el(.12, .13, .009, .009, '#3a2716'); el(.17, .11, .009, .009, '#3a2716'); }); });
+  }
+  if (k === 'katze') {
+    at(top, () => both(() => { pg([[.13, 0], [.32, -.42], [.47, .14]], '#33302e', '#1b1918', .03); pg([[.22, .0], [.32, -.27], [.41, .08]], '#f3a6b8'); }));
+    at(p(1), () => { pg([[-.06, -.03], [.06, -.03], [0, .05]], '#f07f9a', '#f07f9a', .03); both(() => [-.07, 0, .07].forEach((y, i) => cu(.14, .05 + y * .4, .35, y * 1.1, .56, y * 2 + .02 * i, '#fff', .012))); });
+  }
+  if (k === 'hase') {
+    at(top, () => both(() => { el(.2, -.42, .1, .42, '#f4efe9', .14); cx.strokeStyle = '#cfc6bd'; cx.lineWidth = .015; cx.stroke(); el(.2, -.4, .05, .31, '#f6b3c1', .14); }));
+    at(p(1), () => { el(0, 0, .055, .04, '#f07f9a'); both(() => [-.05, .03].forEach(y => cu(.13, .05, .3, y, .5, y * 2, '#fff', .01))); });
+    at(p(13), () => both(() => { cx.beginPath(); cx.rect(.004, 0, .058, .11); cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = '#bbb'; cx.lineWidth = .008; cx.stroke(); }));
+  }
+  if (k === 'clown') {
+    at(top, () => { both(() => [[.5, .08, .17], [.58, .3, .17], [.44, -.1, .15], [.56, .5, .13]].forEach((c, i) => el(c[0], c[1], c[2], c[2], ['#e5302a', '#f5c000', '#2f7de1', '#2faa4b'][i]))); pg([[-.18, -.06], [0, -.55], [.18, -.06]], '#f5c000', '#141414', .015); el(0, -.56, .06, .06, '#e5302a'); el(-.04, -.18, .03, .03, '#e5302a'); el(.05, -.28, .025, .025, '#2f7de1'); });
+    [50, 280].forEach(i => at(p(i), () => el(0, .02, .1, .08, 'rgb(240 80 110 / .45)'))); at(p(1), () => { el(0, -.01, .12, .12, '#e5302a'); el(-.04, -.05, .035, .025, 'rgb(255 255 255 / .75)', -.5); });
+  }
+  if (k === 'krone') at(top, () => { pg([[-.4, .02], [-.46, -.36], [-.23, -.17], [0, -.46], [.23, -.17], [.46, -.36], [.4, .02]], '#f5c000', '#a87800', .02); pg([[-.4, .02], [-.42, -.08], [.42, -.08], [.4, .02]], '#ffd84a'); [[-.46, -.37], [0, -.47], [.46, -.37]].forEach(c => el(c[0], c[1], .04, .04, '#e5302a')); [[-.22, '#2f7de1'], [0, '#e5302a'], [.22, '#2faa4b']].forEach(c => el(c[0], -.03, .035, .028, c[1])); });
+  if (k === 'brille') at(p(168), () => { cu(-.1, .02, 0, -.03, .1, .02, '#141414', .035); both(() => { cx.beginPath(); cx.moveTo(.06, -.07); cx.lineTo(.42, -.09); cx.quadraticCurveTo(.43, .16, .25, .17); cx.quadraticCurveTo(.08, .16, .06, -.07); cx.fillStyle = 'rgb(10 10 10 / .92)'; cx.fill(); cx.strokeStyle = '#141414'; cx.lineWidth = .025; cx.stroke(); cu(.42, -.06, .48, -.05, .52, -.03, '#141414', .035); }); [-.33, .15].forEach(x => pg([[x, -.05], [x + .06, -.055], [x + .02, .08], [x - .02, .07]], 'rgb(255 255 255 / .3)')); });
+  if (k === 'bart') at(p(164), () => both(() => { cx.beginPath(); cx.moveTo(0, -.02); cx.bezierCurveTo(.1, -.09, .22, -.02, .3, .02); cx.bezierCurveTo(.36, .04, .42, .0, .41, -.07); cx.bezierCurveTo(.5, .05, .38, .15, .26, .12); cx.bezierCurveTo(.16, .11, .06, .08, 0, .04); cx.fillStyle = '#3a2413'; cx.fill(); }));
+  if (k === 'herz') [eyL, eyR].forEach(q => at(q, () => { cx.scale(1.15, 1.15); cx.beginPath(); cx.moveTo(0, .15); cx.bezierCurveTo(-.24, -.02, -.13, -.19, 0, -.08); cx.bezierCurveTo(.13, -.19, .24, -.02, 0, .15); cx.fillStyle = '#e5302a'; cx.fill(); cx.strokeStyle = '#a3130f'; cx.lineWidth = .012; cx.stroke(); el(-.06, -.05, .022, .015, 'rgb(255 255 255 / .8)', -.6); }));
+  if (k === 'glubsch') { const d = di(eyL, eyR); [eyL, eyR].forEach(q => lup(q, d * .5, d * .46, 1.9)); }
+  if (k === 'mund') { const m = mid(p(61), p(291)), w = Math.max(di(p(61), p(291)), s * .3); lup(m, w * 1.05, w * .85, 1.8); }
+}
+
+// Kamera in der App. ziel: '' = aktueller Chat, 'story' = Story. Ohne Kamera-Zugriff bleibt der Knopf „Handy-Kamera“
+const camOk = () => (feat('fVideo') || feat('fFace')) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !window.__DEMO;
+const camStart = f => camOk() ? camOpen(f) : picOpen('camIn', f);
+function camOpen(ziel) {
+  const vid = feat('fVideo') && !!vidMime(), ff = feat('fFace'); let front = localStorage.getItem('wexchat_cam') !== 'env', st = null, mic = null, mode = 'p', flt = 'o', lm = null, rec = null, raf = 0, dead = false, lt = 0, skip = 0, faces = [], busy = 0;
+  if (player) player.pause();
+  const o = document.createElement('div'); o.className = 'pe cam'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Kamera');
+  o.innerHTML = `<div class="peT"><button type="button" data-k="x" aria-label="Kamera schließen">${svg(ICON.x, 22)}</button><b class="caI" role="status">Kamera startet …</b><button type="button" data-k="flip" aria-label="Kamera wechseln">🔄</button></div><div class="peS"><canvas></canvas></div>
+    <div class="peB">${ff ? `<div class="peR caF" role="group" aria-label="Gesichtsfilter">${FACE.map(([k, e, t]) => `<button type="button" data-ff="${k}" aria-pressed="${k === 'o'}"${k === 'o' ? ' class="on"' : ''}><span aria-hidden="true">${e}</span><small>${t}</small></button>`).join('')}</div>` : ''}
+    <div class="caB"><button type="button" data-k="nat"><span aria-hidden="true">📱</span><small>Handy-Kamera</small></button><button type="button" class="caS" data-k="go" aria-label="Foto aufnehmen"><i></i></button>${vid ? '<button type="button" data-k="mode"><span aria-hidden="true">🎬</span><small>Video</small></button>' : '<span class="caX"></span>'}</div></div>`;
+  const q = s => o.querySelector(s), cv = q('canvas'), cx = cv.getContext('2d', { willReadFrequently: false }), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', '');
+  const info = t => { q('.caI').textContent = t || ''; }, off = x => { if (x) x.getTracks().forEach(t => t.stop()); };
+  const end = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); if (rec) rec.stop(); off(st); off(mic); v.srcObject = null; document.removeEventListener('visibilitychange', hid); removeEventListener('keydown', key); o.remove(); };
+  const hid = () => { if (document.hidden) end(); }, key = e => { if (e.key === 'Escape') end(); };
+  async function start() {
+    const my = ++busy; off(st); st = null; info('Kamera startet …');
+    try {
+      const n = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: front ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); if (dead || my !== busy) return off(n);
+      st = n; v.srcObject = n; await v.play().catch(() => {}); info(mode === 'v' ? 'Video, höchstens 10 Sek.' : '');
+    } catch (e) { if (dead) return; console.warn('Kamera', e); info(e && e.name === 'NotAllowedError' ? 'Kein Zugriff. Bitte in den Einstellungen erlauben.' : 'Die Kamera lässt sich nicht öffnen.'); }
+  }
+  function tick() {
+    raf = requestAnimationFrame(tick); if (!v.videoWidth || v.readyState < 2) return;
+    const z = Math.min(1, (mode === 'v' ? 854 : 1280) / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * z / 2) * 2, h = Math.round(v.videoHeight * z / 2) * 2;
+    if (!rec && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    const W = cv.width, H = cv.height; cx.setTransform(front ? -1 : 1, 0, 0, 1, front ? W : 0, 0); cx.drawImage(v, 0, 0, W, H); cx.setTransform(1, 0, 0, 1, 0, 0);
+    if (flt !== 'o' && lm) {
+      if (skip-- <= 0) { const t = Math.max(lt + 1, performance.now()); lt = t; try { faces = lm.detectForVideo(cv, t).faceLandmarks || []; } catch (e) { console.warn('Gesicht', e); faces = []; } const d = performance.now() - t; skip = d > 60 ? 2 : d > 30 ? 1 : 0; }
+      faces.forEach(L => faceDraw(cx, W, H, L, flt)); if (!rec) info(faces.length ? '' : 'Kein Gesicht zu sehen');
+    }
+    if (rec) { const s = (performance.now() - rec.t0) / 1000; q('.caS').style.setProperty('--p', Math.min(100, s * 10) + '%'); info('● ' + fmtDur(Math.min(VID_SEC, Math.floor(s)))); }
+  }
+  async function pick(k) {
+    flt = k; faces = []; o.querySelectorAll('[data-ff]').forEach(b => { const on = b.dataset.ff === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); if (k === 'o') return info('');
+    if (!lm) { info('Filter werden geladen (nur beim ersten Mal) …'); try { const l = await faceLoad(); if (dead) return; lt = performance.now(); lm = l; } catch (e) { console.warn('Gesichtsfilter', e); if (!dead) { pick('o'); toast(navigator.onLine === false ? 'Beim ersten Mal brauchen die Filter Internet.' : 'Die Gesichtsfilter laufen auf diesem Gerät nicht.'); } } }
+  }
+  const give = r => { end(); hap(10); if (ziel === 'story') storyDlg(r); else photoDlg(r); };
+  async function go() {
+    if (!v.videoWidth || cv.width < 10) return;
+    if (mode === 'p') { const r = cvPhoto(cv); return give(r); }
+    if (rec) return rec.stop();
+    const thumb = vidThumb(cv, cv.width, cv.height); let r; try { rec = vidRec(cv, mic && mic.getAudioTracks()[0]); q('.caS').classList.add('rec'); q('.caS').setAttribute('aria-label', 'Aufnahme beenden'); o.classList.add('isrec'); hap(10); r = await rec.done; } catch (e) { if (!dead) toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
+    if (dead) return; rec = null; q('.caS').classList.remove('rec'); q('.caS').setAttribute('aria-label', 'Aufnahme starten'); o.classList.remove('isrec'); info('');
+    if (r) { r.thumb = thumb; r.url = vidUrl(r.bytes, r.mt); give(r); }
+  }
+  o.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.ff) return pick(b.dataset.ff); const k = b.dataset.k;
+    if (k === 'x') end(); if (k === 'go') go(); if (rec) return;
+    if (k === 'nat') { end(); picOpen('camIn', ziel); }
+    if (k === 'flip') { front = !front; try { localStorage.setItem('wexchat_cam', front ? 'user' : 'env'); } catch (er) {} start(); }
+    if (k === 'mode') { mode = mode === 'p' ? 'v' : 'p'; b.querySelector('span').textContent = mode === 'v' ? '📷' : '🎬'; b.querySelector('small').textContent = mode === 'v' ? 'Foto' : 'Video'; q('.caS').classList.toggle('v', mode === 'v'); q('.caS').setAttribute('aria-label', mode === 'v' ? 'Aufnahme starten' : 'Foto aufnehmen'); info(mode === 'v' ? 'Video, höchstens 10 Sek.' : '');
+      if (mode === 'v' && !mic) { try { const m = await navigator.mediaDevices.getUserMedia({ audio: true }); if (dead) return off(m); mic = m; if (v.paused) v.play().catch(() => {}); } catch (er) { if (!dead) toast('Kein Zugriff aufs Mikrofon, das Video wird ohne Ton.'); } } }
+  });
+  document.addEventListener('visibilitychange', hid); addEventListener('keydown', key); document.body.append(o); tick(); start();
+}
+
 /* Storys */
 const STM = {};
 let stSeen = {}; try { stSeen = JSON.parse(localStorage.getItem('wexchat_sv') || '{}') || {}; } catch (e) {}
@@ -2419,19 +2624,20 @@ function stRow() {
 }
 function stAdd() {
   if ((stAll()[uid()] || []).length >= 10) return toast('Du hast schon 10 laufende Fotos in deiner Story.');
-  sheet('Neue Story', `<p class="mut" style="margin:0 0 10px">Ein Foto, das nach 24 Stunden verschwindet.</p><div class="lopt"><button type="button" class="btn sec" id="stCam">${svg(ICON.cam, 18)} Foto aufnehmen</button><button type="button" class="btn sec" id="stGal">${svg(ICON.img, 18)} Aus der Galerie</button></div>`, () => { $('stCam').onclick = () => { closeSheet(); picOpen('camIn', 'story'); }; $('stGal').onclick = () => { closeSheet(); picOpen('picIn', 'story'); }; });
+  sheet('Neue Story', `<p class="mut" style="margin:0 0 10px">${feat('fVideo') ? 'Ein Foto oder kurzes Video, das' : 'Ein Foto, das'} nach 24 Stunden verschwindet.</p><div class="lopt"><button type="button" class="btn sec" id="stCam">${svg(ICON.cam, 18)} ${feat('fVideo') ? 'Kamera' : 'Foto aufnehmen'}</button><button type="button" class="btn sec" id="stGal">${svg(ICON.img, 18)} Aus der Galerie</button></div>`, () => { $('stCam').onclick = () => { closeSheet(); camStart('story'); }; $('stGal').onclick = () => { closeSheet(); picOpen('picIn', 'story'); }; });
 }
 function storyDlg(file) {
-  imgPrep(file).then(p => {
+  medPrep(file).then(p => {
+    if (!p) return;
     const g = S.me && S.me.grp, last = localStorage.getItem('wexchat_stvis') || 'all', R = [['all', 'Alle im Chat', 'Jedes Mitglied mit Zugang zu We(x) Chat']].concat(g ? [['grp', 'Meine Gruppe', gname(g) || 'Nur Mitglieder deiner Gruppe']] : []).concat([['sel', 'Bestimmte Personen', 'Nur wen du auswählst']]), def = R.some(r => r[0] === last) ? last : 'all'; let picks = [];
     try { picks = JSON.parse(localStorage.getItem('wexchat_stsel') || '[]').filter(u => S.dir[u]); } catch (e) {}
-    sheet('Story posten', `<img src="${p.blob}" alt="" class="pv" id="phPv">${editBtn()}<label for="phCap">Text (optional)</label><input id="phCap" maxlength="200"><b class="lbl">Wer darf sie sehen?</b>${R.map(([k, t, d]) => `<label class="vrow"><input type="radio" name="stV" value="${k}"${k === def ? ' checked' : ''}><span><b>${t}</b><small>${esc(d)}</small></span></label>`).join('')}<div id="stP"${def === 'sel' ? '' : ' hidden'}>${searchBox}${peopleList(picks, true)}</div><small class="mut">Wen du blockiert hast, der sieht deine Story nicht.</small><div class="btns"><button type="button" class="btn" id="phGo">Posten</button></div>`, bx => {
+    sheet('Story posten', `${medPv(p)}${p.vid ? '' : editBtn()}<label for="phCap">Text (optional)</label><input id="phCap" maxlength="200"><b class="lbl">Wer darf sie sehen?</b>${R.map(([k, t, d]) => `<label class="vrow"><input type="radio" name="stV" value="${k}"${k === def ? ' checked' : ''}><span><b>${t}</b><small>${esc(d)}</small></span></label>`).join('')}<div id="stP"${def === 'sel' ? '' : ' hidden'}>${searchBox}${peopleList(picks, true)}</div><small class="mut">Wen du blockiert hast, der sieht deine Story nicht.</small><div class="btns"><button type="button" class="btn" id="phGo">Posten</button></div>`, bx => {
       editBind(p); bindSearch(bx); bx.querySelectorAll('[name=stV]').forEach(x => x.onchange = () => { $('stP').hidden = bx.querySelector('[name=stV]:checked').value !== 'sel'; });
       $('phGo').onclick = () => {
         const v = bx.querySelector('[name=stV]:checked').value, sel = [...bx.querySelectorAll('[data-pick]:checked')].map(x => x.dataset.pick).slice(0, 300); if (v === 'sel' && !sel.length) return toast('Bitte mindestens eine Person wählen.');
         const text = $('phCap').value.trim(), vis = v === 'all' ? ['all'] : v === 'grp' ? ['g_' + g] : [uid(), ...sel]; try { localStorage.setItem('wexchat_stvis', v); if (v === 'sel') localStorage.setItem('wexchat_stsel', JSON.stringify(sel)); } catch (e) {}
         closeSheet();
-        run(async () => { const id = newId(), exp = Date.now() + STORY_TTL, b = F.writeBatch(db); STM[id] = p.blob; b.set(F.doc(db, 'chatStory', id), { by: uid(), name: myName(), t: F.serverTimestamp(), exp, vis, thumb: p.thumb, text }); b.set(F.doc(db, 'chatStoryMedia', id), { by: uid(), exp, vis, data: p.blob }); await b.commit(); }, 'Deine Story ist online. Sie verschwindet nach 24 Stunden.');
+        run(async () => { const id = newId(), exp = Date.now() + STORY_TTL, b = F.writeBatch(db); if (p.vid) VMEM[id] = p; else STM[id] = p.blob; b.set(F.doc(db, 'chatStory', id), Object.assign({ by: uid(), name: myName(), t: F.serverTimestamp(), exp, vis, thumb: p.thumb, text }, p.vid ? { vid: true } : {})); b.set(F.doc(db, 'chatStoryMedia', id), Object.assign({ by: uid(), exp, vis, data: p.vid ? F.Bytes.fromUint8Array(p.bytes) : p.blob }, p.vid ? { mt: p.mt } : {})); await b.commit(); }, 'Deine Story ist online. Sie verschwindet nach 24 Stunden.');
       };
     });
   }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
@@ -2443,15 +2649,18 @@ function stView(who, rest) {
   document.querySelectorAll('.stv').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'imgv stv'; o.setAttribute('role', 'dialog'); const nm = () => pubNT(who, L[0].name); o.setAttribute('aria-label', 'Story von ' + nm());
   o.innerHTML = `<img alt="Story" draggable="false"><div class="stH"><div class="stS">${L.map(() => '<i><b></b></i>').join('')}</div><div class="stN">${avHtml(who, L[0].name, 36)}<span><b>${esc(own ? 'Deine Story' : nm())}</b><small></small></span><button type="button" data-s="x" aria-label="Schließen">${svg(ICON.x, 24)}</button></div></div><div class="stT"></div><div class="stF">${own ? `<button type="button" data-s="who">👁 <span>…</span></button><button type="button" data-s="add">${svg(ICON.plus, 18)} Foto</button><button type="button" data-s="del">${svg(ICON.trash, 18)} Löschen</button>` : `<button type="button" data-s="re">${svg(ICON.reply, 18)} Antworten</button><button type="button" data-s="rep">${svg(ICON.flag, 18)} Melden</button>`}</div>`;
-  const im = o.querySelector('img'); let raf = 0, t0 = 0, done = 0, hold = false, ready = false, no = 0;
-  const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); o.remove(); render(); };
-  const step = d => { const n = i + d; if (n < 0) { done = 0; t0 = performance.now(); return; } if (n >= L.length) { const nx = rest && rest[0]; end(); if (nx) stView(nx, rest.slice(1)); return; } i = n; show(); };
+  const im = o.querySelector('img'); let vd = null, raf = 0, t0 = 0, done = 0, hold = false, ready = false, no = 0;
+  const vOff = () => { if (vd) { vd.onended = null; vd.pause(); vd.remove(); vd = null; } im.hidden = false; o.querySelectorAll('.vsnd').forEach(x => x.remove()); };
+  const end = () => { cancelAnimationFrame(raf); vOff(); removeEventListener('keydown', key); o.remove(); render(); };
+  const step = d => { const n = i + d; if (n < 0) { done = 0; t0 = performance.now(); if (vd) vd.currentTime = 0; return; } if (n >= L.length) { const nx = rest && rest[0]; end(); if (nx) stView(nx, rest.slice(1)); return; } i = n; show(); };
   const key = e => { if (e.key === 'Escape') end(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
-  const tick = t => { raf = requestAnimationFrame(tick); if (hold || !ready || document.hidden) { t0 = t; return; } done += t - t0; t0 = t; const b = o.querySelectorAll('.stS b')[i]; if (b) b.style.width = Math.min(100, done / DUR * 100) + '%'; if (done >= DUR) { done = 0; step(1); } };
+  const tick = t => { raf = requestAnimationFrame(tick); if (vd && ready) { const w = hold || document.hidden; if (w && !vd.paused) vd.pause(); if (!w && vd.paused && !vd.ended) vd.play().catch(() => {}); const b = o.querySelectorAll('.stS b')[i]; if (b) b.style.width = Math.min(100, vd.currentTime / (isFinite(vd.duration) && vd.duration > 0 ? vd.duration : VID_SEC) * 100) + '%'; t0 = t; return; }
+    if (hold || !ready || document.hidden) { t0 = t; return; } done += t - t0; t0 = t; const b = o.querySelectorAll('.stS b')[i]; if (b) b.style.width = Math.min(100, done / DUR * 100) + '%'; if (done >= DUR) { done = 0; step(1); } };
   async function show() {
-    const s = L[i], my = ++no; ready = false; done = 0; o.querySelectorAll('.stS b').forEach((b, k) => { b.style.width = k < i ? '100%' : '0'; });
+    const s = L[i], my = ++no; ready = false; done = 0; vOff(); o.querySelectorAll('.stS b').forEach((b, k) => { b.style.width = k < i ? '100%' : '0'; });
     im.src = s.thumb; im.classList.add('bl'); const min = Math.max(0, Math.round((Date.now() - (ms(s.t) || Date.now())) / 60000)); o.querySelector('.stN small').textContent = (min < 1 ? 'gerade eben' : min < 60 ? 'vor ' + min + ' Min.' : 'vor ' + Math.floor(min / 60) + ' Std.') + (own ? ' · ' + stVisT(s) : ''); const T = o.querySelector('.stT'); T.textContent = pubT(s.text || ''); T.hidden = !s.text;
-    try { const src = await stGet(s); if (my !== no) return; im.src = src; await im.decode().catch(() => {}); im.classList.remove('bl'); } catch (e) { if (my !== no) return; toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
+    if (s.vid) { try { const v = await vidGet(s.id, 'chatStoryMedia'); if (my !== no || !o.isConnected) return; const x = document.createElement('video'); x.playsInline = true; x.preload = 'auto'; x.onended = () => { if (vd === x) step(1); }; x.onerror = () => { if (vd === x) { vOff(); toast('Dieses Gerät kann das Video nicht abspielen.'); } }; x.src = v.url; vd = x; im.after(x); im.hidden = true; await vidPlay(x, o); } catch (e) { if (my !== no) return; toast(e && e.userMsg ? e.userMsg : errMsg(e)); } }
+    else try { const src = await stGet(s); if (my !== no) return; im.src = src; await im.decode().catch(() => {}); im.classList.remove('bl'); } catch (e) { if (my !== no) return; toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
     if (my !== no) return; ready = true;
     if (own) { const w = o.querySelector('[data-s=who] span'); w.textContent = '…'; try { const v = await stViews(s); if (my === no) w.textContent = v.length; } catch (e) { w.textContent = '–'; } }
     else if (!stSeen[s.id]) { stMark(s); F.setDoc(F.doc(db, 'chatStoryViews', s.id + '_' + uid()), { sid: s.id, uid: uid(), by: s.by, t: F.serverTimestamp(), exp: s.exp }).catch(e => { if (e.code !== 'permission-denied') console.warn('Story angesehen', e); }); }
@@ -2472,10 +2681,10 @@ async function stWho(s) {
   sheet('Angesehen von', '<p class="mut">Lädt …</p>'); let v; try { v = await stViews(s); } catch (e) { return sheet('Angesehen von', '<p class="mut">' + esc(errMsg(e)) + '</p>'); }
   if (!$('modal').hidden) sheet('Angesehen von', v.length ? '<div class="plist">' + v.map(x => `<div class="prow">${avHtml(x.uid, dname(x.uid), 38)}<span><b>${wexNkH(x.uid, dname(x.uid))}</b><small>${hhmm(ms(x.t) || Date.now())}</small></span></div>`).join('') + '</div>' : '<p class="mut">Noch niemand.</p>');
 }
-const stRemove = async id => { const b = F.writeBatch(db); b.delete(F.doc(db, 'chatStory', id)); b.delete(F.doc(db, 'chatStoryMedia', id)); await b.commit(); delete STM[id]; };
+const stRemove = async id => { const b = F.writeBatch(db); b.delete(F.doc(db, 'chatStory', id)); b.delete(F.doc(db, 'chatStoryMedia', id)); await b.commit(); delete STM[id]; delete VMEM[id]; };
 async function stDel(s) { binAt(document.querySelector('[data-a=stMine]')); if (!await ask('Foto aus der Story löschen?', 'Es verschwindet sofort für alle.', 'Löschen', true)) return; run(() => stRemove(s.id), 'Gelöscht.'); }
 function stReport(s) {
-  sheet('Story melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(pubNT(s.by, s.name))}</b></p><div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div><label for="rpN">Was ist zu sehen? (hilft den Moderatoren)</label><textarea id="rpN" rows="2" maxlength="500"></textarea><small class="mut">Die Moderatoren können die Story löschen. Das Foto sehen sie nur, wenn die Story auch für sie freigegeben ist.</small><div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>`, bx => {
+  sheet('Story melden', `<p class="mut" style="margin:0 0 8px">Von <b>${esc(pubNT(s.by, s.name))}</b></p><div class="lopt">${REP_WHY.map(([k, t], i) => `<label class="vrow" style="padding:6px 0"><input type="radio" name="rpW" value="${k}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</div><label for="rpN">Was ist zu sehen? (hilft den Moderatoren)</label><textarea id="rpN" rows="2" maxlength="500"></textarea><small class="mut">Die Moderatoren können die Story löschen. Foto oder Video sehen sie nur, wenn die Story auch für sie freigegeben ist.</small><div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>`, bx => {
     $('rpGo').onclick = () => { const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(); closeSheet();
       run(() => F.setDoc(F.doc(F.collection(db, 'chatReports')), { by: uid(), name: myName(), cid: 'story', ctype: 'story', cname: 'Story', mid: s.id, who: s.by, whoName: (s.name || dname(s.by)).slice(0, 40), kind: 'story', text: ('Story' + (s.text ? ': ' + s.text : '')).slice(0, 1000), reason: why, note, t: Date.now(), done: false }), 'Gemeldet. Die Moderatoren schauen es sich an.'); };
   });
@@ -2639,7 +2848,8 @@ document.addEventListener('click', async ev => {
     case 'newChat': pmSet(false); newChatDlg(); return;
     case 'newGroup': pmSet(false); newGroupDlg(); return;
     case 'send': sendText(); return;
-    case 'photo': picOpen('camIn'); return;
+    case 'photo': camStart(''); return;
+    case 'vidPlay': vidOpen(b.dataset.media, (b.querySelector('img') || {}).src); return;
     case 'snapOpen': snapOpen(id); return;
     case 'snapWho': snapWho(id); return;
     case 'stMine': if ((stAll()[uid()] || []).length) stView(uid()); else stAdd(); return;
@@ -2688,8 +2898,8 @@ document.addEventListener('click', e => {
 }, true);
 // Kamera-Knopf: camIn öffnet am Handy direkt die Kamera (am PC die Dateiauswahl), Galerie: picIn. Android zeigt in der Galerie-Auswahl keine Kamera an.
 let picFor = '';
-function picOpen(k, f) { picFor = f || ''; $(k).value = ''; $(k).click(); }
-['picIn', 'camIn'].forEach(k => $(k).addEventListener('change', e => { const L = [...(e.target.files || [])]; if (picFor === 'story') { picFor = ''; if (L.length) storyDlg(L[0]); } else if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); }));
+function picOpen(k, f) { picFor = f || ''; $('picIn').accept = feat('fVideo') ? 'image/*,video/*' : 'image/*'; $(k).value = ''; $(k).click(); }
+['picIn', 'camIn'].forEach(k => $(k).addEventListener('change', e => { let L = [...(e.target.files || [])]; if (L.some(isVidF)) { if (!feat('fVideo')) { L = L.filter(f => !isVidF(f)); toast('Videos sind im Chat nicht eingeschaltet.'); } else if (L.length > 1 && picFor !== 'story') { L = L.filter(f => !isVidF(f)); toast('Videos bitte einzeln senden.'); } } if (picFor === 'story') { picFor = ''; if (L.length) storyDlg(L[0]); } else if (L.length === 1) photoDlg(L[0]); else if (L.length > 1) photosDlg(L); }));
 document.addEventListener('submit', async ev => {
   ev.preventDefault();
   if (ev.target.id === 'login') {
