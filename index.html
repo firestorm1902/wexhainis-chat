@@ -667,7 +667,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.24.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -888,7 +888,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
   ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker und Farbfilter. Text und Sticker verschiebst du mit einem Finger, mit zwei Fingern werden sie größer oder gedreht.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
-  ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen. Beim ersten Mal lädt die App dafür etwa 13 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
+  ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen. Beim ersten Mal lädt die App dafür etwa 7 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
@@ -917,6 +917,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.24.1', ['Hilfe: Größe der Gesichtsfilter berichtigt (etwa 7 MB).']],
   ['1.24.0', ['Neu, sobald der Verein es einschaltet: kurze Videos (bis 10 Sekunden) in Chats, Snaps und Storys, und Gesichtsfilter in der Kamera – zum Beispiel Wespe, Hexe, Hund, Clown oder Glubschaugen.', 'Dein Gesicht wird nur auf deinem Gerät erkannt, davon wird nichts verschickt.']],
   ['1.23.0', ['Neu, sobald der Verein es einschaltet: Snaps (Foto nur einmal ansehen), Storys für 24 Stunden, Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter) und Flammen für Tage in Folge.', 'Wie es geht, steht dann unter „?“ oben.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Ohne Netz bleiben die Knöpfe bedienbar.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
