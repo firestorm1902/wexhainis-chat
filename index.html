@@ -655,7 +655,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.19.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -866,6 +866,7 @@ $('who').onclick = () => { S.view = 'konto'; S.cur = null; render(); scrollTo({ 
 $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="help">${window.wexDemo ? wexDemo.html() : ''}
   <p>Der Chat nur für den Verein – mit deinem Konto aus Strichliste und Stundentracker.</p>
   <h4>Chats</h4><p>Unter „Chats“ stehen deine Einzel- und Gruppenchats. Über <b>＋ Neu</b> startest du einen Chat mit einem Mitglied oder legst eine Gruppe an.</p>
+  <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
@@ -895,6 +896,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.', 'Gruppen: Tippe auf einen Namen, um die Person zu sehen.']],
   ['1.18.1', ['In WexApps: „Zurück“ oben im Chat führt immer zur Chatliste, nicht mehr in eine andere App.', 'Das Eingabefeld rutscht nicht mehr nach oben, z. B. nach dem Fotografieren.']],
   ['1.18.0', ['Das Kamera-Symbol öffnet jetzt direkt die Kamera: Foto machen und gleich senden. Fotos aus der Galerie findest du unter ＋.']],
   ['1.17.0', ['Manche Mitglieder werden auf Wunsch nur mit Vornamen angezeigt, auch in älteren Nachrichten und in Benachrichtigungen.']],
@@ -1978,7 +1980,7 @@ function chatInfo() {
   if (c.type === 'dm' && noBlock(otherOf(c))) h += `<small class="mut">${esc(dname(otherOf(c)))} gehört zur Moderation und kann nicht blockiert werden.</small>`;
   else if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
   if (c.type === 'group') {
-    h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
+    h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b data-wexp="${esc(u)}" data-wexpn="${esc(dname(u))}">${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
     h += `<div class="btns"><button type="button" class="btn dng" id="ciLeave">Gruppe verlassen</button>${adm ? '<button type="button" class="btn dng" id="ciDel">Gruppe löschen</button>' : ''}</div>`;
   }
@@ -2005,6 +2007,7 @@ function chatInfo() {
 // Chat aus einer Push-Nachricht öffnen: Die Chats laden evtl. noch, deshalb bis zu 10 s darauf warten
 let chatGoId = '';
 function chatGo(cid) {
+  if (/^@dm:[\w-]+$/.test(cid)) return dmGo(cid.slice(4));   // „Nachricht schreiben“ aus der Mitgliederliste
   const t0 = Date.now(); chatGoId = cid;
   (function wait() {
     if (chatGoId !== cid || !S.user) return; const c = chatOf(cid);
@@ -2012,6 +2015,17 @@ function chatGo(cid) {
     if (Date.now() - t0 < 10000) setTimeout(wait, 150);
   })();
 }
+function dmGo(u) {
+  const t0 = Date.now();
+  (function wait() {
+    if (S.user && S.dirLoaded && S.loadedA && S.stateLoaded) {
+      if (u === uid()) return; if (!S.dir[u]) return toast('Diese Person hat den Chat nicht.');
+      closeSheet(); S.view = 'chats'; return void run(() => openDm(u));
+    }
+    if (Date.now() - t0 < 15000) setTimeout(wait, 150);
+  })();
+}
+addEventListener('wexdm', e => dmGo(e.detail));
 function openChat(cid) { S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
 /* Verlauf: Ein offener Chat ist am Handy ein eigener Schritt (Zurück-Taste schließt ihn). In WexApps teilen sich alle Apps einen Verlauf.
    history.back() nur, wenn unser Schritt noch der oberste ist – sonst landet man in der App, in der man davor war. */
@@ -2189,7 +2203,7 @@ function msgsHtml(c) {
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
-    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}">${esc(pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
+    h += `<div class="msg${me ? ' me' : ''}${cont ? ' cont' : ''}${m.del ? ' del' : ''}${rx ? ' hasrx' : ''}${m.kind === 'img' && !m.text ? ' pic' : ''}" data-mid="${esc(m.id)}" tabindex="0">${!m.del ? `<span class="swi" aria-hidden="true">${svg(ICON.reply, 16)}</span>` : ''}${grp && !me && !cont ? `<div class="who" style="--h:${hue(m.by)}" data-wexp="${esc(m.by)}" data-wexpn="${esc(pubN(m.by, m.name))}">${esc(pubN(m.by, m.name))}</div>` : ''}${body}<span class="mt">${m.ed && !m.del ? '<span class="edt">bearbeitet</span>' : ''}${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}${m.pend ? ' 🕓' : me && !m.del && (c.type === 'dm' || c.type === 'group') ? `<span class="tk" data-t="${ms(m.t) || 0}"></span>` : me && !m.del ? `<span class="tk">${TK1}</span>` : ''}</span>${rx}</div>`;
     prev = m;
   });
   return h;
