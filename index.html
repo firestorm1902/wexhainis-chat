@@ -655,7 +655,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -751,7 +751,8 @@ const errMsg = e => e && e.code === 'permission-denied' ? 'Keine Berechtigung.'
 const userErr = m => Object.assign(new Error(m), { userMsg: m });
 async function run(fn, okText, btn) {
   if (S.busy) return; const rect = btn && btn.getBoundingClientRect(); S.busy = true;
-  try { await fn(); if (okText) { toast(okText); if (rect) checkPop(rect); } }
+  // ohne Netz nicht warten: der Eintrag liegt auf dem Handy, die Knöpfe werden sofort wieder frei
+  try { const r = await wexSend(fn, e => { console.warn(e); toast('Nicht gespeichert: ' + (e && e.userMsg ? e.userMsg : errMsg(e))); render(); }); if (r === 'q') toast('Gespeichert – wird gesendet, sobald du online bist.'); else if (okText) { toast(okText); if (rect) checkPop(rect); } }
   catch (e) { console.warn(e); toast(e && e.userMsg ? e.userMsg : 'Fehler: ' + errMsg(e)); }
   finally { S.busy = false; render(); }
 }
@@ -874,6 +875,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
+  <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
 const THEME_LABEL = {
@@ -893,14 +895,15 @@ $('themeBtn').onclick = () => {
 applyTheme(document.documentElement.dataset.mode || 'auto');
 addEventListener('storage', e => { window.__thQuiet = true; try { if (e.key === 'wex_theme') applyTheme(e.newValue || 'auto'); } finally { window.__thQuiet = false; } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
-const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
-addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
+const setNet = () => { const on = navigator.onLine; $('net').textContent = window.wexNetT ? wexNetT(on) : on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
+addEventListener('online', setNet); addEventListener('offline', setNet); addEventListener('wexpend', setNet); setNet();
 let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; $('foot').innerHTML += ' · <button type="button" class="fpv" data-wexpriv>Datenschutz</button>'; dsSync(); }
 let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemeinsam für alle Apps
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Ohne Netz bleiben die Knöpfe bedienbar.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
   ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
   ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
   ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.', 'Gruppen: Tippe auf einen Namen, um die Person zu sehen.']],
@@ -2300,7 +2303,7 @@ ${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group"
   if ($('vmA11y')) $('vmA11y').onchange = () => { vmSet('a11y', $('vmA11y').checked); toast('Barrierefreie Ansicht ' + ($('vmA11y').checked ? 'an' : 'aus')); };
   b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
   if ($('pushSw')) $('pushSw').onchange = async () => { const on = $('pushSw').checked; const ok = on ? await pushEnable() : await pushDisable(); $('pushSw').checked = pushOn(); if (ok) toast(on ? 'Benachrichtigungen an' : 'Benachrichtigungen aus'); };
-  if ($('acOut')) $('acOut').onclick = async () => { if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; await pushDisable(true); byeAnim(myName(), () => F.signOut(auth)); };
+  if ($('acOut')) $('acOut').onclick = async () => { if (!await ask('Abmelden', (wexOutWarn() ? wexOutWarn() + '\n' : '') + 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; await pushDisable(true); byeAnim(myName(), () => F.signOut(auth)); };
 }
 
 /* ---------- Push (Firebase Cloud Messaging) – Kennungen in chatPushTokens/{uid}, gesendet von functions/chat.js ---------- */
@@ -2385,7 +2388,7 @@ document.addEventListener('click', async ev => {
       try { await F.sendPasswordResetEmail(auth, mail); } catch (e) { if (e.code === 'auth/invalid-email') { toast('Die E-Mail-Adresse ist ungültig.'); return; } }
       toast('Falls es das Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.'); return;
     }
-    case 'logout': if (!await ask('Abmelden', 'Wirklich abmelden?', 'Abmelden', true)) return; await byeAnim(myName(), () => F.signOut(auth)); return;
+    case 'logout': if (!await ask('Abmelden', (wexOutWarn() ? wexOutWarn() + '\n' : '') + 'Wirklich abmelden?', 'Abmelden', true)) return; await byeAnim(myName(), () => F.signOut(auth)); return;
     case 'open': if (Date.now() - (S.lpAt || 0) < 700) return; openChat(id); return;
     case 'back': closeChat(); return;
     case 'info': chatInfo(); return;
