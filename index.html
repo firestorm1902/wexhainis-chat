@@ -379,7 +379,7 @@ html.wexkb .cin{padding-bottom:6px}
 .arow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:12px 14px;font:inherit;font-weight:700;border-top:1px solid var(--line)}.arow small{margin-left:auto;color:var(--mu);font-weight:400}
 /* Nachrichten-Info, Meldungen, Blockiert */
 .minf h4{margin:12px 0 4px;display:flex;align-items:center;gap:6px}.minf p{margin:0;color:var(--mu)}
-.blk{padding:12px;text-align:center;background:var(--card);border-top:1px solid var(--line);font-size:.9rem}.blk button{margin-top:6px}
+.blk{padding:12px;text-align:center;background:var(--card);border-top:1px solid var(--line);font-size:.9rem}.blk button{margin-top:6px}.blk.me b{color:var(--bad,#c0392b)}.blk.me svg{vertical-align:-4px;color:var(--bad,#c0392b)}.off textarea{opacity:.55;cursor:not-allowed}
 .rep{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.rep.done{opacity:.6}.rep p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.rep small{color:var(--mu)}
 .cbar .ti small.on{color:#7ee08a}
 .lhd{display:flex;align-items:center;gap:8px}.lhd h2{flex:1}.sbt{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
@@ -647,7 +647,7 @@ const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.11.1';
+const APP_VERSION = '1.12.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -782,7 +782,7 @@ function chatAv(c, s = 46) {
   if (c.type === 'dm') { const o = otherOf(c); return avHtml(o, dname(o), s); }
   return avHtml('', '', s, c.type === 'ann' ? ICON.chan : c.type === 'chan' ? ICON.group : ICON.group);
 }
-const canWrite = c => !!c && (c.type !== 'ann' || isMod());
+const canWrite0 = c => !!c && (c.type !== 'ann' || isMod()), canWrite = c => canWrite0(c) && !blockedMe(c);
 const isGrpAdm = c => !!c && c.type === 'group' && ((c.admins || []).includes(uid()) || S.isSuper);
 const muted = cid => !!(S.state.mute || {})[cid];
 const lastMs = c => ms(c && c.last && c.last.t) || ms(c && c.t);
@@ -879,6 +879,7 @@ let FB_UI = null;   // Kontakt & Feedback (WexBase)
 function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'We(x) Chat', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">We(x) Chat ' + APP_VERSION + '</button>' : 'We(x) Chat ' + APP_VERSION; }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.12.0', ['Wer in einem Einzelchat blockiert wird, sieht das jetzt beim Öffnen des Chats und kann dort nicht mehr schreiben. Gilt für neue Sperren, ältere bleiben ohne Hinweis.', 'Wird eine Nachricht wegen einer Sperre abgelehnt, steht das jetzt klar da.']],
   ['1.11.1', ['Push-Nachrichten öffnen jetzt immer den richtigen Chat, auch bei Kanälen und wenn die App vorher geschlossen war.']],
   ['1.11.0', ['In WexApps gibt es nur noch eine Kontoverwaltung auf der Startseite. Hier heißt der Reiter dort „Mehr“ und enthält nur noch, was zum Chat gehört.']],
   ['1.10.2', ['Behoben: Sprachnachrichten vom iPhone wurden abgelehnt, mit dem falschen Hinweis, die Person nehme keine Nachrichten an.', 'Fehlerhinweise drücken das Eingabefeld nicht mehr zusammen.']],
@@ -937,7 +938,7 @@ let syncKey = '';
 function sync() {
   const key = S.user && S.meLoaded && S.supChecked && active() ? S.user.uid + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === syncKey) return;
-  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres'].forEach(stop); syncKey = key; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
+  ['cA', 'cAll', 'cAnn', 'cGrp', 'cSup', 'dir', 'cfg', 'grp', 'st', 'app', 'sched', 'reps', 'pres', 'blkBy'].forEach(stop); syncKey = key; S.blockedBy = {}; S.sched = []; S.reps = []; S.pres = {}; presKey = '';
   if (!key) return;
   const me = S.user.uid, docs = s => { const o = {}; s.docs.forEach(d => { o[d.id] = Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })); }); return o; };
   const fail = n => e => { console.warn(n, e); S.err = n + ': ' + errMsg(e); render(); };
@@ -953,6 +954,7 @@ function sync() {
   repListen();
   unsub.sched = F.onSnapshot(F.query(F.collection(db, 'chatSched'), F.where('by', '==', me)), s => { S.sched = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.fail ? a.at0 : a.at) - (b.fail ? b.at0 : b.at)); render(); }, e => console.warn('chatSched', e));
   unsub.st = F.onSnapshot(F.doc(db, 'chatState', me), s => { const d = s.exists() ? s.data() : {}; S.state = { read: d.read || {}, mute: d.mute || {}, pin: d.pin || {}, arch: d.arch || {}, block: d.block || {}, hide: !!d.hide, clr: d.clr || {} }; S.stateLoaded = true; render(); }, () => { S.stateLoaded = true; render(); });
+  unsub.blkBy = F.onSnapshot(F.query(F.collection(db, 'chatBlocks'), F.where('to', '==', me)), s => { const o = {}; s.docs.forEach(d => { o[d.data().by] = true; }); S.blockedBy = o; render(); }, e => console.warn('Sperren', e));
   let forceSeen = null;
   unsub.app = F.onSnapshot(F.doc(db, 'config', 'chatapp'), s => {
     const v = (s.exists() && +s.data().force) || 0;
@@ -1030,6 +1032,7 @@ function markRead() {
 /* ---------- Senden ---------- */
 async function sendMsg(kind, data = {}) {
   const cid = data.cid || S.cur, c = chatOf(cid); if (!c) throw userErr('Chat nicht gefunden.');
+  if (blockedMe(c)) throw userErr('Du wurdest von dieser Person blockiert.');
   if (!canWrite(c)) throw userErr('Hier schreiben nur die Moderatoren.');
   const ref = data.id ? F.doc(db, 'chats', cid, 'msgs', data.id) : F.doc(F.collection(db, 'chats', cid, 'msgs')), b = F.writeBatch(db);
   const m = { by: uid(), name: myName(), t: F.serverTimestamp(), kind, text: (data.text || '').slice(0, 4000) };
@@ -1049,7 +1052,7 @@ async function sendMsg(kind, data = {}) {
   p.catch(async e => {
     // Wiederholter Schreibversuch nach Verbindungsabbruch: die Nachricht ist schon gespeichert → keine Fehlermeldung
     if (e && e.code === 'permission-denied') { const g = await F.getDoc(ref).catch(() => null); if (g && g.exists() && g.data().by === uid()) return; }
-    console.warn('Senden', e); toast(c.type === 'dm' && e && e.code === 'permission-denied' ? 'Nicht gesendet. Entweder nimmt diese Person gerade nichts von dir an, oder es liegt ein Fehler vor.' : 'Nicht gesendet: ' + errMsg(e));
+    console.warn('Senden', e); toast(c.type === 'dm' && e && e.code === 'permission-denied' ? 'Nicht gesendet: Du wurdest von dieser Person blockiert – oder sie nimmt gerade keine Nachrichten von dir an.' : 'Nicht gesendet: ' + errMsg(e));
   });
   return p;
 }
@@ -1196,7 +1199,7 @@ async function delMsg(m) {
   if (c && c.pin && c.pin.mid === m.id) F.updateDoc(F.doc(db, 'chats', cid), { pin: F.deleteField() }).catch(() => {});
   if (m.until) livesSet(lives().filter(y => y.mid !== m.id));
   if (m.media) b.delete(F.doc(db, 'chatMedia', m.media));
-  if (c && c.last && c.last.mid === m.id && canWrite(c)) b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: '🚫 Nachricht gelöscht', kind: 'text', mid: m.id } });
+  if (c && c.last && c.last.mid === m.id && canWrite0(c)) b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: '🚫 Nachricht gelöscht', kind: 'text', mid: m.id } });
   await b.commit();
 }
 // Gedrückt halten / Rechtsklick auf einer Chat-Zeile → Anheften, Archivieren, Stumm
@@ -1739,9 +1742,14 @@ async function mediaView(cid) {
 
 /* ---------- 14. Melden und Blockieren ---------- */
 const isBlocked = u => !!(S.state.block || {})[u];
+const blockedMe = c => !!c && c.type === 'dm' && !!(S.blockedBy || {})[otherOf(c)];   // hat mich die andere Person blockiert? (chatBlocks)
 const blockedByMe = c => !!c && c.type === 'dm' && isBlocked(otherOf(c));
 function blockSet(u, on) {
-  F.setDoc(F.doc(db, 'chatState', uid()), { block: { [u]: on ? true : F.deleteField() } }, { merge: true }).then(() => toast(on ? dname(u) + ' blockiert.' : dname(u) + ' freigegeben.')).catch(e => toast('Fehler: ' + errMsg(e)));
+  // chatState = eigene Sperrliste (wirkt beim Schreiben), chatBlocks = für die blockierte Person sichtbar
+  const b = F.writeBatch(db), r = F.doc(db, 'chatBlocks', uid() + '_' + u);
+  b.set(F.doc(db, 'chatState', uid()), { block: { [u]: on ? true : F.deleteField() } }, { merge: true });
+  if (on) b.set(r, { by: uid(), to: u, at: F.serverTimestamp() }); else b.delete(r);
+  b.commit().then(() => toast(on ? dname(u) + ' blockiert.' : dname(u) + ' freigegeben.')).catch(e => toast('Fehler: ' + errMsg(e)));
 }
 const REP_WHY = [['beleidigung', 'Beleidigung oder Belästigung'], ['spam', 'Spam oder Werbung'], ['unangemessen', 'Unangemessener Inhalt'], ['sonst', 'Etwas anderes']];
 function reportDlg(m) {
@@ -1752,7 +1760,7 @@ function reportDlg(m) {
     <label for="rpN">Hinweis für die Moderatoren (optional)</label><textarea id="rpN" rows="2" maxlength="500"></textarea>
     <small class="mut">${priv ? 'Die Moderatoren sehen nur diese eine Nachricht – nicht den restlichen Chat.' : 'Die Moderatoren sehen die Meldung und können die Nachricht löschen.'}</small>
     <div class="btns"><button type="button" class="btn dng" id="rpGo">${svg(ICON.flag, 18)} Melden</button></div>
-    ${c.type === 'dm' && !isBlocked(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b></span></label>` : ''}`, bx => {
+    ${c.type === 'dm' && !isBlocked(m.by) ? `<label class="vrow"><input type="checkbox" class="wsw" id="rpB"><span><b>${esc(dname(m.by))} auch blockieren</b><small>Die Person sieht, dass du sie blockiert hast.</small></span></label>` : ''}`, bx => {
     $('rpGo').onclick = () => {
       const why = (bx.querySelector('[name=rpW]:checked') || {}).value || 'sonst', note = $('rpN').value.trim(), blk = $('rpB') && $('rpB').checked;
       closeSheet();
@@ -1915,7 +1923,7 @@ function chatInfo() {
       ${isMod() ? `<div class="btns"><select id="ciKeep" aria-label="Speicherzeit" style="flex:1 1 160px">${KEEPS.map(v => `<option value="${v}"${v === (c.keep || 0) ? ' selected' : ''}>${v ? KEEPL[v] : 'Unbegrenzt'}</option>`).join('')}</select></div>` : ''}`;
     if (c.type === 'group' && c.src && isMod()) h += `<div class="btns"><button type="button" class="btn sec" id="ciSrc">${svg(ICON.cal, 18)} Neu Angemeldete hinzufügen</button></div>`;
   }
-  if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Sie erfahren es nicht direkt.</small>`; }
+  if (c.type === 'dm') { const o = otherOf(c), bl = isBlocked(o); h += `<div class="btns"><button type="button" class="btn ${bl ? 'sec' : 'dng'}" id="ciBlk">${svg(ICON.block, 18)} ${bl ? esc(dname(o)) + ' freigeben' : esc(dname(o)) + ' blockieren'}</button></div><small class="mut">Blockierte Personen können dir hier nicht mehr schreiben. Die Person sieht, dass du sie blockiert hast.</small>`; }
   if (c.type === 'group') {
     h += `<b class="lbl">Mitglieder</b><div class="plist">${mem.map(u => `<div class="prow">${avHtml(u, dname(u), 34)}<span><b>${esc(dname(u))}${u === uid() ? ' (du)' : ''}</b><small>${(c.admins || []).includes(u) ? 'Gruppen-Admin' : ''}</small></span>${adm && u !== uid() ? `<button type="button" class="btn sec sm" data-gk="${esc(u)}" aria-label="${esc(dname(u))} entfernen">Entfernen</button>` : ''}</div>`).join('')}</div>`;
     if (adm) h += `<label for="ciName">Name der Gruppe</label><div class="btns" style="margin-top:0"><input id="ciName" maxlength="80" value="${esc(c.name || '')}" style="flex:1 1 180px"><button type="button" class="btn sm" id="ciRen">Umbenennen</button></div><div class="btns"><button type="button" class="btn sec" id="ciAdd">+ Mitglieder hinzufügen</button></div>`;
@@ -1928,7 +1936,7 @@ function chatInfo() {
     if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === ((c.eph || {}).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dname(otherOf(c)) + ' muss zustimmen.'); };
     if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
     if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
-    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; closeSheet(); blockSet(o, !bl); };
+    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dname(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
     document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; binAt(x.closest('.prow')); if (!await ask('Entfernen?', dname(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { name: n }), 'Umbenannt.'); };
     if ($('ciAdd')) $('ciAdd').onclick = () => sheet('Mitglieder hinzufügen', searchBox + peopleList(c.members, true) + '<div class="btns"><button type="button" class="btn" id="gAddGo">Speichern</button></div>', b => {
@@ -2044,12 +2052,12 @@ function chatPane(host) {
   }
   const bar = `<button type="button" class="back" data-a="back" aria-label="Zurück zur Liste">${svg(ICON.back, 24)}</button>${chatAv(c, 38)}<button type="button" class="ti" data-a="info" aria-label="Chat-Infos"><b>${esc(chatName(c))}</b>${subTxt(c)}</button><button type="button" class="back" data-a="csearch" aria-label="Im Chat suchen">${svg(ICON.search, 22)}</button><button type="button" class="back" data-a="info" aria-label="Chat-Infos">${svg(ICON.info, 22)}</button>`;
   if ($('cBar').dataset.h !== bar) { $('cBar').dataset.h = bar; $('cBar').innerHTML = bar; }
-  const foot = blockedByMe(c) ? 'blk' : canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
+  const foot = blockedByMe(c) ? 'blk' : blockedMe(c) ? 'blkme' + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : canWrite(c) ? 'w' + (S.reply ? S.reply.id : '') + (S.edit ? 'e' + S.edit.id : '') + (liveOf(S.cur) ? 'L' + liveOf(S.cur).mid : '') + 'S' + schedOf(S.cur).map(x => x.id + (x.fail ? 'f' : '')).join(',') : 'ro';
   const F0 = $('cFoot');
   if (F0.dataset.k !== foot) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
-    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dname(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
+    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dname(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
       <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto senden">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
       <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
       <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button><button type="button" class="rstop" data-a="recStop" aria-label="Aufnahme beenden und anhören">${svg(ICON.stop, 22)}</button></div><div class="recp" id="recP"></div>
@@ -2187,7 +2195,7 @@ ${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group"
   b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
   b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); b.querySelectorAll('[data-fx]').forEach(y => y.classList.toggle('on', y === x)); });
   $('presSw').onchange = () => presSet($('presSw').checked);
-  b.querySelectorAll('[data-ub]').forEach(x => x.onclick = () => blockSet(x.dataset.ub, false));
+  b.querySelectorAll('[data-ub]').forEach(x => x.onclick = () => { trash(x.closest('.chip')); blockSet(x.dataset.ub, false); });
   if ($('vmA11y')) $('vmA11y').onchange = () => { vmSet('a11y', $('vmA11y').checked); toast('Barrierefreie Ansicht ' + ($('vmA11y').checked ? 'an' : 'aus')); };
   b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
   if ($('pushSw')) $('pushSw').onchange = async () => { const on = $('pushSw').checked; const ok = on ? await pushEnable() : await pushDisable(); $('pushSw').checked = pushOn(); if (ok) toast(on ? 'Benachrichtigungen an' : 'Benachrichtigungen aus'); };
@@ -2298,7 +2306,7 @@ document.addEventListener('click', async ev => {
     case 'ephOk': ephAnswer(true); return;
     case 'ephNo': ephAnswer(false); return;
     case 'arch': S.showArch = !S.showArch; render(); return;
-    case 'unblock': blockSet(id, false); return;
+    case 'unblock': trash(b.closest('.blk')); blockSet(id, false); return;
     case 'replyX': S.reply = null; render(); return;
     case 'editX': S.edit = null; if ($('cTx')) { $('cTx').value = ''; txSize(); } render(); return;
     case 'older': S.lim += 40; S.older = true; S.stick = false; msgListen(); return;
