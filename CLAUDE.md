@@ -93,3 +93,5 @@ Die Admin-App schätzt unter Mehr → Kosten & Nutzung die Monatskosten aller Ap
 - Storys für ausgewählte Personen und die Ansichten darf auch der Super-Admin nicht lesen. Alles mit Ablauf trägt `exp` (ms), `chatPurge` räumt darüber auf.
 - Videos: höchstens 10 Sekunden und 1 MB, als `Bytes` mit `mt` im selben Dokument wie sonst das Foto (`chatVidOk` in den Regeln). Damit greifen Löschen, Speicherzeit und Ablauf ohne Zusatz.
 - Gesichtsfilter: `face/` = MediaPipe 0.10.21, selbst ausgeliefert. Nicht auf 1.x aktualisieren: dort schickt die Bibliothek Nutzungsdaten an Google. Bei neuen Dateien den Speichernamen `wex-face-1` in `sw.js` hochzählen. Gesichtsdaten nie speichern oder senden.
+
+- Abfragen auf Felder mit `serverTimestamp()` nie mit `where(feld, ">", …)` begrenzen, sondern mit `orderBy` + `endBefore`/`startAfter`: `where` lässt ohne Netz geschriebene Einträge weg, bis der Server sie bestätigt (geleerte Chats, 1.26.1).
