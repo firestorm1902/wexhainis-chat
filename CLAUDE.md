@@ -96,3 +96,4 @@ Die Admin-App schätzt unter Mehr → Kosten & Nutzung die Monatskosten aller Ap
 
 - Abfragen auf Felder mit `serverTimestamp()` nie mit `where(feld, ">", …)` begrenzen, sondern mit `orderBy` + `endBefore`/`startAfter`: `where` lässt ohne Netz geschriebene Einträge weg, bis der Server sie bestätigt (geleerte Chats, 1.26.1).
 - Textformate (`*fett*` usw.): Anzeige nur über `fmtH`, Vorschauen/Suche/Kopieren nur über `fmtP` (`kindTxt` macht das schon). Die gleiche `fmtP` steht in `functions/chat.js` (strichliste) für Push und `last.text` – beide zusammen ändern.
+- Sprachnachricht als Text: `stt/` (siehe `stt/README.md`), nur auf dem Gerät, nichts davon speichern oder verschicken. Galerie eigener Snaps/Storys: IndexedDB `wexgal`, nur lokal, je Konto (`u`).

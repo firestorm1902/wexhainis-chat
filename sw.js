@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.31.0';
+const VERSION = '1.32.0';
 const CACHE = 'wexchat-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // Gesichtsfilter (./face/, etwa 7 MB): einmal laden, übersteht Updates. Neue Fassung der Dateien = neuer Name
   if (u.pathname.includes('/wexhainis-chat/face/')) { e.respondWith(caches.open('wex-face-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })))); return; }
+  // Sprachnachricht als Text (./stt/, etwa 45 MB): genauso
+  if (u.pathname.includes('/wexhainis-chat/stt/')) { e.respondWith(caches.open('wex-stt-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })))); return; }
   const core = u.pathname.startsWith('/wexhainis-stundentracker/core/');   // gemeinsame Bausteine immer frisch
   e.respondWith(fetch(e.request, core ? { cache: 'no-cache' } : undefined).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); } return r; })
     .catch(() => caches.open(CACHE).then(c => c.match(e.request)).then(r => r || caches.match(e.request)).then(r => r || (e.request.mode === 'navigate' ? caches.open(CACHE).then(c => c.match('./index.html')) : null)).then(r => r || Response.error())));   // zuerst die eigene Kopie: andere Apps können ältere Bausteine haben

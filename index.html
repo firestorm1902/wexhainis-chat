@@ -335,6 +335,10 @@ html.wexkb .cin{padding-bottom:6px}
 .lopt{display:flex;flex-direction:column;gap:8px}.lopt .row{display:flex;gap:8px;flex-wrap:wrap}.lopt .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.lmap.live .pin::after{animation:none}}
 .cin textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px;line-height:1.35}
+/* Sprachnachricht als Text, Galerie */
+.vtb{display:block;min-height:40px;padding:6px 0;border:0;background:none;color:inherit;font:600 .9rem Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.vt{max-width:min(420px,68vw)}.vtt{margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere}.vtn{display:block;color:var(--mu);font-size:.78rem;padding:4px 0}
+.galM{margin:18px 0 8px;font-size:1.05rem}#galV .mgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.galN{margin:18px 0 0;font-size:.9rem}.galv img,.galv video{max-width:100%;max-height:100%;object-fit:contain}.galv button{min-width:44px;height:44px;border:0;border-radius:12px;background:rgb(0 0 0 / .55);color:#fff;font:700 1rem Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;cursor:pointer}
+.gaT{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;color:#fff;background:linear-gradient(rgb(0 0 0 / .7),transparent)}.gaT small{display:block;opacity:.85}.gaF{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}.galv .gaN{position:absolute;top:calc(50% - 22px);font-size:1.6rem;padding:0}.gaN.l{left:8px}.gaN.r{right:8px}.galv:has(video) .gaF{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* Lange Nachrichten */
 .msg .tx.lg{display:block}.msg .tx.lg:not(.op){max-height:16.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 .lgb{display:inline-block;min-height:40px;padding:8px 12px 8px 0;border:0;background:none;color:inherit;font:700 .95rem Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -679,7 +683,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.32.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -927,6 +931,8 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li><li><b>Text formatieren:</b> Im Eingabefeld auf <b>Aa</b> tippen, Text markieren und Fett, Kursiv, Überschrift, Liste oder Zitat wählen. Darüber siehst du die Vorschau. Wer mag, tippt die Zeichen selbst: *fett*, _kursiv_, __unterstrichen__, ~durchgestrichen~.</li></ul>
   ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker, Farbfilter und Rahmen. Unter 😀 stehen auch Uhrzeit, Datum, Ort, Temperatur, Höhe, Countdown und (wenn dein Gerät es erlaubt) der Akkustand. Verschieben mit einem Finger, mit zwei Fingern größer oder gedreht. Nochmal antippen wechselt das Aussehen. Ortsnamen: © OpenStreetMap, Wetter: Open-Meteo.com.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
   ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fVideo') || feat('fFace') ? '<h4>Blitz</h4><p>In der Kamera oben auf den <b>Blitz</b> tippen (gelb = an). Hinten leuchtet das Handylicht, vorne der Bildschirm. Gibt dein Gerät das Licht nicht frei, nimm unten links die Handy-Kamera.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen, über die Gruppen darüber springst du schneller hin. Bei Regenbogen, Drache, Laseraugen und Kaugummi den Mund aufmachen, „Tauschen“ vertauscht zwei Gesichter im Bild. Beim ersten Mal lädt die App dafür etwa 7 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
+  <h4>Sprachnachricht als Text</h4><p>Unter der Sprachnachricht auf <b>Als Text anzeigen</b> tippen. Beim ersten Mal lädt die App etwa 45 MB, am besten im WLAN. Die Umwandlung läuft nur auf deinem Gerät. Dialekt erkennt sie schlechter.</p>
+  ${galOn() ? '<h4>Galerie</h4><p>Hier liegen deine eigenen Snaps und Storys, wenn du sie beim Senden speicherst oder <b>Automatisch speichern</b> einschaltest. Nur auf diesem Gerät. Über ein Bild und „Aufs Handy“ kommt es in deine Foto-App.</p>' : ''}
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
   <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
@@ -955,6 +961,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.32.0', ['Sprachnachrichten als Text: unter der Nachricht auf „Als Text anzeigen“ tippen. Läuft nur auf deinem Gerät, beim ersten Mal etwa 45 MB laden.', 'Neue Galerie für deine eigenen Snaps und Storys: beim Senden speichern oder immer automatisch. Nur auf deinem Gerät.']],
   ['1.31.0', ['Fotos bearbeiten: neue Sticker für Uhrzeit, Zeigeruhr, Datum, Ort, Temperatur, Höhe, Akku, Countdown und deinen Namen. Antippen wechselt das Aussehen.', 'Dazu 10 Rahmen (Absperrband, Fasching, Konfetti, Schnee …), 7 neue Farbfilter, 4 Schriftstile und neue Pinsel (Dicke, Neon, 🐝).', 'Ist der Chat für dich gesperrt, steht das jetzt dabei.']],
   ['1.30.0', ['Lange Nachrichten sind gekürzt. „Mehr anzeigen“ öffnet den Rest.']],
   ['1.29.0', ['Text formatieren: Im Eingabefeld auf „Aa“ tippen. Fett, kursiv, unterstrichen, durchgestrichen, Überschrift, Listen und Zitat, mit Vorschau. Auch Bildtexte und geplante Nachrichten werden so angezeigt.']],
@@ -1178,9 +1185,9 @@ function photoDlg(file) {
   medPrep(file).then(p => {
     if (!p) return;
     const sn = snapOk(chatOf(S.cur)), sec = SECS.some(x => String(x[0]) === localStorage.getItem('wexchat_sec')) ? localStorage.getItem('wexchat_sec') : '5';
-    sheet(p.vid ? 'Video senden' : 'Foto senden', `${medPv(p)}${p.vid ? '' : editBtn()}${sn ? `<label class="vrow" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phSnap"><span><b>👻 Als Snap senden</b><small>Nur einmal ansehen, dann wird ${p.vid ? 'das Video' : 'das Foto'} gelöscht. Einen Screenshot kann die App nicht verhindern.</small></span></label><div id="phSec" class="secs" role="group" aria-label="Anzeigedauer" hidden>${SECS.map(([v, t]) => `<label><input type="radio" name="phS" value="${v}"${String(v) === sec ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}<div id="phCB"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"></div><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
-      editBind(p); if ($('phSnap')) $('phSnap').onchange = () => { const on = $('phSnap').checked; $('phSec').hidden = !on || p.vid; $('phCB').hidden = on; };
-      $('phGo').onclick = () => { if ($('phSnap') && $('phSnap').checked) { const v = +(document.querySelector('[name=phS]:checked') || { value: 5 }).value; try { localStorage.setItem('wexchat_sec', v); } catch (e) {} closeSheet(); return void sendMsg('snap', p.vid ? { media: newId(), v: p, dur: p.dur, sec: 0 } : { media: newId(), blob: p.blob, sec: v }).catch(e => { if (e && e.userMsg) toast(e.userMsg); }); }
+    sheet(p.vid ? 'Video senden' : 'Foto senden', `${medPv(p)}${p.vid ? '' : editBtn()}${sn ? `<label class="vrow" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phSnap"><span><b>👻 Als Snap senden</b><small>Nur einmal ansehen, dann wird ${p.vid ? 'das Video' : 'das Foto'} gelöscht. Einen Screenshot kann die App nicht verhindern.</small></span></label><div id="phSec" class="secs" role="group" aria-label="Anzeigedauer" hidden>${SECS.map(([v, t]) => `<label><input type="radio" name="phS" value="${v}"${String(v) === sec ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}${sn ? galChk().replace('style="', 'hidden style="') : ''}<div id="phCB"><label for="phCap">Bildunterschrift (optional)</label><input id="phCap" maxlength="500" value="${esc(($('cTx') && $('cTx').value) || '')}"></div><div class="btns"><button type="button" class="btn" id="phGo">Senden</button></div>`, () => {
+      editBind(p); if ($('phSnap')) $('phSnap').onchange = () => { const on = $('phSnap').checked; $('phSec').hidden = !on || p.vid; $('phCB').hidden = on; $('phGalL').hidden = !on; };
+      $('phGo').onclick = () => { if ($('phSnap') && $('phSnap').checked) { const v = +(document.querySelector('[name=phS]:checked') || { value: 5 }).value; try { localStorage.setItem('wexchat_sec', v); } catch (e) {} const gm = newId(), gw = galWant(), gc = chatOf(S.cur); closeSheet(); SNM[gm] = p; if (gw) galSave(gm, p, 'snap', chatName(gc), true); return void sendMsg('snap', p.vid ? { media: gm, v: p, dur: p.dur, sec: 0 } : { media: gm, blob: p.blob, sec: v }).catch(e => { if (e && e.userMsg) toast(e.userMsg); }); }
         const cap = $('phCap').value.trim(); closeSheet(); if ($('cTx') && cap && $('cTx').value.trim() === cap) { $('cTx').value = ''; txSize(); } sendMsg(p.vid ? 'video' : 'img', p.vid ? { media: newId(), v: p, dur: p.dur, thumb: p.thumb, text: cap } : { media: newId(), blob: p.blob, thumb: p.thumb, text: cap }).catch(() => {}); };
     });
   }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
@@ -1228,6 +1235,92 @@ function mediaFill(root) {
     mediaGet(im.dataset.media).then(u => { if (!u) return; if (im.src !== u) { const stick = S.stick; im.onload = () => { if (stick) toBottom(); }; im.src = u; } im.classList.add('full'); }).catch(() => {});
   });
 }
+/* Sprachnachricht als Text: läuft nur auf dem Gerät (./stt/, Worker), erst nach Tippen. Beim ersten Mal etwa 45 MB laden (danach Zwischenspeicher wex-stt-1).
+   Der Text bleibt nur im Arbeitsspeicher und wird nirgends gespeichert. VT[media] = { s: 'load'|'run'|'ok'|'err', p, t } */
+const VT = {}; let sttW = null, sttQ = Promise.resolve(), sttT = 0;
+const vtHtml = id => { const v = VT[id]; if (!v) return `<button type="button" class="vtb" data-a="vtext" data-id="${esc(id)}">Als Text anzeigen</button>`;
+  return v.s === 'ok' ? `<div class="vtt">${v.t ? esc(v.t) : '<i>Keine Sprache erkannt.</i>'}</div><small class="vtn">Automatisch erkannt, kann Fehler enthalten.</small>` : v.s === 'err' ? `<small class="vtn">${esc(v.t)}</small><button type="button" class="vtb" data-a="vtext" data-id="${esc(id)}">Nochmal versuchen</button>` : `<small class="vtn" role="status">${v.s === 'load' ? 'Spracherkennung wird geladen …' + (v.p ? ' ' + Math.round(v.p * 100) + ' %' : '') : 'Wird in Text umgewandelt …'}</small>`; };
+const vtSet = (id, o) => { VT[id] = Object.assign(VT[id] || {}, o); const st = S.stick; document.querySelectorAll('.vt[data-vt="' + CSS.escape(id) + '"]').forEach(x => { x.innerHTML = vtHtml(id); }); if (st && S.cur) toBottom(); };
+async function vPcm(url) {   // → 16 kHz, mono
+  const ab = await (await fetch(url)).arrayBuffer(), c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 16000, 16000);
+  const d = await new Promise((ok, no) => { const p = c.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }), out = d.getChannelData(0).slice();
+  for (let k = 1; k < d.numberOfChannels; k++) { const x = d.getChannelData(k); for (let i = 0; i < out.length; i++) out[i] += x[i]; } if (d.numberOfChannels > 1) for (let i = 0; i < out.length; i++) out[i] /= d.numberOfChannels;
+  return out;
+}
+const sttEnd = () => { clearTimeout(sttT); if (sttW) { sttW.terminate(); sttW = null; } };
+function sttRun(id, pcm) {
+  clearTimeout(sttT);
+  return new Promise((ok, no) => {
+    if (!sttW) sttW = new Worker('./stt/w.js', { type: 'module' }); const w = sttW; let dead = setTimeout(() => { sttEnd(); no(Error('zu lange')); }, 3e5);
+    const alive = () => { clearTimeout(dead); dead = setTimeout(() => { sttEnd(); no(Error('zu lange')); }, 3e5); };
+    w.onerror = e => { clearTimeout(dead); sttEnd(); no(Error(e.message || 'Worker')); };
+    w.onmessage = e => { const m = e.data; alive(); if (m.p != null) { if (Math.round(m.p * 100) !== Math.round((VT[id].p || 0) * 100)) vtSet(id, { s: 'load', p: m.p }); return; } if (m.run) return vtSet(id, { s: 'run' }); clearTimeout(dead); if (m.err) no(Error(m.err)); else ok(m.text); };
+    w.postMessage({ id, pcm }, [pcm.buffer]);
+  }).finally(() => { if (sttW) sttT = setTimeout(sttEnd, 90000); });   // Speicher wieder freigeben
+}
+async function vText(id) {
+  if (VT[id] && VT[id].s !== 'err') return;
+  if (localStorage.getItem('wexchat_stt') !== '1' && !await ask('Sprachnachricht als Text', 'Beim ersten Mal lädt die App dafür etwa 45 MB, am besten im WLAN. Danach geht es auch ohne Netz. Die Aufnahme bleibt auf deinem Gerät, nichts wird verschickt. Dialekt und undeutliche Stellen erkennt sie schlechter.', 'Laden und anzeigen')) return;
+  vtSet(id, { s: 'load', p: 0, t: '' });
+  sttQ = sttQ.then(async () => {
+    try {
+      const u = await mediaGet(id).catch(() => ''); if (!u) throw userErr(navigator.onLine ? 'Sprachnachricht nicht mehr verfügbar.' : 'Die Aufnahme ist noch nicht geladen. Dafür brauchst du Internet.');
+      const pcm = await vPcm(u).catch(() => { throw userErr('Dieses Gerät kann die Aufnahme nicht umwandeln.'); }); let q = 0; for (let i = 0; i < pcm.length; i += 7) q += pcm[i] * pcm[i];
+      const t = Math.sqrt(q / (pcm.length / 7 || 1)) < .0008 ? '' : await sttRun(id, pcm);
+      try { localStorage.setItem('wexchat_stt', '1'); } catch (er) {}
+      vtSet(id, { s: 'ok', t: t.replace(/(?<!\p{L})(\p{L}+)(?:[ ,.]+\1(?!\p{L})){3,}/giu, '$1') });
+    } catch (er) { console.warn('Als Text', er); vtSet(id, { s: 'err', t: er && er.userMsg ? er.userMsg : navigator.onLine ? 'Das hat nicht geklappt. Vielleicht reicht der Speicher auf dem Gerät nicht.' : 'Beim ersten Mal brauchst du Internet.' }); }
+  });
+}
+
+/* ---------- Galerie: eigene Snaps und Storys, nur auf diesem Gerät (IndexedDB „wexgal“, je Konto) ---------- */
+const galOn = () => feat('fSnap') || feat('fStory'), galAuto = () => localStorage.getItem('wexchat_galauto') === '1';
+let galP = null, galU = []; const SNM = {};   // SNM: in dieser Sitzung gesendete Snaps, zum nachträglichen Speichern
+const galDb = () => galP || (galP = new Promise((ok, no) => { const r = indexedDB.open('wexgal', 1); r.onupgradeneeded = () => { r.result.createObjectStore('p', { keyPath: 'id' }).createIndex('u', 'u'); }; r.onsuccess = () => ok(r.result); r.onerror = () => { galP = null; no(r.error); }; }));
+const galTx = async (mode, f) => { const d = await galDb(); return new Promise((ok, no) => { const t = d.transaction('p', mode), r = f(t.objectStore('p')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error || Error('Speicher')); }); };
+const galAll = async () => ((await galTx('readonly', o => o.index('u').getAll(uid()))) || []).sort((a, b) => b.t - a.t);
+async function galThumb(p) {
+  try {
+    let el, w, h;
+    if (p.vid) { el = document.createElement('video'); el.muted = true; el.playsInline = true; const u = vidUrl(p.bytes, p.mt); await new Promise((ok, no) => { el.onloadeddata = ok; el.onerror = no; setTimeout(no, 4000); el.src = u; }); w = el.videoWidth; h = el.videoHeight; }
+    else { el = new Image(); await new Promise((ok, no) => { el.onload = ok; el.onerror = no; el.src = p.blob; }); w = el.naturalWidth; h = el.naturalHeight; }
+    const c = document.createElement('canvas'), z = Math.min(w, h); c.width = c.height = 240; c.getContext('2d').drawImage(el, (w - z) / 2, (h - z) / 2, z, z, 0, 0, 240, 240); return c.toDataURL('image/jpeg', .72);
+  } catch (e) { return p.thumb || ''; }
+}
+// p = { blob } oder { vid, bytes, mt, dur }; id = Medien-ID (kein doppeltes Speichern), art 'snap'|'story', to = an wen
+async function galSave(id, p, art, to, quiet) {
+  try {
+    const x = { id: uid() + '_' + id, u: uid(), t: Date.now(), art, to: String(to || '').slice(0, 60), th: await galThumb(p) }; if (p.vid) Object.assign(x, { vid: true, bytes: p.bytes, mt: p.mt, dur: p.dur || 0 }); else x.blob = p.blob;
+    await galTx('readwrite', o => o.put(x)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (!quiet) toast('In deiner Galerie gespeichert.'); if (S.view === 'gal') galFill(); return true;
+  } catch (e) { console.warn('Galerie', e); toast('Nicht gespeichert: Auf dem Gerät ist zu wenig Speicher frei.'); return false; }
+}
+const galChk = () => `<label class="vrow" id="phGalL" style="margin:0 0 8px"><input type="checkbox" class="wsw" id="phGal"${galAuto() ? ' checked' : ''}><span><b>In meiner Galerie speichern</b><small>Nur auf diesem Gerät, nur für dich.</small></span></label>`;
+const galWant = () => !!($('phGal') && $('phGal').checked);
+async function galFill() {
+  const el = $('galV'); if (!el) return; let L = []; try { L = await galAll(); } catch (e) { el.innerHTML = '<div class="empty">Die Galerie lässt sich auf diesem Gerät nicht öffnen.</div>'; return; }
+  galU.forEach(u => URL.revokeObjectURL(u)); galU = []; let h = `<label class="vrow card"><input type="checkbox" class="wsw" id="galA"${galAuto() ? ' checked' : ''}><span><b>Automatisch speichern</b><small>Jeden Snap und jede Story, die du verschickst, hier ablegen.</small></span></label>`, mo = '';
+  if (!L.length) h += '<div class="empty">Noch nichts gespeichert. Schalte beim Senden „In meiner Galerie speichern“ ein, dann findest du deine Snaps hier wieder.</div>';
+  L.forEach((x, i) => { const m = new Date(x.t).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }); if (m !== mo) { h += (mo ? '</div>' : '') + `<h3 class="galM">${m}</h3><div class="mgrid">`; mo = m; } h += `<button type="button" class="mgv" data-gi="${i}" aria-label="${x.vid ? 'Video' : 'Foto'} vom ${new Date(x.t).toLocaleDateString('de-DE')}"><img src="${esc(x.th)}" alt="">${x.vid ? '<i>▶</i>' : ''}</button>`; });
+  if (mo) h += '</div>'; h += '<p class="mut galN">Deine Galerie liegt nur auf diesem Gerät. Löschst du die App oder wechselst das Handy, ist sie weg. Wichtiges sichere über das Bild mit „Aufs Handy“.</p>';
+  if (!el.isConnected) return; el.innerHTML = h; $('galA').onchange = e => { try { localStorage.setItem('wexchat_galauto', e.target.checked ? '1' : '0'); } catch (er) {} };
+  el.querySelectorAll('[data-gi]').forEach(b => b.onclick = () => galView(L, +b.dataset.gi));
+}
+async function galOut(x) {   // aufs Handy: Teilen-Fenster (iPhone: „Bild sichern“) oder Download
+  const mt = x.vid ? x.mt : 'image/jpeg', bl = x.vid ? new Blob([x.bytes], { type: mt }) : await (await fetch(x.blob)).blob(), n = 'Snap_' + new Date(x.t).toLocaleString('sv-SE').replace(/[ :]/g, '-') + (x.vid ? (/mp4/.test(mt) ? '.mp4' : '.webm') : '.jpg'), f = new File([bl], n, { type: mt });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); toast('Gespeichert, siehe Downloads.');
+}
+function galView(L, i) {
+  const o = document.createElement('div'); o.className = 'imgv galv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Galerie');
+  const show = () => { const x = L[i], u = x.vid ? vidUrl(x.bytes, x.mt) : ''; if (u) galU.push(u);
+    o.innerHTML = `${x.vid ? `<video src="${u}" controls autoplay loop playsinline></video>` : `<img src="${esc(x.blob)}" alt="Gespeicherter Snap" draggable="false">`}<div class="gaT"><span><b>${x.art === 'story' ? 'Story' : 'Snap' + (x.to ? ' an ' + esc(x.to) : '')}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · ${hhmm(x.t)}</small></span><button type="button" data-g="x" aria-label="Schließen">${svg(ICON.x, 24)}</button></div>${i > 0 ? '<button type="button" class="gaN l" data-g="p" aria-label="Neueres">‹</button>' : ''}${i < L.length - 1 ? '<button type="button" class="gaN r" data-g="n" aria-label="Älteres">›</button>' : ''}<div class="gaF"><button type="button" data-g="out">Aufs Handy</button><button type="button" data-g="del">${svg(ICON.trash, 18)} Löschen</button></div>`; };
+  const end = () => { removeEventListener('keydown', key); o.remove(); }, go = d => { if (L[i + d]) { i += d; show(); } }, key = e => { if (e.key === 'Escape') end(); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }; let x0 = null;
+  o.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true }); o.addEventListener('touchend', e => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) go(d < 0 ? 1 : -1); x0 = null; });
+  o.addEventListener('click', async e => { const b = e.target.closest('[data-g]'); if (!b) return; const k = b.dataset.g, x = L[i]; if (k === 'x') end(); if (k === 'p') go(-1); if (k === 'n') go(1); if (k === 'out') galOut(x).catch(() => toast('Das hat nicht geklappt.'));
+    if (k === 'del') { end(); binAt(document.querySelector('[data-gi="' + i + '"]')); if (!await ask('Löschen?', 'Das ' + (x.vid ? 'Video' : 'Foto') + ' verschwindet aus deiner Galerie.', 'Löschen', true)) return; await galTx('readwrite', s => s.delete(x.id)); galFill(); toast('Gelöscht.'); } });
+  addEventListener('keydown', key); document.body.append(o); show();
+}
 // Abspielen: ein Player für alle Sprachnachrichten; Geschwindigkeit 1× / 1,5× / 2× (gemerkt)
 let player = null, playId = '';
 const RATES = [1, 1.5, 2];
@@ -1257,12 +1350,13 @@ function msgMenu(mid) {
   hap(12);
   const mine = (m.re || {})[uid()], canDel = m.by === uid() || isMod(), canEd = canEdit(m, c), pinned = c.pin && c.pin.mid === m.id;
   sheet('Nachricht', `<div class="emo" role="group" aria-label="Reagieren">${EMO.map(e => `<button type="button" data-re="${e}" class="${mine === e ? 'on' : ''}" aria-label="Reagieren mit ${e}">${e}</button>`).join('')}</div>
-    <div class="mact">${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) && m.kind !== 'snap' ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}${m.kind === 'snap' ? '' : `<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>`}${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
+    <div class="mact">${m.kind === 'snap' && m.by === uid() && SNM[m.media] ? `<button type="button" class="btn sec" data-ma="gal">${svg(ICON.img, 18)} In Galerie speichern</button>` : ''}${canWrite(c) ? `<button type="button" class="btn sec" data-ma="reply">${svg(ICON.reply, 18)} Antworten</button>` : ''}${canPin(c) && m.kind !== 'snap' ? `<button type="button" class="btn sec" data-ma="pin">${svg(ICON.pinp, 18)} ${pinned ? 'Lösen' : 'Anheften'}</button>` : ''}${m.kind === 'poll' && !m.closed && (m.by === uid() || isMod()) ? `<button type="button" class="btn sec" data-ma="pclose">${svg(ICON.poll, 18)} Umfrage beenden</button>` : ''}${m.kind === 'snap' ? '' : `<button type="button" class="btn sec" data-ma="fwd">${svg(ICON.fwd, 18)} Weiterleiten</button>`}${m.by === uid() && (c.type === 'dm' || c.type === 'group') ? `<button type="button" class="btn sec" data-ma="info">${svg(ICON.info, 18)} Info</button>` : ''}${m.by !== uid() ? `<button type="button" class="btn sec" data-ma="rep">${svg(ICON.flag, 18)} Melden</button>` : ''}${canEd ? `<button type="button" class="btn sec" data-ma="edit">${svg(ICON.edit, 18)} Bearbeiten</button>` : ''}${m.text ? `<button type="button" class="btn sec" data-ma="copy">${svg(ICON.copy, 18)} Kopieren</button>` : ''}${canDel ? `<button type="button" class="btn dng" data-ma="del">${svg(ICON.trash, 18)} Für alle löschen</button>` : ''}</div>
     ${Object.keys(m.re || {}).length ? `<p class="mut rxl">${Object.entries(m.re).map(([u, e]) => esc(e + ' ' + dnameT(u))).join(' · ')}</p>` : ''}`, b => {
     b.querySelectorAll('[data-re]').forEach(x => x.onclick = () => { closeSheet(); react(m, x.dataset.re); });
     b.querySelectorAll('[data-ma]').forEach(x => x.onclick = async () => {
       const a = x.dataset.ma; closeSheet();
       if (a === 'reply') startReply(m);
+      if (a === 'gal') galSave(m.media, SNM[m.media], 'snap', chatName(c));
       if (a === 'edit') startEdit(m);
       if (a === 'pin') pinSet(pinned ? null : m);
       if (a === 'fwd') fwdDlg(m);
@@ -2136,10 +2230,10 @@ function render() {
   if (!S.user) { R.classList.remove('inchat'); nav.hidden = true; delete nav.dataset.h; if (!$('login')) { delete app.dataset.h; renderLogin(app); } return; }
   if (!S.meLoaded || !S.supChecked) return plain(skel);
   if (!active()) return plain(gateHtml());
-  if (S.view === 'adm' && !isMod()) S.view = 'chats';
+  if (S.view === 'adm' && !isMod() || S.view === 'gal' && !galOn()) S.view = 'chats';
   if (S.cur && !chatOf(S.cur) && S.loadedA) S.cur = null;   // z. B. Gruppe verlassen oder gelöscht
   const t = unreadTotals();
-  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
+  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ...(galOn() ? [['gal', 'Galerie', ICON.img, 0]] : []), ['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
   const navHtml = tabs.map(([k, l, ic, n]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   if (nav.dataset.h !== navHtml) { const pill = document.getElementById('navpill'); nav.dataset.h = navHtml; nav.innerHTML = navHtml; if (pill) nav.prepend(pill); navPill(); }
   R.dataset.view = S.view;
@@ -2159,12 +2253,13 @@ function render() {
   }
   if (inChat) { delete app.dataset.h; chatPane(app); return; }
   delete app.dataset.cid;
-  const html = `<div class="view">${err}${!ready ? skel : S.view === 'konto' ? '<h2>' + (wexOneAcct() ? 'Mehr' : 'Mein Konto') + '</h2><div id="acctV"></div>' : S.view === 'adm' ? admView() : listView()}</div>`;
+  const html = `<div class="view">${err}${!ready ? skel : S.view === 'konto' ? '<h2>' + (wexOneAcct() ? 'Mehr' : 'Mein Konto') + '</h2><div id="acctV"></div>' : S.view === 'gal' ? '<h2>Galerie</h2><div id="galV"><div class="skel"><i></i><i></i></div></div>' : S.view === 'adm' ? admView() : listView()}</div>`;
   if (app.dataset.h !== html) {
     app.dataset.h = html; const key = S.view;
     const draw = () => { app.innerHTML = html; app.dataset.v = key; };
     if (window.wexKeepUI) wexKeepUI(app, draw, key); else draw();
     if (S.view === 'konto' && $('acctV')) acctFill($('acctV'));
+    if (S.view === 'gal' && $('galV')) galFill();
   }
 }
 function renderLogin(app) {
@@ -2334,7 +2429,7 @@ function msgsHtml(c) {
       if (m.reply) body += `<button type="button" class="rq" data-a="jump" data-id="${esc(m.reply.id)}"><b>${esc(rqN(m.reply))}</b>${esc(pubT(m.reply.text))}</button>`;
       if (m.kind === 'img') body += `<img class="mi" data-media="${esc(m.media || '')}" src="${esc(m.thumb || '')}" alt="Foto" data-a="zoom">`;
       if (m.kind === 'video') body += `<button type="button" class="mv" data-a="vidPlay" data-media="${esc(m.media || '')}" aria-label="Video abspielen, ${+m.dur || 0} Sekunden"><img src="${esc(m.thumb || '')}" alt=""><i aria-hidden="true">${svg(ICON.play, 26)}</i><small>${fmtDur(+m.dur || 0)}</small></button>`;
-      if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>`;
+      if (m.kind === 'voice') body += `<div class="vo" data-media="${esc(m.media || '')}" data-dur="${+m.dur || 0}"><button type="button" data-a="play" aria-label="Sprachnachricht abspielen">${svg(ICON.play, 18)}</button><span class="vb"><i></i></span><small>${fmtDur(+m.dur || 0)}</small><button type="button" class="spd" data-a="spd" aria-label="Wiedergabegeschwindigkeit ändern">${rateTxt()}</button></div>${m.media ? `<div class="vt" data-vt="${esc(m.media)}">${vtHtml(m.media)}</div>` : ''}`;
       if (m.kind === 'snap') body += snapHtml(m);
       if (m.kind === 'loc') body += locHtml(m);
       if (m.kind === 'poll') body += pollHtml(m);
@@ -2966,13 +3061,13 @@ function storyDlg(file) {
     if (!p) return;
     const g = S.me && S.me.grp, last = localStorage.getItem('wexchat_stvis') || 'all', R = [['all', 'Alle im Chat', 'Jedes Mitglied mit Zugang zu We(x) Chat']].concat(g ? [['grp', 'Meine Gruppe', gname(g) || 'Nur Mitglieder deiner Gruppe']] : []).concat([['sel', 'Bestimmte Personen', 'Nur wen du auswählst']]), def = R.some(r => r[0] === last) ? last : 'all'; let picks = [];
     try { picks = JSON.parse(localStorage.getItem('wexchat_stsel') || '[]').filter(u => S.dir[u]); } catch (e) {}
-    sheet('Story posten', `${medPv(p)}${p.vid ? '' : editBtn()}<label for="phCap">Text (optional)</label><input id="phCap" maxlength="200"><b class="lbl">Wer darf sie sehen?</b>${R.map(([k, t, d]) => `<label class="vrow"><input type="radio" name="stV" value="${k}"${k === def ? ' checked' : ''}><span><b>${t}</b><small>${esc(d)}</small></span></label>`).join('')}<div id="stP"${def === 'sel' ? '' : ' hidden'}>${searchBox}${peopleList(picks, true)}</div><small class="mut">Wen du blockiert hast, der sieht deine Story nicht.</small><div class="btns"><button type="button" class="btn" id="phGo">Posten</button></div>`, bx => {
+    sheet('Story posten', `${medPv(p)}${p.vid ? '' : editBtn()}<label for="phCap">Text (optional)</label><input id="phCap" maxlength="200"><b class="lbl">Wer darf sie sehen?</b>${R.map(([k, t, d]) => `<label class="vrow"><input type="radio" name="stV" value="${k}"${k === def ? ' checked' : ''}><span><b>${t}</b><small>${esc(d)}</small></span></label>`).join('')}<div id="stP"${def === 'sel' ? '' : ' hidden'}>${searchBox}${peopleList(picks, true)}</div><small class="mut">Wen du blockiert hast, der sieht deine Story nicht.</small>${galChk().replace('margin:0 0 8px', 'margin:10px 0 0')}<div class="btns"><button type="button" class="btn" id="phGo">Posten</button></div>`, bx => {
       editBind(p); bindSearch(bx); bx.querySelectorAll('[name=stV]').forEach(x => x.onchange = () => { $('stP').hidden = bx.querySelector('[name=stV]:checked').value !== 'sel'; });
       $('phGo').onclick = () => {
         const v = bx.querySelector('[name=stV]:checked').value, sel = [...bx.querySelectorAll('[data-pick]:checked')].map(x => x.dataset.pick).slice(0, 300); if (v === 'sel' && !sel.length) return toast('Bitte mindestens eine Person wählen.');
         const text = $('phCap').value.trim(), vis = v === 'all' ? ['all'] : v === 'grp' ? ['g_' + g] : [uid(), ...sel]; try { localStorage.setItem('wexchat_stvis', v); if (v === 'sel') localStorage.setItem('wexchat_stsel', JSON.stringify(sel)); } catch (e) {}
-        closeSheet();
-        run(async () => { const id = newId(), exp = Date.now() + STORY_TTL, b = F.writeBatch(db); if (p.vid) VMEM[id] = p; else STM[id] = p.blob; b.set(F.doc(db, 'chatStory', id), Object.assign({ by: uid(), name: myName(), t: F.serverTimestamp(), exp, vis, thumb: p.thumb, text }, p.vid ? { vid: true } : {})); b.set(F.doc(db, 'chatStoryMedia', id), Object.assign({ by: uid(), exp, vis, data: p.vid ? F.Bytes.fromUint8Array(p.bytes) : p.blob }, p.vid ? { mt: p.mt } : {})); await b.commit(); }, 'Deine Story ist online. Sie verschwindet nach 24 Stunden.');
+        const gw = galWant(); closeSheet();
+        run(async () => { const id = newId(); if (gw) galSave(id, p, 'story', '', true); const exp = Date.now() + STORY_TTL, b = F.writeBatch(db); if (p.vid) VMEM[id] = p; else STM[id] = p.blob; b.set(F.doc(db, 'chatStory', id), Object.assign({ by: uid(), name: myName(), t: F.serverTimestamp(), exp, vis, thumb: p.thumb, text }, p.vid ? { vid: true } : {})); b.set(F.doc(db, 'chatStoryMedia', id), Object.assign({ by: uid(), exp, vis, data: p.vid ? F.Bytes.fromUint8Array(p.bytes) : p.blob }, p.vid ? { mt: p.mt } : {})); await b.commit(); }, 'Deine Story ist online. Sie verschwindet nach 24 Stunden.');
       };
     });
   }).catch(e => toast(e.userMsg || 'Fehler: ' + errMsg(e)));
@@ -2983,7 +3078,7 @@ function stView(who, rest) {
   let L = stAll()[who] || [], i = Math.max(0, L.findIndex(s => !stSeen[s.id])); if (!L.length) return; const own = who === uid(), DUR = 6000;
   document.querySelectorAll('.stv').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'imgv stv'; o.setAttribute('role', 'dialog'); const nm = () => pubNT(who, L[0].name); o.setAttribute('aria-label', 'Story von ' + nm());
-  o.innerHTML = `<img alt="Story" draggable="false"><div class="stH"><div class="stS">${L.map(() => '<i><b></b></i>').join('')}</div><div class="stN">${avHtml(who, L[0].name, 36)}<span><b>${esc(own ? 'Deine Story' : nm())}</b><small></small></span><button type="button" data-s="x" aria-label="Schließen">${svg(ICON.x, 24)}</button></div></div><div class="stT"></div><div class="stF">${own ? `<button type="button" data-s="who">👁 <span>…</span></button><button type="button" data-s="add">${svg(ICON.plus, 18)} Foto</button><button type="button" data-s="del">${svg(ICON.trash, 18)} Löschen</button>` : `<button type="button" data-s="re">${svg(ICON.reply, 18)} Antworten</button><button type="button" data-s="rep">${svg(ICON.flag, 18)} Melden</button>`}</div>`;
+  o.innerHTML = `<img alt="Story" draggable="false"><div class="stH"><div class="stS">${L.map(() => '<i><b></b></i>').join('')}</div><div class="stN">${avHtml(who, L[0].name, 36)}<span><b>${esc(own ? 'Deine Story' : nm())}</b><small></small></span><button type="button" data-s="x" aria-label="Schließen">${svg(ICON.x, 24)}</button></div></div><div class="stT"></div><div class="stF">${own ? `<button type="button" data-s="who">👁 <span>…</span></button><button type="button" data-s="add">${svg(ICON.plus, 18)} Foto</button><button type="button" data-s="save">Speichern</button><button type="button" data-s="del">${svg(ICON.trash, 18)} Löschen</button>` : `<button type="button" data-s="re">${svg(ICON.reply, 18)} Antworten</button><button type="button" data-s="rep">${svg(ICON.flag, 18)} Melden</button>`}</div>`;
   const im = o.querySelector('img'); let vd = null, raf = 0, t0 = 0, done = 0, hold = false, ready = false, no = 0;
   const vOff = () => { if (vd) { vd.onended = null; vd.pause(); vd.remove(); vd = null; } im.hidden = false; o.querySelectorAll('.vsnd').forEach(x => x.remove()); };
   const end = () => { cancelAnimationFrame(raf); vOff(); removeEventListener('keydown', key); o.remove(); render(); };
@@ -3007,6 +3102,7 @@ function stView(who, rest) {
     if (a === 'add') { end(); stAdd(); }
     if (a === 'who') { end(); stWho(s); }
     if (a === 'del') { end(); stDel(s); }
+    if (a === 'save') run(async () => galSave(s.id, s.vid ? await vidGet(s.id, 'chatStoryMedia') : { blob: await stGet(s) }, 'story', ''));
     if (a === 're') { end(); run(async () => { await openDm(who); S.reply = { id: 'story', name: S.dir[who] ? S.dir[who].name || s.name : s.name, text: '📖 Story' + (s.text ? ': ' + s.text.slice(0, 120) : ''), kind: 'text' }; render(); setTimeout(() => $('cTx') && $('cTx').focus(), 60); }); }
     if (a === 'rep') { end(); stReport(s); } });
   addEventListener('keydown', key); document.body.append(o); t0 = performance.now(); raf = requestAnimationFrame(tick); show();
@@ -3223,6 +3319,7 @@ document.addEventListener('click', async ev => {
     case 'spd': rateNext(); return;
     case 'zoom': if (b.classList.contains('full')) imgView(b.src); else toast('Foto lädt noch …'); return;
     case 'rxi': msgMenu(id); return;
+    case 'vtext': vText(id); return;
     case 'jump': jumpTo(id); return;
     case 'long': lgTog(b, id); return;
     case 'chanMake': return ensureChannels(true);
