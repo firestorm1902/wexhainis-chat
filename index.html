@@ -335,6 +335,13 @@ html.wexkb .cin{padding-bottom:6px}
 .lopt{display:flex;flex-direction:column;gap:8px}.lopt .row{display:flex;gap:8px;flex-wrap:wrap}.lopt .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.lmap.live .pin::after{animation:none}}
 .cin textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px;line-height:1.35}
+/* Formatierter Text und Formatleiste */
+.fmt .cin.typed [data-a=photo]{display:none}
+.tx .fh{display:block;font-size:1.18em;line-height:1.25;margin:2px 0}.tx .fq{display:block;border-left:3px solid currentColor;padding-left:9px;margin:3px 0;opacity:.82}.tx ul,.tx ol{margin:3px 0;padding-left:1.45em;white-space:normal}.tx li{margin:1px 0;overflow-wrap:anywhere}.schl .tx{white-space:pre-wrap;margin:4px 0;overflow-wrap:anywhere}
+.cwr{position:relative;flex:1;min-width:0;display:flex}.cin .cwr textarea{padding-right:46px}.fmA{position:absolute;right:2px;bottom:2px;width:42px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--mu);font:700 1rem system-ui,sans-serif;padding:0;cursor:pointer}
+.fmt .fmA{color:#141414;background:var(--wy)}.fmw{display:none;background:var(--card);border-top:1px solid var(--line)}.fmt .fmw{display:block}.fmw:has(~.recording),.fmw:has(~.preview){display:none!important}
+.fmb{display:flex;gap:2px;padding:4px 6px 0;max-width:560px}.fmb button{flex:1;min-width:0;height:42px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 1.08rem system-ui,sans-serif;padding:0;cursor:pointer}.fmb button:active{background:var(--wy2)}.fmb button:focus-visible,.fmA:focus-visible{outline:3px solid var(--wy);outline-offset:-3px}.fmh{font-size:1.35rem}
+.fmp{padding:6px 14px 4px;max-height:136px;overflow-y:auto;border-bottom:1px solid var(--line)}.fmp small{display:block;position:sticky;top:-6px;background:var(--card);color:var(--mu);font-size:.75rem}.fmp .tx{white-space:pre-wrap;overflow-wrap:anywhere}
 .cbt{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 .cbt.go{background:var(--wy);color:#141414}
 .cin [data-a=later]{display:none}.cin.typed [data-a=later]{display:flex}.cin.typed [data-a=more]{display:none}
@@ -368,7 +375,7 @@ html.wexkb .cin{padding-bottom:6px}
 .lpv{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0 / .16);display:flex;align-items:center;gap:6px;padding:6px;z-index:5}.lpv .lpc{flex:1;margin:0;max-width:none;background:transparent}
 .lpv>button{flex:none;border:0;background:transparent;color:var(--mu);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 /* Sprachnachricht: Vorschau vor dem Senden */
-.recp{display:none;flex:1;align-items:center;gap:8px;min-height:44px}.cin.preview .recp{display:flex}.cin.preview textarea,.cin.preview [data-a=photo],.cin.preview [data-a=more],.cin.preview [data-a=later],.cin.preview #cMic{display:none}.cin.preview #cGo{display:flex}
+.recp{display:none;flex:1;align-items:center;gap:8px;min-height:44px}.cin.preview .recp{display:flex}.cin.preview .cwr,.cin.preview textarea,.cin.preview [data-a=photo],.cin.preview [data-a=more],.cin.preview [data-a=later],.cin.preview #cMic{display:none}.cin.preview #cGo{display:flex}
 .recp .vo{flex:1;min-width:0}
 .recb .rstop{border:0;background:transparent;color:#e23b2e;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
 /* Mehrere Fotos */
@@ -390,7 +397,7 @@ html.wexkb .cin{padding-bottom:6px}
 .lqk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .cin #cGo{display:none}.cin.typed #cGo,.cin.recording #cGo{display:flex}.cin.typed #cMic,.cin.recording #cMic{display:none}
 .recb{display:none;flex:1;align-items:center;gap:10px;min-height:44px;padding:0 6px;font-weight:700}
-.cin.recording .recb{display:flex}.cin.recording textarea,.cin.recording [data-a=photo]{display:none}
+.cin.recording .recb{display:flex}.cin.recording .cwr,.cin.recording textarea,.cin.recording [data-a=photo]{display:none}
 .recb .btn{margin-left:auto}
 .rdot{width:12px;height:12px;border-radius:50%;background:#e5383b;animation:rdot 1s ease-in-out infinite}
 @keyframes rdot{50%{opacity:.25}}
@@ -668,7 +675,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.29.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -827,7 +834,7 @@ function preview(c) {
   const who = l.by === uid() ? 'Du: ' : (c.type !== 'dm' ? wexNkT(l.by, pubN(l.by, l.name).split(' ')[0]) + ': ' : '');
   return who + pubT(l.text);
 }
-const kindTxt = (kind, text, dur, live) => kind === 'snap' ? '👻 Snap' : kind === 'video' ? '🎬 ' + (text || 'Video') : kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
+const kindTxt = (kind, text0, dur, live, text = kind === 'poll' ? text0 : fmtP(text0)) => kind === 'snap' ? '👻 Snap' : kind === 'video' ? '🎬 ' + (text || 'Video') : kind === 'poll' ? '📊 ' + (text || 'Umfrage') : kind === 'loc' ? (live ? '📍 Live-Standort' : '📍 Standort') : kind === 'img' ? '📷 ' + (text || 'Foto') : kind === 'voice' ? '🎤 Sprachnachricht' + (dur ? ' (' + fmtDur(dur) + ')' : '') : (text || '');
 const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const p2 = n => String(n).padStart(2, '0');
 function tShort(t) {
@@ -844,8 +851,34 @@ function dayLabel(t) {
   if (d.toDateString() === y.toDateString()) return 'Gestern';
   return ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][d.getDay()] + ', ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
 }
-// Links im Text anklickbar (nach dem Escapen)
-const linkify = s => s.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)"'\]]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+/* ---------- Text formatieren: *fett* _kursiv_ __unterstrichen__ ~durchgestrichen~, am Zeilenanfang „# “ Überschrift, „- “ Liste, „1. “ Nummern, „> “ Zitat ----------
+   Gespeichert wird immer der einfache Text mit diesen Zeichen. fmtH = Anzeige (HTML, escaped), fmtP = ohne Zeichen (Vorschau, Suche, Kopieren, Antworten).
+   Der Server entfernt sie für Push genauso: fmtP in functions/chat.js (strichliste). Änderungen immer an beiden Stellen. */
+const FMT = [['__', 'u'], ['*', 'b'], ['_', 'i'], ['~', 's']].map(([z, t]) => { const q = z === '*' ? '\\*' : z, c = z === '*' ? '\\*' : z[0]; return { z, t, re: new RegExp('(^|[^\\p{L}\\p{N}' + c + '])' + q + '(?=[^\\s' + c + '])([^' + c + '\\n]*?[^\\s' + c + '])' + q + '(?![\\p{L}\\p{N}' + c + '])', 'gu') }; });
+const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]*~_]/gi;
+function fmtIn(raw, html) {   // eine Zeile; Links bleiben unangetastet (Platzhalter)
+  const L = []; let t = String(raw).replace(/[\uE000\uE001]/g, '').replace(URL_RE, u => '\uE000' + (L.push(u) - 1) + '\uE001'); if (html) t = esc(t);
+  FMT.forEach(x => { t = t.replace(x.re, html ? `$1<${x.t}>$2</${x.t}>` : '$1$2'); });
+  return t.replace(/\uE000(\d+)\uE001/g, (_, i) => html ? `<a href="${esc(L[i])}" target="_blank" rel="noopener noreferrer">${esc(L[i])}</a>` : L[i]);
+}
+const fmtNum = l => { const m = /^(\d{1,3})[.)] +(\S.*)$/.exec(l); return m && [+m[1], m[2]]; };
+function fmtH(raw) {
+  const Z = String(raw || '').split('\n'), out = []; let para = [], i = 0;
+  const flush = () => { if (para.length) { out.push(para.join('\n')); para = []; } };
+  const block = (re, tag, cls) => { const it = []; while (i < Z.length && re.test(Z[i])) it.push(fmtIn(Z[i++].replace(re, '$1'), true)); flush(); out.push(tag === 'ul' ? `<ul>${it.map(x => `<li>${x}</li>`).join('')}</ul>` : `<${tag} class="${cls}">${it.join('\n')}</${tag}>`); };
+  while (i < Z.length) {
+    const l = Z[i], n = fmtNum(l), n2 = n && i + 1 < Z.length && fmtNum(Z[i + 1]);
+    if (/^#{1,3} +\S/.test(l)) { flush(); out.push(`<strong class="fh">${fmtIn(l.replace(/^#{1,3} +/, ''), true)}</strong>`); i++; }
+    else if (/^> ?\S/.test(l)) block(/^> ?(\S.*)$/, 'span', 'fq');
+    else if (/^[-•] +\S/.test(l)) block(/^[-•] +(\S.*)$/, 'ul');
+    else if (n && n2 && n2[0] === n[0] + 1) {   // erst ab zwei Punkten, sonst würde „24. Dezember …“ zur Liste
+      const it = []; let k = n[0], m; while (i < Z.length && (m = fmtNum(Z[i])) && m[0] === k) { it.push(`<li>${fmtIn(m[1], true)}</li>`); k++; i++; }
+      flush(); out.push(`<ol start="${n[0]}">${it.join('')}</ol>`);
+    } else { para.push(fmtIn(l, true)); i++; }
+  }
+  flush(); return out.join('');
+}
+const fmtP = raw => String(raw || '').split('\n').map(l => fmtIn(l.replace(/^#{1,3} +(?=\S)/, '').replace(/^> ?(?=\S)/, ''), false)).join('\n');
 
 /* ---------- Ungelesen-Zähler: nur für Chats mit neuer Nachricht nachzählen (kostet je Chat eine Zählung) ---------- */
 const unreadKey = {};
@@ -887,7 +920,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Chats</h4><p>Unter „Chats“ stehen deine Einzel- und Gruppenchats. Über <b>＋ Neu</b> startest du einen Chat mit einem Mitglied oder legst eine Gruppe an.</p>
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
-  <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li></ul>
+  <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li><li><b>Text formatieren:</b> Im Eingabefeld auf <b>Aa</b> tippen, Text markieren und Fett, Kursiv, Überschrift, Liste oder Zitat wählen. Darüber siehst du die Vorschau. Wer mag, tippt die Zeichen selbst: *fett*, _kursiv_, __unterstrichen__, ~durchgestrichen~.</li></ul>
   ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker und Farbfilter. Text und Sticker verschiebst du mit einem Finger, mit zwei Fingern werden sie größer oder gedreht.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
   ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fVideo') || feat('fFace') ? '<h4>Blitz</h4><p>In der Kamera oben auf den <b>Blitz</b> tippen (gelb = an). Hinten leuchtet das Handylicht, vorne der Bildschirm. Gibt dein Gerät das Licht nicht frei, nimm unten links die Handy-Kamera.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen, über die Gruppen darüber springst du schneller hin. Bei Regenbogen, Drache, Laseraugen und Kaugummi den Mund aufmachen, „Tauschen“ vertauscht zwei Gesichter im Bild. Beim ersten Mal lädt die App dafür etwa 7 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
@@ -918,6 +951,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.0', ['Text formatieren: Im Eingabefeld auf „Aa“ tippen. Fett, kursiv, unterstrichen, durchgestrichen, Überschrift, Listen und Zitat, mit Vorschau. Auch Bildtexte und geplante Nachrichten werden so angezeigt.']],
   ['1.28.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.27.0', ['Kamera: 33 weitere Filter, zum Beispiel Silvester, Gesichter tauschen, Laseraugen, Kaugummi, Wikinger, Vampir, Tiger, Feuerwerk – und die neue Gruppe „Looks“ mit Schwarz-Weiß, Retro, Neon, Pixel, Wärmebild und mehr.']],
   ['1.26.1', ['Ohne Internet geschriebene Nachrichten stehen jetzt auch in geleerten Chats sofort da. Die Uhr daneben zeigt: Sie werden noch gesendet.']],
@@ -1229,7 +1263,7 @@ function msgMenu(mid) {
       if (a === 'info') msgInfo(m);
       if (a === 'rep') reportDlg(m);
       if (a === 'pclose') { if (await ask('Umfrage beenden?', 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt sichtbar.', 'Beenden')) run(() => F.updateDoc(F.doc(db, 'chats', S.cur, 'msgs', m.id), { closed: true }), 'Umfrage beendet.'); }
-      if (a === 'copy') { try { await navigator.clipboard.writeText(pubT(m.text)); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
+      if (a === 'copy') { try { await navigator.clipboard.writeText(fmtP(pubT(m.text))); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } }
       if (a === 'del') { binAt(msgEl(m.id)); if (!await ask('Für alle löschen?', 'Die Nachricht wird bei allen durch „Nachricht gelöscht“ ersetzt.', 'Löschen', true)) return; run(() => delMsg(m), 'Gelöscht.'); }
     });
   });
@@ -1585,7 +1619,7 @@ async function chatSearch() {
       const q = $('csQ') && $('csQ').value.trim().toLowerCase(); if (!q || q.length < 2) { if ($('csR')) $('csR').innerHTML = ''; return; }
       if (!all) { $('csR').innerHTML = '<p class="mut">Suche …</p>'; try { const s = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('t', 'desc'), F.limit(1000))); all = s.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { $('csR').innerHTML = '<p class="mut">Fehler: ' + esc(errMsg(e)) + '</p>'; return; } }
       if (!$('csR')) return;
-      const hit = all.filter(m => !m.del && ((m.text || '').toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || pubNT(m.by, m.name).toLowerCase().includes(q))).slice(0, 60);
+      const hit = all.filter(m => !m.del && (fmtP(m.text).toLowerCase().includes(q) || (m.opts || []).some(o => o.toLowerCase().includes(q)) || pubNT(m.by, m.name).toLowerCase().includes(q))).slice(0, 60);
       $('csR').innerHTML = hit.length ? hit.map(m => { const t = ms(m.t); return `<button type="button" data-jm="${esc(m.id)}"><span class="sx"><small>${esc(m.by === uid() ? 'Du' : pubNT(m.by, m.name))} · ${t ? new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) + ' ' + hhmm(t) : ''}</small>${hiTxt(m.kind === 'poll' ? '📊 ' + m.text : kindTxt(m.kind, m.text, m.dur, !!m.until), q)}</span></button>`; }).join('') : '<p class="mut">Nichts gefunden.</p>';
     };
     $('csQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(go, 220); }); setTimeout(() => $('csQ').focus(), 50);
@@ -1781,7 +1815,7 @@ function rowMenu(cid) {
 /* ---------- 9. Link-Vorschau (Server-Funktion chatLink holt Titel, Beschreibung, Bild) ---------- */
 const LINK_FN = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatLink';
 S.lp = null; S.lpX = ''; const LPC = {}; let lpT = 0;
-const urlIn = v => { const mm = String(v || '').match(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/i); return mm ? mm[0] : ''; };
+const urlIn = v => { const mm = String(v || '').match(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]*~_]/i); return mm ? mm[0] : ''; };
 function lpHtml(p, noLink) {
   let host = ''; try { host = new URL(p.u).hostname.replace(/^www\./, ''); } catch (e) {}
   const inner = `${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span><i>${esc(p.s || host)}</i><b>${esc(p.t || host)}</b>${p.d ? `<small>${esc(p.d)}</small>` : ''}</span>`;
@@ -1951,7 +1985,7 @@ function laterDlg(edit) {
 }
 function schedList() {
   const c = chatOf(S.cur); if (!c) return; const L = schedOf(c.id); if (!L.length) return closeSheet();
-  sheet('Geplante Nachrichten', `<div class="schl">${L.map(x => `<div class="it"><small class="mut"${x.fail ? ' style="color:#c0392b"' : ''}>${x.fail ? '⚠️ Nicht gesendet (' + esc(x.fail) + ') · war ' + whenTxt(x.at0 || x.t, true) : '🕓 ' + whenTxt(x.at)}</small><p>${esc(x.text)}</p>
+  sheet('Geplante Nachrichten', `<div class="schl">${L.map(x => `<div class="it"><small class="mut"${x.fail ? ' style="color:#c0392b"' : ''}>${x.fail ? '⚠️ Nicht gesendet (' + esc(x.fail) + ') · war ' + whenTxt(x.at0 || x.t, true) : '🕓 ' + whenTxt(x.at)}</small><div class="tx">${fmtH(x.text)}</div>
     <div class="row">${x.fail ? '' : `<button type="button" class="btn sec sm" data-sn="${esc(x.id)}">Jetzt senden</button><button type="button" class="btn sec sm" data-se="${esc(x.id)}">Ändern</button>`}<button type="button" class="btn dng sm" data-sd="${esc(x.id)}">Löschen</button></div></div>`).join('')}</div>`, bx => {
     const by = id => L.find(x => x.id === id);
     bx.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => run(async () => { trash(b.closest('.it')); await F.deleteDoc(F.doc(db, 'chatSched', b.dataset.sd)); setTimeout(schedList, 50); }, 'Gelöscht.'));
@@ -2182,13 +2216,13 @@ function chatPane(host) {
   if (F0.dataset.k !== foot) {
     const keep = $('cTx') ? $('cTx').value : '';
     F0.dataset.k = foot;
-    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dnameT(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(S.edit.text || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
-      <div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto aufnehmen">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Fotos, Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
-      <textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea>
+    F0.innerHTML = blockedByMe(c) ? `<div class="blk">Du hast ${esc(dnameT(otherOf(c)))} blockiert.<br><button type="button" class="btn sec sm" data-a="unblock" data-id="${esc(otherOf(c))}">Freigeben</button></div>` : blockedMe(c) ? `${schedBar(c)}${liveBar(c)}<div class="blk me" role="status">${svg(ICON.block, 20)} <b>Du wurdest von dieser Person blockiert.</b><br>Nachrichten kommen nicht an.</div><div class="cin off"><textarea rows="1" disabled aria-label="Nachricht" placeholder="Schreiben nicht möglich"></textarea></div>` : canWrite(c) ? `${schedBar(c)}${liveBar(c)}${S.edit ? `<div class="rpl ed"><span><b>${svg(ICON.edit, 14)} Nachricht bearbeiten</b><small>${esc(fmtP(S.edit.text) || (S.edit.kind === 'img' ? 'Foto ohne Text' : ''))}</small></span><button type="button" class="cbt" data-a="editX" aria-label="Bearbeiten abbrechen">${svg(ICON.x, 18)}</button></div>` : ''}${S.reply ? `<div class="rpl"><span><b>${esc(S.reply.name)}</b><small>${esc(S.reply.text)}</small></span><button type="button" class="cbt" data-a="replyX" aria-label="Antwort verwerfen">${svg(ICON.x, 18)}</button></div>` : ''}
+      ${fmBar()}<div class="cin" id="cIn"><button type="button" class="cbt" data-a="photo" aria-label="Foto aufnehmen">${svg(ICON.cam)}</button><button type="button" class="cbt" data-a="more" aria-label="Mehr: Fotos, Standort, Umfrage">${svg(ICON.plus)}</button><button type="button" class="cbt" data-a="later" aria-label="Später senden">${svg(ICON.clock)}</button>
+      <span class="cwr"><textarea id="cTx" rows="1" maxlength="4000" placeholder="Nachricht" aria-label="Nachricht"></textarea><button type="button" class="fmA" data-a="fmt" aria-label="Text formatieren" aria-expanded="${F0.classList.contains('fmt')}" aria-controls="cFm">Aa</button></span>
       <div class="recb" aria-live="polite"><span class="rdot"></span><span id="recT">0:00</span><button type="button" class="btn sec sm" data-a="recX">Verwerfen</button><button type="button" class="rstop" data-a="recStop" aria-label="Aufnahme beenden und anhören">${svg(ICON.stop, 22)}</button></div><div class="recp" id="recP"></div>
       <button type="button" class="cbt go" id="cGo" data-a="send" aria-label="Senden">${svg(ICON.send)}</button><button type="button" class="cbt go" id="cMic" data-a="mic" aria-label="Sprachnachricht aufnehmen">${svg(ICON.mic)}</button></div>`
       : '<div class="ro">Hier schreiben nur die Moderatoren.</div>';
-    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', () => { txSize(); menInput(); lpInput(); typing(true); }); $('cTx').addEventListener('keydown', menKey); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
+    if ($('cTx')) { $('cTx').value = keep; $('cTx').addEventListener('input', ev => { fmEnter(ev); txSize(); menInput(); lpInput(); typing(true); }); $('cTx').addEventListener('keydown', menKey); $('cTx').addEventListener('keydown', fmKey); $('cTx').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && (isPC() || matchMedia('(pointer:fine)').matches)) { ev.preventDefault(); sendText(); } }); txSize(); }
     recUi();
   }
   const L = $('cList');
@@ -2218,7 +2252,44 @@ function chatPane(host) {
     [60, 250, 500, 800, 1200].forEach(t => setTimeout(() => { q(); if (S.stick !== false) toBottom(); }, t)); });
 })();
 function toBottom() { const L = $('cList'); if (L) L.scrollTop = L.scrollHeight; }
-function txSize() { const t = $('cTx'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; const c = $('cIn'); if (c) c.classList.toggle('typed', !!t.value.trim()); }
+/* Formatleiste über dem Eingabefeld (Knopf „Aa“): Text markieren und tippen; ohne Markierung gilt das Wort unter dem Cursor */
+const FM = [['b', '*', '<b>F</b>', 'Fett'], ['i', '_', '<i>K</i>', 'Kursiv'], ['u', '__', '<u>U</u>', 'Unterstrichen'], ['s', '~', '<s>S</s>', 'Durchgestrichen'], ['h', '# ', '<b class="fmh">T</b>', 'Überschrift'], ['l', '- ', '•', 'Liste'], ['n', '1. ', '1.', 'Nummerierte Liste'], ['q', '> ', '❝', 'Zitat']];
+const fmBar = () => `<div class="fmw" id="cFm"><div class="fmp" id="fmP" hidden><small>Vorschau</small><div class="tx"></div></div><div class="fmb" role="toolbar" aria-label="Text formatieren">${FM.map(([k, , h, n]) => `<button type="button" data-a="fm" data-k="${k}" data-nofx data-nobusy title="${n}" aria-label="${n}">${h}</button>`).join('')}</div></div>`;
+function fmPrev() {
+  const p = $('fmP'), t = $('cTx'); if (!p || !t) return; const v = t.value.trim(), on = $('cFoot').classList.contains('fmt') && !!v && /<(b|i|u|s|ul|ol|strong|span)\b/.test(fmtH(v));
+  p.hidden = !on; if (on) { p.lastChild.innerHTML = fmtH(pubT(v)); p.scrollTop = p.scrollHeight; }
+}
+function fmSet(t, a, b, x, s, e) { if (t.value.length - (b - a) + x.length > 4000) return toast('Der Text ist zu lang.'); t.setRangeText(x, a, b, 'end'); t.focus(); t.setSelectionRange(s, e); txSize(); lpInput(); }
+function fmDo(k) {
+  const t = $('cTx'), d = FM.find(x => x[0] === k); if (!t || !d) return; const v = t.value; let s = t.selectionStart, e = t.selectionEnd;
+  if ('bius'.includes(k)) {
+    const z = d[1], n = z.length, W = /[\p{L}\p{N}]/u, none = s === e;
+    if (none && s >= n && v.slice(s - n, s) === z && v.slice(s, s + n) === z) return fmSet(t, s - n, s + n, '', s - n, s - n);   // leeres Zeichenpaar wieder weg
+    if (none && !W.test(v[s] || '') && s > n && v.slice(s - n, s) === z && W.test(v[s - n - 1])) s = e = s - n;   // Cursor steht hinter dem schließenden Zeichen
+    if (none) { while (s > 0 && W.test(v[s - 1])) s--; while (e < v.length && W.test(v[e])) e++; }
+    while (s < e && /\s/.test(v[s])) s++; while (e > s && /\s/.test(v[e - 1])) e--;
+    if (s === e) return fmSet(t, s, e, z + z, s + n, s + n);
+    const run = (i, dir) => { let c = 0; while (v[i + c * dir] === z[0]) c++; return c; }, has = (l, r) => k === 'u' ? l >= 2 && r >= 2 : k === 'i' ? l % 2 === 1 && r % 2 === 1 : l >= 1 && r >= 1;
+    if (has(run(s - 1, -1), run(e, 1))) return fmSet(t, s - n, e + n, v.slice(s, e), s - n, e - n);   // schon formatiert → wieder weg
+    if (e - s > 2 * n && v.slice(s, s + n) === z && v.slice(e - n, e) === z) return fmSet(t, s, e, v.slice(s + n, e - n), s, e - 2 * n);
+    const out = v.slice(s, e).split('\n').map(l => { const m = /^(\s*(?:#{1,3} +|[-•] +|\d{1,3}[.)] +|> ?)?)(.*?)(\s*)$/.exec(l); return m[2] ? m[1] + z + m[2] + z + m[3] : l; }).join('\n'), one = !v.slice(s, e).includes('\n') && out.startsWith(z);
+    return none ? fmSet(t, s, e, out, s + out.length, s + out.length) : fmSet(t, s, e, out, one ? s + n : s, one ? s + out.length - n : s + out.length);
+  }
+  const a = v.lastIndexOf('\n', s - 1) + 1; let b = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e); if (b < 0) b = v.length;
+  const ANY = /^(#{1,3} +|[-•] +|\d{1,3}[.)] +|> ?)/, OWN = { h: /^#{1,3} +/, l: /^[-•] +/, n: /^\d{1,3}[.)] +/, q: /^> ?/ }[k], Z = v.slice(a, b).split('\n'), off = Z.every(l => !l.trim() || OWN.test(l)) && Z.some(l => OWN.test(l)); let i = 0;
+  const out = Z.map(l => { const c = l.replace(ANY, ''); return off || (!l.trim() && Z.length > 1) ? c : (k === 'n' ? ++i + '. ' : d[1]) + c; }).join('\n');
+  const end = a + out.length; fmSet(t, a, b, out, s === e ? end - (b - e) : a, s === e ? end - (b - e) : end);
+}
+function fmEnter(ev) {   // neue Zeile in einer Liste: nächsten Punkt beginnen, leerer Punkt beendet die Liste
+  if (!ev || ev.inputType !== 'insertLineBreak' && ev.inputType !== 'insertParagraph') return;
+  const t = $('cTx'), p = t.selectionStart, v = t.value; if (v[p - 1] !== '\n') return; const a = v.lastIndexOf('\n', p - 2) + 1, l = v.slice(a, p - 1), m = /^([-•] |(\d{1,3})([.)]) )(.*)$/.exec(l); if (!m) return;
+  if (!m[4].trim()) return t.setRangeText('', a, p, 'end');
+  if (m[2] && !(fmtNum(v.slice(0, a).split('\n').slice(-2)[0] || '') || m[2] === '1')) return;   // „24. Dezember“ ist keine Liste
+  const x = m[2] ? (+m[2] + 1) + m[3] + ' ' : m[1]; if (v.length + x.length <= 4000) t.setRangeText(x, p, p, 'end');
+}
+function fmKey(ev) { const k = (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && { b: 'b', i: 'i', u: 'u' }[ev.key.toLowerCase()]; if (k) { ev.preventDefault(); fmDo(k); } }
+['pointerdown', 'mousedown'].forEach(n => document.addEventListener(n, ev => { if (ev.target.closest && ev.target.closest('.fmb button, .fmA')) ev.preventDefault(); }));   // Markierung und Tastatur bleiben
+function txSize() { fmPrev(); const t = $('cTx'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; const c = $('cIn'); if (c) c.classList.toggle('typed', !!t.value.trim()); }
 function sendText() {
   const t = $('cTx'); if (!t) return; const v = t.value.trim();
   if (S.edit) { if (!v && S.edit.kind === 'text') return; t.value = ''; txSize(); return editMsg(v); }
@@ -2250,7 +2321,7 @@ function msgsHtml(c) {
       if (m.kind === 'snap') body += snapHtml(m);
       if (m.kind === 'loc') body += locHtml(m);
       if (m.kind === 'poll') body += pollHtml(m);
-      else if (m.text) body += `<div class="tx">${menHl(linkify(esc(pubT(m.text))), m)}</div>`;
+      else if (m.text) body += `<div class="tx">${menHl(fmtH(pubT(m.text)), m)}</div>`;
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
@@ -3017,6 +3088,8 @@ document.addEventListener('click', async ev => {
     case 'newChat': pmSet(false); newChatDlg(); return;
     case 'newGroup': pmSet(false); newGroupDlg(); return;
     case 'send': sendText(); return;
+    case 'fmt': { const o = $('cFoot').classList.toggle('fmt'); b.setAttribute('aria-expanded', String(o)); fmPrev(); if (S.stick !== false) toBottom(); $('cTx').focus(); return; }
+    case 'fm': fmDo(b.dataset.k); return;
     case 'photo': camStart(''); return;
     case 'vidPlay': vidOpen(b.dataset.media, (b.querySelector('img') || {}).src); return;
     case 'snapOpen': snapOpen(id); return;

@@ -95,3 +95,4 @@ Die Admin-App schätzt unter Mehr → Kosten & Nutzung die Monatskosten aller Ap
 - Gesichtsfilter: `face/` = MediaPipe 0.10.21, selbst ausgeliefert. Nicht auf 1.x aktualisieren: dort schickt die Bibliothek Nutzungsdaten an Google. Bei neuen Dateien den Speichernamen `wex-face-1` in `sw.js` hochzählen. Gesichtsdaten nie speichern oder senden.
 
 - Abfragen auf Felder mit `serverTimestamp()` nie mit `where(feld, ">", …)` begrenzen, sondern mit `orderBy` + `endBefore`/`startAfter`: `where` lässt ohne Netz geschriebene Einträge weg, bis der Server sie bestätigt (geleerte Chats, 1.26.1).
+- Textformate (`*fett*` usw.): Anzeige nur über `fmtH`, Vorschauen/Suche/Kopieren nur über `fmtP` (`kindTxt` macht das schon). Die gleiche `fmtP` steht in `functions/chat.js` (strichliste) für Push und `last.text` – beide zusammen ändern.
