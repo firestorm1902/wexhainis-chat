@@ -335,6 +335,9 @@ html.wexkb .cin{padding-bottom:6px}
 .lopt{display:flex;flex-direction:column;gap:8px}.lopt .row{display:flex;gap:8px;flex-wrap:wrap}.lopt .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.lmap.live .pin::after{animation:none}}
 .cin textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px;line-height:1.35}
+/* Lange Nachrichten */
+.msg .tx.lg{display:block}.msg .tx.lg:not(.op){max-height:16.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.lgb{display:inline-block;min-height:40px;padding:8px 12px 8px 0;border:0;background:none;color:inherit;font:700 .95rem Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* Formatierter Text und Formatleiste */
 .fmt .cin.typed [data-a=photo]{display:none}
 .tx .fh{display:block;font-size:1.18em;line-height:1.25;margin:2px 0}.tx .fq{display:block;border-left:3px solid currentColor;padding-left:9px;margin:3px 0;opacity:.82}.tx ul,.tx ol{margin:3px 0;padding-left:1.45em;white-space:normal}.tx li{margin:1px 0;overflow-wrap:anywhere}.schl .tx{white-space:pre-wrap;margin:4px 0;overflow-wrap:anywhere}
@@ -675,7 +678,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -951,6 +954,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.30.0', ['Lange Nachrichten sind gekürzt. „Mehr anzeigen“ öffnet den Rest.']],
   ['1.29.0', ['Text formatieren: Im Eingabefeld auf „Aa“ tippen. Fett, kursiv, unterstrichen, durchgestrichen, Überschrift, Listen und Zitat, mit Vorschau. Auch Bildtexte und geplante Nachrichten werden so angezeigt.']],
   ['1.28.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.27.0', ['Kamera: 33 weitere Filter, zum Beispiel Silvester, Gesichter tauschen, Laseraugen, Kaugummi, Wikinger, Vampir, Tiger, Feuerwerk – und die neue Gruppe „Looks“ mit Schwarz-Weiß, Retro, Neon, Pixel, Wärmebild und mehr.']],
@@ -2230,7 +2234,7 @@ function chatPane(host) {
   const lh = !S.msgsLoaded || S.msgCid !== S.cur ? '<div class="skel"><i></i><i></i></div>' : msgsHtml(c);
   if (L.dataset.h !== lh) {
     const oldH = L.scrollHeight, oldT = L.scrollTop, stick = S.stick !== false;
-    L.dataset.h = lh; L.innerHTML = lh; mediaFill(L); L.dataset.tk = '';
+    L.dataset.h = lh; L.innerHTML = lh; lgFit(L); mediaFill(L); L.dataset.tk = '';
     if (stick) toBottom(); else if (S.older) { L.scrollTop = oldT + (L.scrollHeight - oldH); }
     S.older = false;
     if (player && playId) { const v = L.querySelector('.vo[data-media="' + CSS.escape(playId) + '"]'); if (v) { v.classList.add('on'); v.querySelector('button').innerHTML = svg(ICON.pause, 18); } }
@@ -2300,6 +2304,16 @@ function sendText() {
   render();
 }
 const PND = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+/* Lange Nachrichten: gekürzt mit „Mehr anzeigen“. isLong schätzt die Zeilen, lgFit nimmt den Knopf weg, wenn doch alles passt */
+const lgOpen = new Set();
+function isLong(t) { const w = Math.min(560, (($('cList') || {}).clientWidth || innerWidth) * .82) - 24, n = Math.max(18, w / 8); let z = 0; for (const l of String(t).split('\n')) { z += Math.max(1, Math.ceil(l.length / n)); if (z > 15) return true; } return false; }
+function lgFit(L) { [...L.querySelectorAll('.tx.lg:not(.op)')].filter(x => x.scrollHeight <= x.clientHeight + 4).forEach(x => { x.classList.remove('lg'); const b = x.nextElementSibling; if (b && b.classList.contains('lgb')) b.remove(); }); }
+function lgTog(b, id) {
+  const L = $('cList'), x = b.previousElementSibling, op = !lgOpen.has(id), y = b.getBoundingClientRect().top; if (op) lgOpen.add(id); else lgOpen.delete(id);
+  x.classList.toggle('op', op); b.textContent = op ? 'Weniger anzeigen' : 'Mehr anzeigen'; b.setAttribute('aria-expanded', String(op));
+  if (!op) L.scrollTop += b.getBoundingClientRect().top - y;   // beim Einklappen bleibt der Knopf unter dem Finger
+  S.stick = L.scrollHeight - L.scrollTop - L.clientHeight < 80; L.dataset.h = msgsHtml(chatOf(S.cur));
+}
 function msgsHtml(c) {
   const M = S.msgs.filter(m => msgVis(c, m));
   if (!M.length) return `<div class="cempty">${c.type === 'ann' ? 'Noch keine Ankündigungen.' : 'Noch keine Nachrichten. Schreib die erste! 🐝'}</div>`;
@@ -2321,7 +2335,7 @@ function msgsHtml(c) {
       if (m.kind === 'snap') body += snapHtml(m);
       if (m.kind === 'loc') body += locHtml(m);
       if (m.kind === 'poll') body += pollHtml(m);
-      else if (m.text) body += `<div class="tx">${menHl(fmtH(pubT(m.text)), m)}</div>`;
+      else if (m.text) { const lg = isLong(m.text), op = lg && lgOpen.has(m.id); body += `<div class="tx${lg ? ' lg' + (op ? ' op' : '') : ''}">${menHl(fmtH(pubT(m.text)), m)}</div>${lg ? `<button type="button" class="lgb" data-a="long" data-id="${esc(m.id)}" aria-expanded="${op}">${op ? 'Weniger anzeigen' : 'Mehr anzeigen'}</button>` : ''}`; }
     }
     const re = Object.values(m.re || {}), rc = {}; re.forEach(e => { rc[e] = (rc[e] || 0) + 1; });
     const rx = re.length ? `<button type="button" class="rx" data-a="rxi" data-id="${esc(m.id)}" aria-label="Reaktionen">${Object.entries(rc).map(([e, n]) => e + (n > 1 ? n : '')).join(' ')}</button>` : '';
@@ -3128,6 +3142,7 @@ document.addEventListener('click', async ev => {
     case 'zoom': if (b.classList.contains('full')) imgView(b.src); else toast('Foto lädt noch …'); return;
     case 'rxi': msgMenu(id); return;
     case 'jump': jumpTo(id); return;
+    case 'long': lgTog(b, id); return;
     case 'chanMake': return ensureChannels(true);
     case 'modAdd': { const v = $('modAdd').value; if (!v) return toast('Bitte ein Mitglied auswählen.'); return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayUnion(v) }, { merge: true }), 'Moderator hinzugefügt.', b); }
     case 'modDel': trash(b.closest('.chip')); return run(() => F.setDoc(F.doc(db, 'chatcfg', 'main'), { admins: F.arrayRemove(id) }, { merge: true }), 'Moderator entfernt.');
