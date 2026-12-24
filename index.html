@@ -258,6 +258,7 @@ html.wex-emb .top{padding-top:0}
 .mutei{color:var(--mu);display:flex}
 /* Chat-Fenster (Handy: ganzer Bildschirm ohne Kopfzeile und Menü) */
 html.inchat body{padding:0}
+html.wexemb body header.top #title .t1{display:block}html.wexemb body header.top #title .t2{display:none}
 html.inchat header.top,html.inchat .foot,html.inchat #ohFab{display:none!important}
 html.inchat main{max-width:none}
 .chat{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg)}
@@ -632,7 +633,7 @@ addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.
   let hint = false;
   setInterval(() => {
     const show = !gone && !!(window.chatReady && window.chatReady());
-    if (show && b.hidden) { place(); if (!hint) { hint = true; try { if (!localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
+    if (show && b.hidden) { place(); if (!hint && document.documentElement.classList.contains('wexfab')) { hint = true; try { if (localStorage.getItem('wex_fab') === '1' && !localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
     b.hidden = !show; if (show && !drag) place();
   }, 1000);
 })();
@@ -667,7 +668,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.28.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -917,6 +918,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.28.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.27.0', ['Kamera: 33 weitere Filter, zum Beispiel Silvester, Gesichter tauschen, Laseraugen, Kaugummi, Wikinger, Vampir, Tiger, Feuerwerk – und die neue Gruppe „Looks“ mit Schwarz-Weiß, Retro, Neon, Pixel, Wärmebild und mehr.']],
   ['1.26.1', ['Ohne Internet geschriebene Nachrichten stehen jetzt auch in geleerten Chats sofort da. Die Uhr daneben zeigt: Sie werden noch gesendet.']],
   ['1.26.0', ['Kamera: 23 neue Filter, zum Beispiel Nikolaus, Rentier, Regenbogen, Drache, Löwe, Einhorn, Pirat, Skelett, Schnee und Konfetti – sortiert in Gruppen.']],
@@ -2902,7 +2904,7 @@ function acctFill(b) {
   const one = wexOneAcct(), noPush = one && wexHubRoute(S.me);   // in WexApps: Konto auf der Startseite, hier nur Chat-Einstellungen
   b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${wexNkH(uid(), nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
     ${noPush ? '' : `<b class="lbl">Benachrichtigungen</b>
-    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf deinen Namen tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
+    <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf dein Profilbild tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="presSw" ${presOn() ? 'checked' : ''}><span><b>Online-Status und „schreibt …“</b><small>Andere sehen, ob du online bist, wann du zuletzt da warst und wenn du gerade schreibst. Ausgeschaltet siehst du es bei anderen auch nicht.</small></span></label>
     ${Object.keys(S.state.block || {}).filter(isBlocked).length ? `<small>Blockiert:</small><div class="ppl">${Object.keys(S.state.block).filter(isBlocked).map(u => `<span class="chip"><span>${wexNkH(u, dname(u))}</span><button type="button" data-ub="${esc(u)}" aria-label="${esc(dname(u))} freigeben">×</button></span>`).join('')}</div>` : ''}
@@ -2911,7 +2913,8 @@ ${one ? '</div>' : `<b class="lbl">Darstellung</b><div class="seg2" role="group"
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste, keine Animationen.</small></span></label>
-    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
+    <label class="vrow">${wexFabSw()}<span><b>Schwebende Knöpfe</b><small>${WEX_FAB_T}</small></span></label>
+    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <div class="btns" style="margin-top:16px"><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`}`;
   b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
