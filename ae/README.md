@@ -3,4 +3,4 @@ Quelle: [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation
 Nachricht: `kind: 'stk'`, `st: 'ae' + Codepunkt`. Liste mit deutschen Suchwörtern: `AE` in `index.html`.
 
 ## Eigene Narrenfiguren
-`wexhorn`, `wexhexe`, `wexnarr` sind selbst gezeichnet (`quelle/draw.js`, bauen mit `quelle/build.sh`), nicht von Google. Wer eine ändert, zählt den Zwischenspeicher `wex-ae-1` in `sw.js` hoch, sonst bleibt auf den Handys die alte Fassung.
+`wexhorn` (Hofgoisch), `wexhexe` (Taubentalhexe), `wexnarr` (Gloggenglauer) sind selbst gezeichnet (`quelle/draw.js`, bauen mit `quelle/build.sh`), nicht von Google. Wer eine ändert, zählt den Zwischenspeicher `wex-ae-1` in `sw.js` hoch, sonst bleibt auf den Handys die alte Fassung.
