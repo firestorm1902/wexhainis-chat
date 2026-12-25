@@ -697,7 +697,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -987,6 +987,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.38.0', ['Die Lade-Wespen (Sprachnachricht als Text, GIF aus Video) sind jetzt immer kurz zu sehen.']],
   ['1.37.0', ['Neuer Reiter „Verein“ unter ＋ → „Sticker und GIFs“: Hofgoisch, Taubentalhexe, Gloggenglauer und neu die Wilde Wefzg, jede Figur mit sechs Bewegungen (z. B. Prost, verliebt, Party, schläft).']],
   ['1.36.1', ['Die Narren-Emojis heißen jetzt Hofgoisch, Taubentalhexe und Gloggenglauer, auch in der Suche.']],
   ['1.36.0', ['Drei neue bewegte Emojis: Hofgoisch, Taubentalhexe und Gloggenglauer. Du findest sie unter ＋ → „Sticker und GIFs“ ganz vorne.']],
@@ -1296,13 +1297,14 @@ function sttRun(id, pcm) {
 async function vText(id) {
   if (VT[id] && VT[id].s !== 'err') return;
   if (localStorage.getItem('wexchat_stt') !== '1' && !await ask('Sprachnachricht als Text', 'Beim ersten Mal lädt die App dafür etwa 45 MB, am besten im WLAN. Danach geht es auch ohne Netz. Die Aufnahme bleibt auf deinem Gerät, nichts wird verschickt. Dialekt und undeutliche Stellen erkennt sie schlechter.', 'Laden und anzeigen')) return;
-  vtSet(id, { s: 'load', p: 0, t: '' });
+  vtSet(id, { s: 'load', p: 0, t: '' }); const t0 = Date.now();
   sttQ = sttQ.then(async () => {
     try {
       const u = await mediaGet(id).catch(() => ''); if (!u) throw userErr(navigator.onLine ? 'Sprachnachricht nicht mehr verfügbar.' : 'Die Aufnahme ist noch nicht geladen. Dafür brauchst du Internet.');
       const pcm = await vPcm(u).catch(() => { throw userErr('Dieses Gerät kann die Aufnahme nicht umwandeln.'); }); let q = 0; for (let i = 0; i < pcm.length; i += 7) q += pcm[i] * pcm[i];
       const t = Math.sqrt(q / (pcm.length / 7 || 1)) < .0008 ? '' : await sttRun(id, pcm);
       try { localStorage.setItem('wexchat_stt', '1'); } catch (er) {}
+      if (window.wexHold) await wexHold(t0);
       vtSet(id, { s: 'ok', t: t.replace(/(?<!\p{L})(\p{L}+)(?:[ ,.]+\1(?!\p{L})){3,}/giu, '$1') });
     } catch (er) { console.warn('Als Text', er); vtSet(id, { s: 'err', t: er && er.userMsg ? er.userMsg : navigator.onLine ? 'Das hat nicht geklappt. Vielleicht reicht der Speicher auf dem Gerät nicht.' : 'Beim ersten Mal brauchst du Internet.' }); }
   });
@@ -1950,11 +1952,11 @@ async function gifMake(file) {
     b.querySelectorAll('[name=gvL]').forEach(r => r.onchange = () => { len = Math.min(+r.value, D); lim(); vd.currentTime = from; }); $('gvX').oninput = () => { const c = $('gvC'), w = vd.clientWidth; c.textContent = $('gvX').value.trim(); c.style.fontSize = w * .19 + 'px'; const r = document.createRange(); r.selectNodeContents(c); const z = r.getBoundingClientRect().width; if (z > w * .88) c.style.fontSize = w * .19 * w * .88 / z + 'px'; };
     iv = setInterval(() => { if (!vd.isConnected || $('modal').hidden) { if (busy) busy = 'x'; else free(); clearInterval(iv); return; } if (!busy && (vd.currentTime > from + len || vd.ended || vd.currentTime < from - .3)) { vd.currentTime = from; vd.play().catch(() => {}); } }, 80);
     $('gvGo').onclick = async () => {
-      if (busy) return; busy = true; const cid = S.cur, tx = $('gvX').value.trim(), keep = $('gvK').checked, say = t => { const w = $('gvW') && $('gvW').querySelector('[data-kwt]') || $('gvI'); if (w) w.textContent = t; }; $('gvGo').disabled = true; if (window.wexWait) { $('gvW').innerHTML = wexWait('film', 'GIF wird gedreht …'); b.querySelectorAll('.gvh').forEach(x => x.classList.add('off')); b.scrollTop = 0; $('gvW').scrollIntoView({ block: 'nearest' }); } lim(); b.querySelectorAll('input').forEach(i => { i.disabled = true; }); vd.pause();
+      if (busy) return; busy = true; const t0 = Date.now(), cid = S.cur, tx = $('gvX').value.trim(), keep = $('gvK').checked, say = t => { const w = $('gvW') && $('gvW').querySelector('[data-kwt]') || $('gvI'); if (w) w.textContent = t; }; $('gvGo').disabled = true; if (window.wexWait) { $('gvW').innerHTML = wexWait('film', 'GIF wird gedreht …'); b.querySelectorAll('.gvh').forEach(x => x.classList.add('off')); b.scrollTop = 0; $('gvW').scrollIntoView({ block: 'nearest' }); } lim(); b.querySelectorAll('input').forEach(i => { i.disabled = true; }); vd.pause();
       try {
         const z = Math.min(1, 320 / Math.max(W, H)), w = Math.max(2, Math.round(W * z)), h = Math.max(2, Math.round(H * z)), n = Math.max(2, Math.round(len * 10)), F0 = []; try { await document.fonts.load('700 30px Oswald'); } catch (e) {}
         for (let i = 0; i < n && busy === true; i++) { await seek(Math.min(D - .02, from + i / 10)); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(vd, 0, 0, w, h); capTx(x, w, h, tx); F0.push(c); say('Bilder werden geholt … ' + Math.round((i + 1) / n * 100) + ' %'); }
-        if (busy !== true) return; const d = await gifEnc(F0, say), thumb = cvSmall(F0[0], w, h, 32, .5); if (busy !== true) return;   // Fenster geschlossen = abgebrochen
+        if (busy !== true) return; const d = await gifEnc(F0, say), thumb = cvSmall(F0[0], w, h, 32, .5); if (window.wexHold) await wexHold(t0); if (busy !== true) return;   // Fenster geschlossen = abgebrochen
         busy = false; closeSheet(); if (keep) skSave(d, true, { g: 1, th: thumb }); await sendMsg('img', { cid, media: newId(), blob: d, thumb });
       } catch (e) { console.warn('GIF', e); if ($('gvGo')) { busy = false; $('gvW').innerHTML = ''; b.querySelectorAll('.gvh').forEach(x => x.classList.remove('off')); $('gvGo').disabled = false; b.querySelectorAll('input').forEach(i => { i.disabled = false; }); lim(); say(''); } if (e && (e.userMsg || !e.code)) toast(e.userMsg || 'Das GIF hat nicht geklappt. Bitte ein anderes Video versuchen.'); }
       finally { if (!vd.isConnected || $('modal').hidden) free(); }
