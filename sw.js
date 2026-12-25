@@ -1,7 +1,7 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.32.0';
+const VERSION = '1.33.0';
 const CACHE = 'wexchat-v' + VERSION;
-const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1'];
+const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1', './qr.js'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
 // Firebase (versionierte Adresse, ändert sich nie) und Schriften: eigener Speicher, von WexUmzug, Chat und WexApps gemeinsam genutzt, übersteht Updates
 const FBC = 'wex-fb', LIBS = ['app', 'auth', 'firestore'].map(x => 'https://www.gstatic.com/firebasejs/13.4.0/firebase-' + x + '.js');
