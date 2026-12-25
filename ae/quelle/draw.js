@@ -317,4 +317,6 @@ for(const n of ['wache','horn','hexe','narr','wefz'])for(const a in NEW)X['wex'+
 const DN='tanz horn hexe,tanz wache wefz,lach narr hexe,lach wefz horn,streit hexe wache,streit narr wefz,selfie horn wache,selfie hexe wefz,regen narr wache,regen horn hexe',TN='prost wache horn wefz,prost hexe narr horn,tanz narr hexe wefz,lach wache wefz horn,selfie horn hexe narr,danke hexe wache wefz';
 for(const [p,L] of [['wexduo',DN],['wextrio',TN]]){const c={};for(const e of L.split(',')){const [a,...N]=e.split(' ');c[a]=(c[a]||0)+1;X[p+a+(p==='wextrio'&&a!=='prost'?'':c[a])]=t=>NG[a](t,N)}}
 for(const a of ['prost','lach','tanz','selfie','danke','nacht','neujahr','xmas','welle','kreis','bus'])X['wexgr'+a]=t=>NG[a](t,ALL);
+FIG.sum={hand:'#1a1a1a'};
+Object.assign(X,require('./wespe')({TAU,sin,cl,pul,F1,kf,blink,heart,mug,cup,conf,svgZ,notes,spark,txt,tear,puff,disco,frame,burst,board,rain,brolly,horn2,GO,C}));   // Wespe aus den Ladeanimationen
 module.exports=X;
