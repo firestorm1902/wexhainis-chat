@@ -319,4 +319,6 @@ for(const [p,L] of [['wexduo',DN],['wextrio',TN]]){const c={};for(const e of L.s
 for(const a of ['prost','lach','tanz','selfie','danke','nacht','neujahr','xmas','welle','kreis','bus'])X['wexgr'+a]=t=>NG[a](t,ALL);
 FIG.sum={hand:'#1a1a1a'};
 Object.assign(X,require('./wespe')({TAU,sin,cl,pul,F1,kf,blink,heart,mug,cup,conf,svgZ,notes,spark,txt,tear,puff,disco,frame,burst,board,rain,brolly,horn2,GO,C}));   // Wespe aus den Ladeanimationen
+const MEHR=require('./mehr')({TAU,sin,cl,pul,F1,kf,blink,heart,mug,conf,txt,tear,burst,svg,W,armN,base,happy,FIG,TOP,EY,MO,onH,hand,thumb,fist,flip});   // Figuren: Sprüche und Freizeit
+for(const n of ['wache','horn','hexe','narr','wefz'])for(const a in MEHR)X['wex'+n+a]=t=>MEHR[a](t,n);
 module.exports=X;

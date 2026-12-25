@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),D=require('./draw'),fs=require('fs'),W=pr
 import glob,os
 from multiprocessing import Pool
 from PIL import Image
-SLOW={'buh':85,'tuschel':92,'polonaise':95,'schwirrt':85,'blick':85,'kreis':110,'selfie':95,'nacht':95,'neujahr':90,'streit':90,'welle':80,'cool':85,'regen':80,'frage':85,'morgen':85,**dict.fromkeys('kasse umleitung pokal uhr film tippt kisten album striche'.split(),81),'schlaeft':100,'schwarm':110,'laola':95,'krone':90,'batman':90,'putzt':80,'kaffee':85,'flieger':85}   # ms je Bild, sonst 66
+SLOW={'buh':85,'tuschel':92,'polonaise':95,'schwirrt':85,'blick':85,'kreis':110,'selfie':95,'nacht':95,'neujahr':90,'streit':90,'welle':80,'cool':85,'regen':80,'frage':85,'morgen':85,**dict.fromkeys('kasse umleitung pokal uhr film tippt kisten album striche'.split(),81),'schlaeft':100,'schwarm':110,'laola':95,'krone':90,'batman':90,'putzt':80,'kaffee':85,'flieger':85,**dict.fromkeys('liest engel sonne badet astro kapitaen detektiv giesst'.split(),105),**dict.fromkeys('krank sorry ohje pirat handy fussball gleich'.split(),82)}   # ms je Bild, sonst 66
 def one(d):
     k=os.path.basename(d); P=[Image.open(f).convert('RGBA') for f in sorted(glob.glob(d+'/*.png'))]; ms=next((v for s,v in SLOW.items() if k.endswith(s) or k[:-1].endswith(s)),66); n='../'+k+'.webp'
     if not os.path.exists(n) or os.environ.get('NEU'):
