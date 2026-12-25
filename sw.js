@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher) und Push-Benachrichtigungen anzeigen
-const VERSION = '1.39.0';
+const VERSION = '1.40.0';
 const CACHE = 'wexchat-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192.png?v=1', './qr.js', './gifenc.js'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   // Gesichtsfilter (./face/, etwa 7 MB): einmal laden, übersteht Updates. Neue Fassung der Dateien = neuer Name
   if (u.pathname.includes('/wexhainis-chat/face/')) { e.respondWith(caches.open('wex-face-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })))); return; }
   // Bewegte Emojis (./ae/): ändern sich nicht, einmal laden reicht
+  if (u.pathname.includes('/wexhainis-chat/ae/wa/')) return;   // große Fassung fürs Speichern: nicht auf dem Handy behalten
   if (u.pathname.includes('/wexhainis-chat/ae/')) { e.respondWith(caches.open('wex-ae-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })))); return; }
   // Sprachnachricht als Text (./stt/, etwa 45 MB): genauso
   if (u.pathname.includes('/wexhainis-chat/stt/')) { e.respondWith(caches.open('wex-stt-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })))); return; }
