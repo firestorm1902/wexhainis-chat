@@ -26,6 +26,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="Der Chat der Wexhainer Narrenzunft." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="de_DE" />
+<meta property="og:title" content="We(x) Chat" />
+<meta property="og:description" content="Der Chat der Wexhainer Narrenzunft." />
+<meta property="og:url" content="https://firestorm1902.github.io/wexhainis-chat/" />
+<meta property="og:image" content="https://firestorm1902.github.io/wexhainis-chat/share.jpg?v=1" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <title>We(x) Chat</title>
 <link rel="stylesheet" href="/wexhainis-stundentracker/core/wex-core.css">
 <style>
@@ -698,7 +709,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.41.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -988,6 +999,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.41.1', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
   ['1.41.0', ['40 neue bewegte Vereinssticker mit der Wespe aus den Ladeanimationen: 18 Motive aus den Apps (zum Beispiel an der Kasse, mit Umleitungsschild, als Batman oder im Papierflieger) und 22 neue wie „Danke!“, „Bin dabei!“ oder der ganze Schwarm. Du findest sie bei den Stickern unter „Verein“ ganz oben. Auch sie lassen sich als GIF oder für WhatsApp speichern.']],
   ['1.40.0', ['87 neue bewegte Vereinssticker: 12 neue Bewegungen für jede Figur (zum Beispiel „Bin dabei!“, „Danke!“, „Guten Morgen!“), 10 neue Paare, erstmals zu dritt und 11 neue mit allen fünf, darunter Narrenbus und La Ola.', 'Vereinssticker aufs Handy: Unter „Verein“ auf „Aufs Handy oder zu WhatsApp“ tippen, Sticker auswählen und als GIF oder als Stickerpaket für WhatsApp speichern. Einzelne auch direkt im Chat: Sticker gedrückt halten → „Als GIF speichern“.']],
   ['1.39.0', ['46 neue bewegte Vereinssticker unter ＋ → „Sticker und GIFs“ → „Verein“: die Wespenwache mit 13 Bewegungen, neue Bewegungen für alle anderen Figuren, Paare und alle fünf zusammen.', 'Oben im Reiter „Verein“ springst du direkt zur gewünschten Figur.']],
