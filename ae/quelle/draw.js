@@ -238,7 +238,7 @@ const GR={
     return svg(L.map(o=>o.d).join(''),conf(t,false)+q.map(([i,x,y,z],j)=>W(z,x,y+20-Math.abs(sin(t,1,j*.2))*42,L[i].b)).join('')+conf(t,true))},
   // Polonaise: alle ziehen durchs Bild
   polonaise(t){const D=196,L=ALL.map((n,i)=>{const P=happy(base(t));P.m=.4+.3*sin(t,4,i*.2);P.rot=sin(t,2,i*.5)*6;P.px=-9;P.b=sin(t,4)*14;P.sw=q=>14+sin(q,2,i*.5)*10;return dr(t,n,P,i)});let h='',ar='';
-    for(let i=4;i>=0;i--){const x=(((i-t)*D)%(5*D)+5*D)%(5*D)-D*1.1,y=-Math.abs(sin(t,2.5+0,0)*0)-Math.abs(sin(t,2,i*.25))*22;if(x>620)continue;const b=x;h+=`<g transform="translate(${b-256+40} 0)">${W(.5,0,y,L[i].b)}${armN(ALL[i],196,500+y,150,452+y,104,452+y,-78,hand(FIG[ALL[i]].hand),.4)}</g>`}
+    for(let i=4;i>=0;i--){const x=(((i-t*5)*D)%(5*D)+5*D)%(5*D)-D*1.1,y=-Math.abs(sin(t,2,i*.25))*22;if(x>620)continue;const b=x;h+=`<g transform="translate(${b-256+40} 0)">${W(.5,0,y,L[i].b)}${armN(ALL[i],196,500+y,150,452+y,104,452+y,-78,hand(FIG[ALL[i]].hand),.4)}</g>`}
     return svg(L.map(o=>o.d).join(''),h)},
   // Die Wefzg schwirrt der Wespenwache um den Kopf
   schwirrt(t){const a=TAU*t,x=Math.cos(a)*176,y=-Math.sin(a)*46-190+sin(t,3)*12,P=base(t);P.px=Math.cos(a)*11;P.py=-6;P.tx=Math.cos(a)*9;P.rot=Math.cos(a)*4;P.fr=12;P.br=4;P.oL=P.oR=.9;P.m=.12;const Q=base(t);Q.m=.4+.3*sin(t,4);Q.rot=-Math.sin(a)*12;Q.a=1.6;const A=dr(t,'wache',P,0),B=dr(t,'wefz',Q,1),fl=.8+.2*sin(t,8),wg=m=>`<g transform="translate(256 400) scale(${m*fl} 1)"><path d="M60 0C120-150 236-210 262-150C284-96 180 10 60 20Z" fill="#eaf5fb" fill-opacity=".9" stroke="#9db7c4" stroke-width="6"/></g>`,w=W(.3,x,y,wg(1)+wg(-1)+`<path d="M176 480Q256 640 336 480Z" fill="#1f1916"/>`+B.b),v=Math.sin(a)>0;
