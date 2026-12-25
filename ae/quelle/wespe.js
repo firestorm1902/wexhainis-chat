@@ -72,4 +72,5 @@ add('polonaise',t=>{const D=150;let q='';for(let i=4;i>=0;i--){const x=(((i-t*5)
 add('laola',t=>{let q='';for(let i=0;i<5;i++){const k=cl(pul(t,.14+i*.16,.17)*1.1);q+=`<g transform="translate(${66+i*95} ${410-k*150}) scale(2.05) translate(-96 -101)">${bee(t,{h:FL[i],e:k>.4?'froh':'auf',b:1,m:.2+.7*k,l:[76-k*2,84-k*50],r:[116+k*2,84-k*50],p:[1.2-i*.6,0]})}</g>`}return svg(q+txt(256,494,66,'La Ola!',sin(t)*3))});
 add('selfie',t=>{const p=kf(t,[[0,0],[.25,0],[.4,1],[.92,1],[1,0]]),o=(h,i)=>bee(t,{h,e:p>.5&&i===1?'froh':'auf',b:1,m:.3+.5*p,wang:1,kopf:(i-1)*4*p,r:i===1?[122,40]:null});return svg(put(o(HUT.f,1),2.9,0,-150)+put(o('beret',0),3.1,-118,-50+0)+put(o('cap',2),3.1,112,-50),'','',frame(t))});
 require('./wespe2')({...h,svg,put,at,bee,add,HUT,EYE,blase,K,Y,L,zwei});
+require('./ruf').wespen({...h,svg,put,at,bee,add,HUT,Y});
 return X};
