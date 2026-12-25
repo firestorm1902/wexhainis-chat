@@ -9,8 +9,7 @@ const A={ // Ordner: [Name, Zeile im Bild, Sticker, Zeitpunkt, Symbol]
   apps:['WexApps','Alle Apps an einem Ort','wexsummschwarm',.05,'icon-512.png'],admin:['WexSuperAdmin','Verwaltung der Wex-Apps','wexsummkrone',.25,'icon-512.png']};
 const W=process.argv.slice(2),F=fs.readFileSync(path.join(__dirname,'oswald.woff2')).toString('base64');
 const ic=o=>'/wexhainis-'+o+(o==='strichliste'?'/icons':'');
-const START=[['apps','WexApps'],['strichliste','Strichliste'],['stundentracker','Stundentracker'],['umzug','WexUmzug'],['chat','We(x) Chat']];   // ohne Admin-App
-// h = eigene Überschrift, t = Text, L = Links; ohne L die Knöpfe der App
+// h = eigene Überschrift, t = Text, L = Links; [] = keine Knöpfe, ohne L die der App
 const seite=(o,n,h='Hier ist nichts',t='Der Link ist falsch, oder die Seite gibt es nicht mehr.',L=null,T='Seite nicht gefunden – '+n)=>`<!DOCTYPE html>
 <!-- Erzeugt von wexhainis-chat/ae/quelle/share.js, dort ändern -->
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>${T}</title>
@@ -22,8 +21,8 @@ const seite=(o,n,h='Hier ist nichts',t='Der Link ist falsch, oder die Seite gibt
 <h1>${h}</h1><p>${t}</p>
 ${L?L.map(([k,m],i)=>`<a${i?'':' class="p"'} href="/wexhainis-${k}/">${m}</a>`).join('\n'):`<a class="p" href="/wexhainis-${o}/">${n} öffnen</a>${o==='apps'?'':'<a href="/wexhainis-apps/">Zu WexApps</a>'}`}</main></body></html>
 `;
-if(!W.length||W.includes('start')){const d=path.join(R,'firestorm1902.github.io');if(fs.existsSync(d)){fs.writeFileSync(path.join(d,'404.html'),seite('apps','Wexhainis','Hier ist nichts','Der Link ist falsch oder unvollständig. Wohin möchtest du?',START));
-fs.writeFileSync(path.join(d,'index.html'),seite('apps','Wexhainis','Die Apps der Wexhainis','Welche App möchtest du öffnen?',START,'Die Apps der Wexhainis'));console.log('start')}else console.log('start: Ordner firestorm1902.github.io fehlt')}
+if(!W.length||W.includes('start')){const d=path.join(R,'firestorm1902.github.io');if(fs.existsSync(d)){for(const f of ['404.html','index.html'])fs.writeFileSync(path.join(d,f),seite('apps','Wexhainis','Hier ist nichts','Der Link ist falsch oder unvollständig. Bitte prüfe ihn noch einmal.',[]));   // bewusst ohne App-Auswahl
+console.log('start')}else console.log('start: Ordner firestorm1902.github.io fehlt')}
 if(W.length&&W.every(x=>x==='start'))return;
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:630}}),m=fs.readFileSync(path.join(__dirname,'build.sh'),'utf8').match(/await p\.evaluate\((\(\[s,t\]\)=>\{.*?\}),\[D\[k\]/)[1];
 for(const o in A){if(W.length&&!W.includes(o))continue;const [n,z,s,t,i]=A[o],d=path.join(R,'wexhainis-'+o);
