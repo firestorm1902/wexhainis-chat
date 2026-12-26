@@ -683,7 +683,7 @@ addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.
 
 <script type="module">
 /* =========================================================
-   We(x) Chat – Chat-App des Vereins. Gleiches Firebase-Projekt und gleiche Konten wie Strichliste, Stundentracker, WexUmzug.
+   We(x) Chat – Chat-App des Vereins. Gleiches Firebase-Projekt und gleiche Konten wie Getränke, Stundentracker, WexUmzug.
    Daten (Regeln: Abschnitt „We(x) Chat“ in firestore.rules, maßgeblich im Repo wexhainis-stundentracker):
      chats/{cid}            Chat: type dm | group | chan | ann, members (dm/group), name, admins (group), grp (chan), last (Vorschau)
        dm:   d_{uidA}_{uidB} (sortiert)   group: grp_{zufall}   chan: all bzw. g_{Gruppen-ID}   ann: ann (Ankündigungen)
@@ -710,7 +710,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.43.0';
+const APP_VERSION = '1.43.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -959,7 +959,7 @@ window.wexOut = () => pushDisable(true);
 $('who').onclick = () => { S.view = 'konto'; S.cur = null; render(); scrollTo({ top: 0 }); };
 /* ---------- Hilfe ---------- */
 $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="help">${window.wexDemo ? wexDemo.html() : ''}
-  <p>Der Chat nur für den Verein – mit deinem Konto aus Strichliste und Stundentracker.</p>
+  <p>Der Chat nur für den Verein – mit deinem Konto aus der Getränke-App und dem Stundentracker.</p>
   <h4>Chats</h4><p>Unter „Chats“ stehen deine Einzel- und Gruppenchats. Über <b>＋ Neu</b> startest du einen Chat mit einem Mitglied oder legst eine Gruppe an.</p>
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
@@ -1000,6 +1000,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.43.1', ['Die Strichliste heißt jetzt überall „Getränke“ bzw. „Getränke-App“, wie in WexApps.']],
   ['1.43.0', ['69 neue bewegte Vereinssticker: der Ruf „Wefzg – Dreh durch!“ (Wespe, jede Figur einzeln, Paare, zu dritt und alle zusammen), „Summ summ summ“ mit der Wespe, dazu viele neue Paare und Gruppen (zum Beispiel „Wir sind dabei!“, Pizza, Pokal, Band, Tauziehen und Umzugswagen).', 'Fotos und Snaps bearbeiten: Beim Sticker „Ort“ lassen sich mit „＋ Koordinaten“ die Koordinaten dazu einblenden, auch ohne Netz.']],
   ['1.42.0', ['110 neue bewegte Vereinssticker: 50 mit der Wespe (mit Spruch, verkleidet und in der Freizeit) und 60 mit Wespenwache, Hofgoisch, Taubentalhexe, Gloggenglauer und Wilder Wefzg (zum Beispiel „Narri Narro!“, „Feierabend!“, Pizza, Pokal oder „Gute Besserung!“).', 'Gruppen: In den Chat-Infos steht bei jedem Mitglied, ob es online ist oder wann es zuletzt online war. Wer seinen Online-Status ausgeschaltet hat, wird ohne Angabe gezeigt und sieht ihn auch bei anderen nicht.']],
   ['1.41.1', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
@@ -2744,17 +2745,17 @@ function render() {
 }
 function renderLogin(app) {
   app.innerHTML = `<div class="view">
-    <h2>Anmelden</h2><p class="lead">Mit demselben Konto wie in der Getränke-Strichliste und im Stundentracker.</p>
+    <h2>Anmelden</h2><p class="lead">Mit demselben Konto wie in der Getränke-App und im Stundentracker.</p>
     <form class="card" id="login">
       <label for="aMail">E-Mail</label><input id="aMail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
       <label for="aPw">Passwort</label><div class="pw"><input id="aPw" type="password" autocomplete="current-password" required><button type="button" data-a="eye" aria-label="Passwort anzeigen">👁</button></div>
       <div class="btns"><button class="btn" type="submit">Anmelden</button></div>
       <div class="btns"><button class="btn sec" type="button" data-a="forgot">Passwort vergessen?</button></div>
-      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? Registriere dich in der Getränke-Strichliste oder im Stundentracker. Nach der Freischaltung kannst du dich hier anmelden.</p>
+      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? Registriere dich in der Getränke-App oder im Stundentracker. Nach der Freischaltung kannst du dich hier anmelden.</p>
     </form></div>`;
 }
 function gateHtml() {
-  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Strichliste oder im Stundentracker an.'
+  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Getränke-App oder im Stundentracker an.'
     : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein.'
     : acctOk() && S.me.chatBlock ? 'Du bist für We(x) Chat gesperrt. Deine anderen Wex-Apps kannst du weiter nutzen. Fragen? Wende dich an den Vorstand.'
     : acctOk() ? 'Dein Konto ist für We(x) Chat noch nicht freigegeben. Der Verein schaltet dich frei – danach geht es hier automatisch los.'
@@ -3627,7 +3628,7 @@ function admView() {
   h += `<section class="card"><h3>Schutz für private Chats</h3><p class="mut" style="margin:4px 0 8px;font-size:.9rem">Gilt für alle Einzelchats, auch für deine. Screenshots lassen sich in einer Web-App nicht verhindern.</p>
     <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmNoSave" ${S.cfg.dmNoSave === true ? 'checked' : ''}><span><b>Speichern von Fotos sperren</b><small>Kein Speichern-Menü und kein Herausziehen am PC. Weiterleiten und Text kopieren gehen weiter. Hält normale Nutzer ab, ist aber kein vollständiger Schutz.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" data-prot="dmWm" ${S.cfg.dmWm === true ? 'checked' : ''}><span><b>Wasserzeichen anzeigen</b><small>Name des Betrachters und Datum liegen blass über Chat und Fotos. So sieht man auf einem Screenshot, von wem er stammt.</small></span></label></section>`;
-  h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Strichliste). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
+  h += `<section class="card"><h3>Vereinskanäle</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">„Alle Mitglieder“, „Ankündigungen“ und je Gruppe ein Kanal (Gruppen wie in der Getränke-App). Neue oder umbenannte Gruppen werden beim Öffnen automatisch nachgezogen.</p><div class="btns"><button type="button" class="btn sec" data-a="chanMake">Jetzt prüfen</button></div></section>`;
   h += `<section class="card"><h3>Moderatoren</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Dürfen in „Ankündigungen“ schreiben und Nachrichten für alle löschen.</p><div class="ppl">${mods.map(u => `<span class="chip"><span>${wexNkH(u, dname(u))}</span><button type="button" data-a="modDel" data-id="${esc(u)}" aria-label="${esc(dname(u))} entfernen">×</button></span>`).join('') || '<span class="mut">noch keine</span>'}</div>
     <div class="btns"><select id="modAdd" aria-label="Moderator auswählen" style="flex:1 1 200px"><option value="">Mitglied wählen …</option>${Object.entries(S.dir).filter(([u]) => !mods.includes(u)).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'de')).map(([u, d]) => `<option value="${esc(u)}">${esc(d.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-a="modAdd">Hinzufügen</button></div></section>`;
   h += `<section class="card"><h3>Alle Chats</h3><p class="mut" style="margin:4px 0 0;font-size:.9rem">Einzelchats, Gruppen und Kanäle für alle Mitglieder leeren oder löschen. Inhalte siehst du dabei nicht.</p><div class="btns"><button type="button" class="btn dng" data-a="wipeDlg">${svg(ICON.trash, 18)} Alle Chats leeren oder löschen</button></div></section>`;
@@ -3659,7 +3660,7 @@ function acctFill(b) {
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode(), nm = myName(), role = S.isSuper ? 'Super-Admin' : isMod() ? 'Moderator' : 'Mitglied';
   const pHub = !!(window.wexHubPush && wexHubPush(uid())), pOn = pHub || pushOn(), pOk = pushSupported() && !pHub;
   const one = wexOneAcct(), noPush = one && wexHubRoute(S.me);   // in WexApps: Konto auf der Startseite, hier nur Chat-Einstellungen
-  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${wexNkH(uid(), nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Strichliste oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
+  b.innerHTML = `<div class="acct">${one ? wexAcctCard() : `<div class="card acard">${avHtml(uid(), nm, 52)}<span><b>${wexNkH(uid(), nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Getränke-App oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}`}
     ${noPush ? '' : `<b class="lbl">Benachrichtigungen</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="pushSw" ${pOn ? 'checked' : ''} ${pOk ? '' : 'disabled'}><span><b>Push bei neuen Nachrichten</b><small>${pHub ? 'Kommen über WexApps. Ein- und ausschalten: in WexApps oben auf dein Profilbild tippen.' : pOk ? (Notification.permission === 'denied' ? 'Im Browser blockiert – bitte in den Einstellungen des Handys erlauben.' : 'Auf diesem Gerät. Einzelne Chats schaltest du in den Chat-Infos stumm.') : 'Geht auf diesem Gerät nicht. Auf dem iPhone: App erst über „Zum Home-Bildschirm“ installieren.'}</small></span></label>`}
     <b class="lbl">Privatsphäre</b>
