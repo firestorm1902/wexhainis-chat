@@ -1,11 +1,12 @@
 /* Baut für alle Wex-Apps: share.jpg (Vorschaubild für WhatsApp und andere, 1200 × 630) und 404.html (Seite für falsche Links).
-   Aufruf: node share.js [app …]. Erwartet die sechs App-Ordner nebeneinander. Neue App: Zeile in A ergänzen, dazu im Kopf der index.html
+   Aufruf: node share.js [app …]. Erwartet die App-Ordner nebeneinander. Neue App: Zeile in A ergänzen, dazu im Kopf der index.html
    description, robots und og:… wie in den anderen Apps.
    node share.js start: Seiten für firestorm1902.github.io selbst (Repo firestorm1902.github.io): 404.html für Adressen, die zu keiner App gehören, und index.html. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),D=require('./draw'),R=path.join(__dirname,'../../..');
 const A={ // Ordner: [Name, Zeile im Bild, Sticker, Zeitpunkt, Symbol]
   strichliste:['WexGetränke','Die Getränke-App des Vereins','wexsummstriche',.8,'icons/icon-512.png'],stundentracker:['WexStunden','Einsätze und Arbeitsstunden','wexsummuhr',.5,'icon-512.png'],
   umzug:['WexUmzug','Umzüge, Anmeldung und Bus','wexsummdrehdurch',.08,'icon-512.png'],chat:['We(x) Chat','Der Chat für den Verein','wexsummtippt',.8,'icon-512.png'],
+  shop:['WexShop','Der Shop für Mitglieder','wexsummzweischenk',.3,'icon-512.png'],
   apps:['WexApps','Alle Apps an einem Ort','wexsummschwarm',.05,'icon-512.png'],admin:['WexSuperAdmin','Verwaltung der Wex-Apps','wexsummkrone',.25,'icon-512.png']};
 const W=process.argv.slice(2),F=fs.readFileSync(path.join(__dirname,'oswald.woff2')).toString('base64');
 const ic=o=>'/wexhainis-'+o+(o==='strichliste'?'/icons':'');
