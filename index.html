@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.45.0';
+const APP_VERSION = '1.45.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1003,6 +1003,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.45.1', ['Link-Vorschau: Sie kommt jetzt auch, wenn du einen Link einfügst und sofort sendest. Sie erscheint dann kurz danach an der Nachricht.']],
   ['1.45.0', ['Foto bearbeiten: Beim Verschieben von Stickern und Text helfen Ausrichtungslinien. Sie rasten in der Bildmitte, am Rand und auf Höhe anderer Sticker ein, beim Drehen mit zwei Fingern auch gerade.']],
   ['1.44.0', ['Neuer Knopf unten neben Kamera und ＋: der Smiley öffnet direkt Emojis und Sticker. Emojis landen im Eingabefeld, so kannst du mehrere hintereinander antippen; Sticker und GIFs gehen sofort raus.', 'Beim Reagieren sehen ⭐, 🎁, 🍺 und andere Emojis wieder so aus, wie sie ankommen.']],
   ['1.43.2', ['Sticker und GIFs: Suche, Reiter und ✕ bleiben beim Scrollen oben stehen.']],
@@ -1222,6 +1223,7 @@ async function sendMsg(kind, data = {}) {
   b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: kindTxt(kind, m.text, m.dur, !!m.until).slice(0, 120), kind, mid: ref.id } });
   if (!data.cid || data.cid === S.cur) S.stick = true;
   const p = b.commit(); hap(8);
+  if (kind === 'text' && !data.lp && !data.noLp && urlIn(m.text)) p.then(() => lpLate(ref, urlIn(m.text)), () => {});
   p.catch(async e => {
     // Wiederholter Schreibversuch nach Verbindungsabbruch: die Nachricht ist schon gespeichert → keine Fehlermeldung
     if (e && e.code === 'permission-denied') { const g = await F.getDoc(ref).catch(() => null); if (g && g.exists() && g.data().by === uid()) return; }
@@ -2405,13 +2407,20 @@ function lpHtml(p, noLink) {
   const inner = `${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span><i>${esc(p.s || host)}</i><b>${esc(p.t || host)}</b>${p.d ? `<small>${esc(p.d)}</small>` : ''}</span>`;
   return noLink ? `<div class="lpc">${inner}</div>` : `<a class="lpc" href="${esc(p.u)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
 }
+// Vorschau holen, je Adresse nur einmal. Nach einem Netzfehler darf es beim nächsten Mal wieder versucht werden
+const lpGet = u => LPC[u] || (LPC[u] = (async () => {
+  try { const tok = await S.user.getIdToken(), r = await fetch(LINK_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ u }) }); if (!r.ok && r.status >= 500) throw new Error('HTTP ' + r.status); const p = r.ok ? await r.json() : null; return p && p.t ? p : null; }
+  catch (e) { delete LPC[u]; return null; }
+})());
+const lpObj = (u, p) => ({ u, t: p.t || '', d: p.d || '', i: p.i || '', s: p.s || '' });
+// Link eingefügt und sofort gesendet: Vorschau an die eigene Nachricht nachreichen (Regeln: einmal, in den ersten 10 Minuten)
+async function lpLate(ref, u) { const p = await lpGet(u); if (p) await F.updateDoc(ref, { lp: lpObj(u, p) }).catch(e => console.warn('Link-Vorschau', e.code || e.message)); }
 function lpInput() {
   clearTimeout(lpT); const t = $('cTx'); if (!t) return; const u = urlIn(t.value);
   if (!u) return lpClear();
   if (S.lp && S.lp.u === u) return; if (S.lpX === u) return;
   lpT = setTimeout(async () => {
-    let p = LPC[u];
-    if (p === undefined) { try { const tok = await S.user.getIdToken(); const r = await fetch(LINK_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ u }) }); p = r.ok ? await r.json() : null; } catch (e) { p = null; } LPC[u] = p && p.t ? p : null; p = LPC[u]; }
+    const p = await lpGet(u);
     if (!p || urlIn($('cTx') && $('cTx').value) !== u) return;
     S.lp = Object.assign({ u }, p); lpShow();
   }, 700);
@@ -2896,9 +2905,9 @@ function sendText() {
   const t = $('cTx'); if (!t) return; const v = t.value.trim();
   if (S.edit) { if (!v && S.edit.kind === 'text') return; t.value = ''; txSize(); return editMsg(v); }
   if (!v) return;
-  const men = menCollect(v), lp = S.lp && S.lp.u && v.includes(S.lp.u) ? S.lp : null;
+  const men = menCollect(v), lp = S.lp && S.lp.u && v.includes(S.lp.u) ? S.lp : null, noLp = !lp && !!S.lpX && urlIn(v) === S.lpX; S.lpX = '';
   t.value = ''; txSize(); t.focus(); menClose(); lpClear(); typing(false);
-  sendMsg('text', { text: v, men, lp: lp ? { u: lp.u, t: lp.t || '', d: lp.d || '', i: lp.i || '', s: lp.s || '' } : null }).catch(() => {});
+  sendMsg('text', { text: v, men, noLp, lp: lp ? lpObj(lp.u, lp) : null }).catch(() => {});
   render();
 }
 const PND = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
