@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.44.0';
+const APP_VERSION = '1.45.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -967,7 +967,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li><li><b>Text formatieren:</b> Im Eingabefeld auf <b>Aa</b> tippen, Text markieren und Fett, Kursiv, Überschrift, Liste oder Zitat wählen. Darüber siehst du die Vorschau. Wer mag, tippt die Zeichen selbst: *fett*, _kursiv_, __unterstrichen__, ~durchgestrichen~.</li></ul>
-  ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker, Farbfilter und Rahmen. Unter 😀 stehen auch Uhrzeit, Datum, Ort, Temperatur, Höhe, Countdown und (wenn dein Gerät es erlaubt) der Akkustand. Verschieben mit einem Finger, mit zwei Fingern größer oder gedreht. Nochmal antippen wechselt das Aussehen. Beim Ort blendest du mit <b>＋ Koordinaten</b> die Koordinaten ein. Ortsnamen: © OpenStreetMap, Wetter: Open-Meteo.com.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
+  ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker, Farbfilter und Rahmen. Unter 😀 stehen auch Uhrzeit, Datum, Ort, Temperatur, Höhe, Countdown und (wenn dein Gerät es erlaubt) der Akkustand. Verschieben mit einem Finger, mit zwei Fingern größer oder gedreht. Gelbe Linien zeigen, wenn etwas in der Mitte, am Rand oder auf Höhe eines anderen Stickers sitzt. Nochmal antippen wechselt das Aussehen. Beim Ort blendest du mit <b>＋ Koordinaten</b> die Koordinaten ein. Ortsnamen: © OpenStreetMap, Wetter: Open-Meteo.com.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
   ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fVideo') || feat('fFace') ? '<h4>Blitz</h4><p>In der Kamera oben auf den <b>Blitz</b> tippen (gelb = an). Hinten leuchtet das Handylicht, vorne der Bildschirm. Gibt dein Gerät das Licht nicht frei, nimm unten links die Handy-Kamera.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen, über die Gruppen darüber springst du schneller hin. Bei Regenbogen, Drache, Laseraugen und Kaugummi den Mund aufmachen, „Tauschen“ vertauscht zwei Gesichter im Bild. Beim ersten Mal lädt die App dafür etwa 7 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
   <h4>Sprachnachricht als Text</h4><p>Unter der Sprachnachricht auf <b>Als Text anzeigen</b> tippen. Beim ersten Mal lädt die App etwa 45 MB, am besten im WLAN. Die Umwandlung läuft nur auf deinem Gerät. Dialekt erkennt sie schlechter.</p>
   ${galOn() ? '<h4>Galerie</h4><p>Hier liegen deine eigenen Snaps und Storys, wenn du sie beim Senden speicherst oder <b>Automatisch speichern</b> einschaltest. Nur auf diesem Gerät. Über ein Bild und „Aufs Handy“ kommt es in deine Foto-App.</p>' : ''}
@@ -1003,6 +1003,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.45.0', ['Foto bearbeiten: Beim Verschieben von Stickern und Text helfen Ausrichtungslinien. Sie rasten in der Bildmitte, am Rand und auf Höhe anderer Sticker ein, beim Drehen mit zwei Fingern auch gerade.']],
   ['1.44.0', ['Neuer Knopf unten neben Kamera und ＋: der Smiley öffnet direkt Emojis und Sticker. Emojis landen im Eingabefeld, so kannst du mehrere hintereinander antippen; Sticker und GIFs gehen sofort raus.', 'Beim Reagieren sehen ⭐, 🎁, 🍺 und andere Emojis wieder so aus, wie sie ankommen.']],
   ['1.43.2', ['Sticker und GIFs: Suche, Reiter und ✕ bleiben beim Scrollen oben stehen.']],
   ['1.43.1', ['Die Strichliste heißt jetzt überall „Getränke“ bzw. „Getränke-App“, wie in WexApps.']],
@@ -3099,6 +3100,17 @@ function photoEdit(src) {
         const L = infL(x); let y = -L.reduce((a, l) => a + x.s * l[1] * 1.16, 0) / 2; cx.fillStyle = fg; L.forEach(([t, z]) => { const h = x.s * z * 1.16; cx.font = inF(x, z); cx.fillText(t, 0, y + h / 2); y += h; });
       };
       const box = x => { if (x.k === 'inf') return inB(x); const L = lines(x); cx.font = font(x); return { w: Math.max(...L.map(l => cx.measureText(l).width)) / 2 + x.s * .25, h: L.length * x.s * .6 + x.s * .15 }; };
+      /* Ausrichtungslinien: beim Schieben rastet die Mitte an Bildmitte und Mitte anderer Sticker ein, die Ränder an deren Rändern und am Seitenabstand; beim Drehen in 90°-Schritten.
+         Gerechnet wird immer von der Fingerposition aus, weiterziehen löst also wieder. Gl = Linien ['x'|'y', Lage] oder ['r'], nur solange der Finger liegt, nie im fertigen Bild. */
+      let Gl = [];
+      const half = x => { const b = box(x), c = Math.abs(Math.cos(x.r)), s = Math.abs(Math.sin(x.r)); return { x: b.w * c + b.h * s, y: b.w * s + b.h * c }; };
+      const guide = L => { const k = JSON.stringify(L); if (L.length && L.some(g => !Gl.some(o => o[0] === g[0] && Math.abs((o[1] || 0) - (g[1] || 0)) < 1)) && k !== JSON.stringify(Gl)) hap(8); Gl = L; };
+      const snap = (x, px, py) => {
+        const tol = 7 * W / (cv.getBoundingClientRect().width || W), h = half(x), oth = ops.filter(o => o !== x && o.k !== 'pen').map(o => [o, half(o)]), out = [], M = 60 * U;
+        const ax = (a, p, len) => { const c = [[len / 2, 0], [M, -1], [len - M, 1]]; oth.forEach(([o, b]) => c.push([o[a], 0], [o[a] - b[a], -1], [o[a] + b[a], 1])); let best = null; c.forEach(([at, side]) => { const to = at - side * h[a], d = Math.abs(to - p); if (to >= 0 && to <= len && d <= tol && (!best || d < best.d - .5)) best = { d, to, at }; }); if (!best) return p; out.push([a, best.at]); return best.to; };
+        x.x = ax('x', Math.min(W, Math.max(0, px)), W); x.y = ax('y', Math.min(H, Math.max(0, py)), H); guide(out);
+      };
+      const turn = (x, r) => { const q = Math.PI / 2, n = Math.round(r / q) * q, on = Math.abs(r - n) < .07; x.r = on ? n : r; guide(on ? [['r']] : []); };
       const draw = out => {
         cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(look, 0, 0); if (PE_FRA[fra][1]) { cx.save(); PE_FRA[fra][1](cx, W, H, U); cx.restore(); }
         ops.forEach(x => {
@@ -3114,6 +3126,7 @@ function photoEdit(src) {
           if (x === sel && !out) { const b = box(x); cx.setLineDash([10 * U, 8 * U]); cx.lineWidth = 3 * U; cx.strokeStyle = '#f5c000'; cx.strokeRect(-b.w, -b.h, b.w * 2, b.h * 2); }
           cx.restore();
         });
+        if (!out && sel) Gl.forEach(([a, p]) => { cx.save(); cx.beginPath(); if (a === 'x') { cx.moveTo(p, 0); cx.lineTo(p, H); } else { cx.moveTo(0, a === 'y' ? p : sel.y); cx.lineTo(W, a === 'y' ? p : sel.y); } cx.strokeStyle = 'rgb(0 0 0 / .6)'; cx.lineWidth = 6 * U; cx.stroke(); cx.strokeStyle = '#f5c000'; cx.lineWidth = 3 * U; cx.stroke(); cx.restore(); });
       };
       const ui = () => { q('.peSel').hidden = !sel; q('[data-p=stil]').hidden = !sel || sel.k === 'emo'; { const k = q('[data-p=koo]'); k.hidden = !(sel && sel.i === 'ort'); if (!k.hidden) { k.textContent = sel.kw ? 'Suche …' : (sel.v[1] ? '− ' : '＋ ') + 'Koordinaten'; k.disabled = !!sel.kw; } } q('.peW').hidden = mode !== 'pen'; q('.peI').hidden = mode !== 'emo'; if (mode !== 'emo') q('.peM').hidden = true; q('.peU').hidden = mode === 'pen' || mode === 'emo' || !!sel; o.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === wid)); o.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === fra)); q('.peC').hidden = !(mode === 'pen' || (sel && sel.k === 'txt')); q('.peE').hidden = mode !== 'emo'; q('.peF:not(.peU)').hidden = mode === 'pen' || mode === 'emo' || !!sel; q('.peX').hidden = mode !== 'txt';
         o.querySelectorAll('[data-p=pen],[data-p=txt],[data-p=emo]').forEach(b => b.classList.toggle('on', b.dataset.p === mode)); o.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === (sel && sel.k === 'txt' ? sel.c : col))); o.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fil)); draw(); };
@@ -3157,8 +3170,8 @@ function photoEdit(src) {
         if (mode === 'pen') { cur = Object.assign({ k: 'pen', c: col, w: ({ f: 5, m: 10, d: 22, n: 9 }[wid] || 9) * U, p: [p] }, wid === 'n' ? { ne: 1 } : 'fmd'.includes(wid) ? {} : { em: wid }); ops.push(cur); dirty = true; draw(); return; }
         const was = sel; sel = hit(p) || null; tap = sel && sel === was ? [e.clientX, e.clientY] : null; mode = ''; off = sel ? [sel.x - p[0], sel.y - p[1]] : null; ui(); });
       cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const p = pt(e); P.set(e.pointerId, p);
-        if (pin && sel && P.size === 2) { const z = two(); sel.s = Math.min(H, Math.max(24 * U, pin.s * z.d / pin.d)); sel.r = pin.r + z.w - pin.w; draw(); } else if (cur) { cur.p.push(p); draw(); } else if (off && sel) { sel.x = Math.min(W, Math.max(0, p[0] + off[0])); sel.y = Math.min(H, Math.max(0, p[1] + off[1])); draw(); } });
-      ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (n === 'pointerup' && tap && P.size === 1 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) stil(); if (P.size < 2) tap = null; P.delete(e.pointerId); if (P.size < 2) pin = null; if (!P.size) { cur = null; off = null; } }));
+        if (pin && sel && P.size === 2) { const z = two(); sel.s = Math.min(H, Math.max(24 * U, pin.s * z.d / pin.d)); turn(sel, pin.r + z.w - pin.w); draw(); } else if (cur) { cur.p.push(p); draw(); } else if (off && sel) { snap(sel, p[0] + off[0], p[1] + off[1]); draw(); } });
+      ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (n === 'pointerup' && tap && P.size === 1 && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) stil(); if (P.size < 2) tap = null; P.delete(e.pointerId); if (P.size < 2) pin = null; if (!P.size) { cur = null; off = null; } if (Gl.length) { Gl = []; draw(); } }));
       q('.peX').addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); const i = q('.peX input'), v = i.value.trim(); i.value = ''; i.blur(); if (!v) { mode = ''; return ui(); } add({ k: 'txt', v, c: col, s: 80 * U, r: 0, x: W / 2, y: H / 2 }); });
       const end = v => { o.remove(); res(v); };
       o.addEventListener('click', async e => {
@@ -3175,7 +3188,7 @@ function photoEdit(src) {
         if (a === 'koo' && sel && !sel.kw) return koo(sel);
         if (sel && (a === 'plus' || a === 'minus')) { sel.s = Math.min(H, Math.max(24 * U, sel.s * (a === 'plus' ? 1.2 : 1 / 1.2))); draw(); }
         if (a === 'stil') stil(); if (a === 'mx') q('.peM').hidden = true;
-        if (sel && a === 'rot') { sel.r += Math.PI / 12; draw(); }
+        if (sel && a === 'rot') { sel.r = (Math.floor(sel.r / (Math.PI / 12) + .01) + 1) * Math.PI / 12; draw(); }
         if (sel && a === 'del') { ops = ops.filter(x => x !== sel); sel = null; ui(); }
         if (a === 'x') { if (ops.length && !b.dataset.sure) { const h = b.innerHTML; b.dataset.sure = '1'; b.textContent = 'Verwerfen?'; setTimeout(() => { delete b.dataset.sure; b.innerHTML = h; }, 2500); return; } end(null); }
         if (a === 'ok') { if (!dirty) return end(null); draw(true); let k = .85, big = cv.toDataURL('image/jpeg', k); while (big.length > 900000 && k > .35) { k -= .1; big = cv.toDataURL('image/jpeg', k); }
