@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.45.1';
+const APP_VERSION = '1.45.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -872,7 +872,7 @@ const muted = cid => !!(S.state.mute || {})[cid];
 const isMk = c => !!(c && (S.state.unr || {})[c.id]);   // von Hand als ungelesen markiert
 function mkSet(cid, on) { S.state.unr = Object.assign({}, S.state.unr); if (on) S.state.unr[cid] = true; else delete S.state.unr[cid]; F.setDoc(F.doc(db, 'chatState', uid()), { unr: { [cid]: on ? true : F.deleteField() } }, { merge: true }).catch(e => console.warn('ungelesen', e)); }
 const lastMs = c => ms(c && c.last && c.last.t) || ms(c && c.t);
-function isUnread(c) { return !!(c && c.last && c.last.by !== uid() && c.last.text !== '' && ms(c.last.t) > Math.max((S.state.read || {})[c.id] || 0, clrOf(c.id))); }
+function isUnread(c) { return !!(S.stateLoaded && c && c.last && c.last.by !== uid() && c.last.text !== '' && ms(c.last.t) > Math.max((S.state.read || {})[c.id] || 0, clrOf(c.id))); }
 function preview(c) {
   const l = c.last; if (!l) return c.type === 'dm' ? 'Neuer Chat' : c.type === 'group' ? 'Gruppe erstellt' : 'Noch keine Nachrichten';
   if (l.kind === 'clr') return 'Chat wurde für alle geleert';
@@ -929,13 +929,14 @@ const fmtP = raw => String(raw || '').split('\n').map(l => fmtIn(l.replace(/^#{1
 /* ---------- Ungelesen-Zähler: nur für Chats mit neuer Nachricht nachzählen (kostet je Chat eine Zählung) ---------- */
 const unreadKey = {};
 function unreadCount(c) {
-  if (!isUnread(c)) return 0;
+  if (!isUnread(c)) { delete S.unread[c.id]; delete unreadKey[c.id]; return 0; }   // gelesen: alte Zahl vergessen, sonst steht sie bei der nächsten Nachricht wieder da
   const key = ms(c.last.t) + ':' + ((S.state.read || {})[c.id] || 0);
   if (unreadKey[c.id] !== key) {
     unreadKey[c.id] = key; S.unread[c.id] = S.unread[c.id] || 1;
     const since = F.Timestamp.fromMillis(Math.max((S.state.read || {})[c.id] || 0, clrOf(c.id)) + 1);
     F.getCountFromServer(F.query(F.collection(db, 'chats', c.id, 'msgs'), F.where('t', '>', since), F.limit(99)))
-      .then(r => { const n = Math.max(1, r.data().count); if (S.unread[c.id] !== n) { S.unread[c.id] = n; render(); } }).catch(() => {});
+      .then(r => { if (unreadKey[c.id] !== key) return;   // inzwischen gelesen oder neue Nachricht: verspätete Antwort nicht übernehmen
+        const n = Math.max(1, r.data().count); if (S.unread[c.id] !== n) { S.unread[c.id] = n; render(); } }).catch(() => { if (unreadKey[c.id] === key) { S.unread[c.id] = 1; setTimeout(() => { if (unreadKey[c.id] === key) { delete unreadKey[c.id]; render(); } }, 30000); } });
   }
   return S.unread[c.id] || 1;
 }
@@ -1003,6 +1004,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.45.2', ['Die Zahl der ungelesenen Nachrichten in der Chatliste stimmt wieder: Alte Zahlen bleiben nicht mehr stehen, und eigene Nachrichten zählen nicht mehr mit.']],
   ['1.45.1', ['Link-Vorschau: Sie kommt jetzt auch, wenn du einen Link einfügst und sofort sendest. Sie erscheint dann kurz danach an der Nachricht.']],
   ['1.45.0', ['Foto bearbeiten: Beim Verschieben von Stickern und Text helfen Ausrichtungslinien. Sie rasten in der Bildmitte, am Rand und auf Höhe anderer Sticker ein, beim Drehen mit zwei Fingern auch gerade.']],
   ['1.44.0', ['Neuer Knopf unten neben Kamera und ＋: der Smiley öffnet direkt Emojis und Sticker. Emojis landen im Eingabefeld, so kannst du mehrere hintereinander antippen; Sticker und GIFs gehen sofort raus.', 'Beim Reagieren sehen ⭐, 🎁, 🍺 und andere Emojis wieder so aus, wie sie ankommen.']],
@@ -1222,7 +1224,9 @@ async function sendMsg(kind, data = {}) {
   b.set(ref, m);
   b.update(F.doc(db, 'chats', cid), { last: { t: F.serverTimestamp(), by: uid(), name: myName(), text: kindTxt(kind, m.text, m.dur, !!m.until).slice(0, 120), kind, mid: ref.id } });
   if (!data.cid || data.cid === S.cur) S.stick = true;
+  const rdNow = cid !== S.cur && S.stateLoaded && !isUnread(c);   // aus einem anderen Bildschirm gesendet (Snap, Weiterleiten): eigene Nachricht nicht später als ungelesen mitzählen
   const p = b.commit(); hap(8);
+  if (rdNow) p.then(() => { const l = (chatOf(cid) || {}).last; if (l && l.by === uid()) F.setDoc(F.doc(db, 'chatState', uid()), { read: { [cid]: Math.max(Date.now(), ms(l.t)) } }, { merge: true }).catch(e => console.warn('gelesen', e)); }, () => {});
   if (kind === 'text' && !data.lp && !data.noLp && urlIn(m.text)) p.then(() => lpLate(ref, urlIn(m.text)), () => {});
   p.catch(async e => {
     // Wiederholter Schreibversuch nach Verbindungsabbruch: die Nachricht ist schon gespeichert → keine Fehlermeldung
@@ -2791,7 +2795,7 @@ function gateHtml() {
   return `<div class="view"><div class="card"><h3>Noch kein Zugang</h3><p class="mut">${esc(why)}</p><div class="btns"><button class="btn sec" data-a="logout">Abmelden</button></div></div></div>`;
 }
 function chatRow(c) {
-  const un = isUnread(c) ? unreadCount(c) : 0, mk = !un && isMk(c), mu = muted(c.id), dr = S.cur === c.id ? '' : drGet(c.id);
+  const un = unreadCount(c), mk = !un && isMk(c), mu = muted(c.id), dr = S.cur === c.id ? '' : drGet(c.id);
   return `<button type="button" class="crow${un || mk ? ' unr' : ''}${S.cur === c.id ? ' on' : ''}" data-a="open" data-id="${esc(c.id)}">${chatAv(c)}<span class="cm"><b>${chatNameH(c)}${flHtml(c)}${(S.state.pin || {})[c.id] ? `<span class="cpn" aria-label="angeheftet">${svg(ICON.pinp, 14)}</span>` : ''}</b><small class="ct">${dr ? '<b class="drf">Entwurf:</b> ' + esc(fmtP(dr)) : esc(preview(c))}</small></span><span class="cr"><small>${tShort(lastMs(c))}</small>${un ? `<span class="un${mu ? ' mu' : ''}">${un > 98 ? '99+' : un}</span>` : mk ? '<span class="un mk" role="img" aria-label="als ungelesen markiert"></span>' : mu ? `<span class="mutei" title="stumm">${svg(ICON.mute, 16)}</span>` : ''}</span></button>`;
 }
 function listView() {
