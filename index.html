@@ -426,7 +426,7 @@ html.wexkb .cin{padding-bottom:6px}
 html.nosv :is(.chat,.imgv,.mgrid) img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html.nosv .imgv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html.nosv .imgv img{pointer-events:none}
 html.wmon :is(.chat,.imgv,#modal)::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--wm)}
-.snp{display:flex;align-items:center;gap:10px;min-width:170px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}div.snp{cursor:default}.snp .si{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:rgb(128 128 128 / .18);flex:none}.snp.new .si{background:var(--wy)}.snp.op{opacity:.65}.snp b,.snp small{display:block}.snp small{font-size:.78rem;opacity:.8}
+.snp{display:flex;align-items:center;gap:10px;min-width:170px;padding:4px 2px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}div.snp{cursor:default}.snp .si{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:rgb(128 128 128 / .18);flex:none}.snp.new .si{background:var(--wy)}.snp.op{opacity:.65}.snp.sagn{opacity:1;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.snp.sagn .si{transition:transform .45s,background .45s}.snp.sagn.hold .si{transform:scale(1.22);background:var(--wy)}.snp b,.snp small{display:block}.snp small{font-size:.78rem;opacity:.8}
 .secs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.secs[hidden]{display:none}.secs label{margin:0;cursor:pointer}.secs input{position:absolute;opacity:0;width:1px;height:1px}.secs span{display:block;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:.88rem;color:var(--ink)}.secs input:checked+span{background:var(--wy);color:#141414;border-color:var(--wy);font-weight:700}.secs input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .snapv,.stv{z-index:75;padding:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background:#000}.snapv img,.stv img{border-radius:0;width:100%;height:100%;pointer-events:none;-webkit-touch-callout:none}.svh{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:16px;right:16px;color:#fff;text-shadow:0 1px 4px #000}.svh b,.svh small{display:block}.svb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;height:4px;border-radius:2px;background:rgb(255 255 255 / .3);overflow:hidden}.svb i{display:block;height:100%;background:var(--wy);animation:svb linear forwards;transform-origin:left}@keyframes svb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .mv{position:relative;display:block;border:0;padding:0;background:#000;border-radius:12px;overflow:hidden;cursor:pointer;line-height:0}.mv img{display:block;width:min(220px,56vw);max-height:300px;min-height:120px;object-fit:cover;opacity:.85}.mv i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--wy);color:#141414;display:grid;place-items:center}.mv small{position:absolute;right:8px;bottom:8px;padding:0 7px;border-radius:9px;background:rgb(0 0 0 / .65);color:#fff;font-size:.76rem;line-height:1.6}
@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.45.2';
+const APP_VERSION = '1.46.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -968,7 +968,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p>
   <h4>Kanäle</h4><p><b>Ankündigungen</b>: hier schreibt nur der Verein, alle lesen. <b>Alle Mitglieder</b> und der Kanal deiner Gruppe sind für alle offen.</p>
   <h4>Nachrichten</h4><ul><li>Das Kamera-Symbol öffnet die Kamera, Fotos aus der Galerie sind unter ＋. Sprachnachrichten über das Mikrofon (antippen, dann „Senden“).</li><li>Nachricht <b>gedrückt halten</b> (am PC: Rechtsklick): reagieren, antworten, kopieren oder löschen.</li><li><b>Text formatieren:</b> Im Eingabefeld auf <b>Aa</b> tippen, Text markieren und Fett, Kursiv, Überschrift, Liste oder Zitat wählen. Darüber siehst du die Vorschau. Wer mag, tippt die Zeichen selbst: *fett*, _kursiv_, __unterstrichen__, ~durchgestrichen~.</li></ul>
-  ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker, Farbfilter und Rahmen. Unter 😀 stehen auch Uhrzeit, Datum, Ort, Temperatur, Höhe, Countdown und (wenn dein Gerät es erlaubt) der Akkustand. Verschieben mit einem Finger, mit zwei Fingern größer oder gedreht. Gelbe Linien zeigen, wenn etwas in der Mitte, am Rand oder auf Höhe eines anderen Stickers sitzt. Nochmal antippen wechselt das Aussehen. Beim Ort blendest du mit <b>＋ Koordinaten</b> die Koordinaten ein. Ortsnamen: © OpenStreetMap, Wetter: Open-Meteo.com.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
+  ${feat('fSnap') ? '<h4>👻 Snaps</h4><p>Foto aufnehmen oder auswählen und <b>Als Snap senden</b> einschalten. Die andere Person kann es nur einmal ansehen, danach löscht es der Server. <b>Wiederholen:</b> Direkt nach dem Ansehen den Snap im Chat gedrückt halten. Das geht genau einmal und nur, solange du im Chat bleibst. Die andere Person sieht dann „Wiederholt“. Nicht geöffnete Snaps verschwinden nach 7 Tagen. Einen Screenshot kann die App nicht verhindern oder melden.</p>' : ''}${feat('fStory') ? '<h4>Storys</h4><p>Oben unter „Chats“ auf <b>Deine Story</b> tippen. Das Foto ist 24 Stunden zu sehen, für wen du willst. Du siehst, wer es angesehen hat. Beim Ansehen: rechts tippen = weiter, links = zurück, halten = Pause.</p>' : ''}${feat('fEdit') ? '<h4>Fotos bearbeiten</h4><p>Nach dem Auswählen auf <b>✏️ Bearbeiten</b> tippen: malen, Text, Sticker, Farbfilter und Rahmen. Unter 😀 stehen auch Uhrzeit, Datum, Ort, Temperatur, Höhe, Countdown und (wenn dein Gerät es erlaubt) der Akkustand. Verschieben mit einem Finger, mit zwei Fingern größer oder gedreht. Gelbe Linien zeigen, wenn etwas in der Mitte, am Rand oder auf Höhe eines anderen Stickers sitzt. Nochmal antippen wechselt das Aussehen. Beim Ort blendest du mit <b>＋ Koordinaten</b> die Koordinaten ein. Ortsnamen: © OpenStreetMap, Wetter: Open-Meteo.com.</p>' : ''}${feat('fFire') ? '<h4>🔥 Flammen</h4><p>Schreibt ihr euch im Einzelchat beide jeden Tag, zählt die Flamme neben dem Namen die Tage. ⏳ heißt: Sie läuft heute ab.</p>' : ''}
   ${feat('fVideo') ? '<h4>🎬 Videos</h4><p>Auf die Kamera tippen und unten rechts zu <b>Video</b> wechseln, dann den runden Knopf zum Starten und Beenden. Höchstens 10 Sekunden. Aus der Galerie (＋) geht es auch, bei längeren Videos wählst du den Ausschnitt.</p>' : ''}${feat('fVideo') || feat('fFace') ? '<h4>Blitz</h4><p>In der Kamera oben auf den <b>Blitz</b> tippen (gelb = an). Hinten leuchtet das Handylicht, vorne der Bildschirm. Gibt dein Gerät das Licht nicht frei, nimm unten links die Handy-Kamera.</p>' : ''}${feat('fFace') ? '<h4>🐝 Gesichtsfilter</h4><p>In der Kamera unten einen Filter antippen, über die Gruppen darüber springst du schneller hin. Bei Regenbogen, Drache, Laseraugen und Kaugummi den Mund aufmachen, „Tauschen“ vertauscht zwei Gesichter im Bild. Beim ersten Mal lädt die App dafür etwa 7 MB, am besten im WLAN. Dein Gesicht wird nur auf deinem Gerät erkannt, es wird nichts davon verschickt oder gespeichert.</p>' : ''}
   <h4>Sprachnachricht als Text</h4><p>Unter der Sprachnachricht auf <b>Als Text anzeigen</b> tippen. Beim ersten Mal lädt die App etwa 45 MB, am besten im WLAN. Die Umwandlung läuft nur auf deinem Gerät. Dialekt erkennt sie schlechter.</p>
   ${galOn() ? '<h4>Galerie</h4><p>Hier liegen deine eigenen Snaps und Storys, wenn du sie beim Senden speicherst oder <b>Automatisch speichern</b> einschaltest. Nur auf diesem Gerät. Über ein Bild und „Aufs Handy“ kommt es in deine Foto-App.</p>' : ''}
@@ -1004,6 +1004,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.46.0', ['Snaps wiederholen: Direkt nach dem Ansehen den Snap im Chat gedrückt halten, dann siehst du ihn noch einmal. Das geht genau einmal und nur, solange du im Chat bleibst. Wer den Snap geschickt hat, sieht „Wiederholt“.']],
   ['1.45.2', ['Die Zahl der ungelesenen Nachrichten in der Chatliste stimmt wieder: Alte Zahlen bleiben nicht mehr stehen, und eigene Nachrichten zählen nicht mehr mit.']],
   ['1.45.1', ['Link-Vorschau: Sie kommt jetzt auch, wenn du einen Link einfügst und sofort sendest. Sie erscheint dann kurz danach an der Nachricht.']],
   ['1.45.0', ['Foto bearbeiten: Beim Verschieben von Stickern und Text helfen Ausrichtungslinien. Sie rasten in der Bildmitte, am Rand und auf Höhe anderer Sticker ein, beim Drehen mit zwei Fingern auch gerade.']],
@@ -2721,7 +2722,7 @@ function dmGo(u) {
   })();
 }
 addEventListener('wexdm', e => dmGo(e.detail));
-function openChat(cid) { if (isMk({ id: cid })) mkSet(cid, false); S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
+function openChat(cid) { if (cid !== S.cur) snrClear(); if (isMk({ id: cid })) mkSet(cid, false); S.cur = cid; S.lim = 40; S.stick = true; seenLast = 0; render(); seenPing(); if (!isPC()) scrollTo({ top: 0 }); }
 /* Verlauf: Ein offener Chat ist am Handy ein eigener Schritt (Zurück-Taste schließt ihn). In WexApps teilen sich alle Apps einen Verlauf.
    history.back() nur, wenn unser Schritt noch der oberste ist – sonst landet man in der App, in der man davor war. */
 let pushN = null, lastCur = null;
@@ -2732,7 +2733,7 @@ function closeChat() {
   closeNow();
 }
 function closeNow() { pushN = null; lastCur = null; typing(false); S.cur = null; presListen(null); msgStop(); seenLast = 0; seenPing(); render(); }
-function render() {
+function render() { if (!S.cur) snrClear();
   protSet();
   const app = $('app'), nav = $('nav'), R = document.documentElement;
   whoRender(); badgeSet();
@@ -2979,7 +2980,7 @@ function imgView(src) {
 }
 
 /* ---------- Zusatzfunktionen (chatcfg/main, einzeln schaltbar in WexSuperAdmin, aus = Feld fehlt) ----------
-   fSnap  Snap: Foto zum einmaligen Ansehen. msgs.kind 'snap', sec (0 = bis zum Schließen), op {uid: geöffnet}; Foto in chatMedia mit
+   fSnap  Snap: Foto zum einmaligen Ansehen. msgs.kind 'snap', sec (0 = bis zum Schließen), op {uid: geöffnet}, rep {uid: wiederholt}; Foto in chatMedia mit
           to = wer es noch nicht geöffnet hat. Beim Öffnen trägt man sich aus, der Letzte löscht das Foto; sonst löscht es der Server nach 7 Tagen.
    fStory Story: Foto für 24 Stunden. chatStory (Liste), chatStoryMedia (Foto), chatStoryViews ({Story}_{uid}); vis = all | g_{Gruppe} | einzelne Mitglieder
    fEdit  Fotos vor dem Senden bearbeiten (malen, Text, Sticker, Farbfilter)
@@ -3004,18 +3005,49 @@ function flHtml(c) { const f = flOf(c); return f && f.n >= 3 ? `<span class="flm
 function snapHtml(m) {
   const op = m.op || {}, me = m.by === uid(), c = chatOf(S.cur), old = Date.now() - (ms(m.t) || Date.now()) > SNAP_TTL, n = Object.keys(op).length;
   if (me) {
-    const all = ((c && c.members) || []).length - 1, st = c && c.type === 'dm' ? (n ? 'Geöffnet ' + hhmm(ms(Object.values(op)[0]) || Date.now()) : old ? 'Abgelaufen' : 'Noch nicht geöffnet') : n + ' von ' + all + ' geöffnet';
+    const all = ((c && c.members) || []).length - 1, rp = Object.values(m.rep || {}), st = c && c.type === 'dm' ? (rp.length ? '🔁 Wiederholt ' + hhmm(ms(rp[0]) || Date.now()) : n ? 'Geöffnet ' + hhmm(ms(Object.values(op)[0]) || Date.now()) : old ? 'Abgelaufen' : 'Noch nicht geöffnet') : n + ' von ' + all + ' geöffnet' + (rp.length ? ' · ' + rp.length + ' × 🔁' : '');
     return `<button type="button" class="snp${n ? ' op' : ''}" data-a="snapWho" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${st}</small></span></button>`;
   }
-  if (op[uid()] || old) return `<div class="snp op"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${op[uid()] ? 'Geöffnet' : 'Abgelaufen'}</small></span></div>`;
+  if (SNR[m.id] && !(m.rep || {})[uid()]) return `<button type="button" class="snp op sagn" data-id="${esc(m.id)}" aria-label="Snap von ${esc(pubNT(m.by, m.name))} noch einmal ansehen, gedrückt halten"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>Halten zum Wiederholen</small></span></button>`;
+  if (op[uid()] || old) return `<div class="snp op"><span class="si" aria-hidden="true">👻</span><span><b>Snap</b><small>${(m.rep || {})[uid()] ? '🔁 Wiederholt' : op[uid()] ? 'Geöffnet' : 'Abgelaufen'}</small></span></div>`;
   return `<button type="button" class="snp new" data-a="snapOpen" data-id="${esc(m.id)}"><span class="si" aria-hidden="true">👻</span><span><b>Snap ansehen</b><small>${m.vid ? 'Video, nur einmal' : 'nur einmal'}${m.sec ? ' · ' + m.sec + ' Sek.' : ''}</small></span></button>`;
 }
 function snapWho(id) {
   const m = S.msgs.find(x => x.id === id), c = chatOf(S.cur); if (!m || !c) return;
-  const op = m.op || {}, oth = (c.members || []).filter(u => u !== uid()), row = (L, t) => `<h4>${t} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dnameT(u)) + (op[u] ? ' (' + hhmm(ms(op[u]) || Date.now()) + ')' : '')).join(', ') : '–'}</p>`;
-  sheet('Snap', `<div class="minf">${row(oth.filter(u => op[u]), 'Geöffnet')}${row(oth.filter(u => !op[u]), 'Noch nicht geöffnet')}</div><p class="mut" style="font-size:.88rem">Haben es alle geöffnet, löscht der Server den Snap, sonst nach 7 Tagen. Auch du kannst ihn nicht mehr ansehen.</p>`);
+  const op = m.op || {}, oth = (c.members || []).filter(u => u !== uid()), rep = m.rep || {}, row = (L, t) => `<h4>${t} · ${L.length}</h4><p>${L.length ? L.map(u => esc(dnameT(u)) + (op[u] ? ' (' + hhmm(ms(op[u]) || Date.now()) + (rep[u] ? ', 🔁 wiederholt ' + hhmm(ms(rep[u]) || Date.now()) : '') + ')' : '')).join(', ') : '–'}</p>`;
+  sheet('Snap', `<div class="minf">${row(oth.filter(u => op[u]), 'Geöffnet')}${row(oth.filter(u => !op[u]), 'Noch nicht geöffnet')}</div><p class="mut" style="font-size:.88rem">Haben es alle geöffnet, löscht der Server den Snap, sonst nach 7 Tagen. Auch du kannst ihn nicht mehr ansehen. Wer ihn geöffnet hat, kann ihn direkt danach einmal wiederholen, solange der Chat offen bleibt. Das siehst du hier.</p>`);
 }
 let snapBusy = false;
+/* Wiederholen wie bei Snapchat: direkt nach dem Ansehen den Snap im Chat gedrückt halten, genau einmal. Das Bild liegt dafür nur im Arbeitsspeicher
+   (SNR) und ist weg, sobald man den Chat verlässt oder die App schließt. Erst msgs.rep.{uid} melden (sieht der Absender), dann zeigen. */
+let SNR = {}; const snrClear = () => { SNR = {}; };
+async function snapIm(d) {
+  let im;
+  if (d.mt) { im = document.createElement('video'); im.playsInline = true; im.preload = 'auto'; await new Promise((ok, no) => { im.onloadeddata = ok; im.onloadedmetadata = () => setTimeout(ok, 800); im.onerror = () => no(userErr('Dieses Gerät kann das Video nicht abspielen.')); setTimeout(() => no(userErr('Das Video lädt nicht.')), 12000); im.src = vidUrl(d.data.toUint8Array(), d.mt); im.load(); }); im.onerror = null; }
+  else { im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(userErr('Das Foto konnte nicht geladen werden.')); im.src = d.data; }); }
+  return im;
+}
+async function snapAgain(id) {
+  const cid = S.cur, m = S.msgs.find(x => x.id === id), d = SNR[id]; if (!m || m.del || !d || snapBusy) return;
+  if (navigator.onLine === false && !window.__DEMO) return toast('Zum Wiederholen brauchst du Internet.');
+  snapBusy = true;
+  try {
+    const im = await snapIm(d); await F.updateDoc(F.doc(db, 'chats', cid, 'msgs', id), { ['rep.' + uid()]: F.serverTimestamp() });
+    delete SNR[id]; render(); if (S.cur === cid) snapShow(im, m);
+  } catch (e) { console.warn('Snap wiederholen', e); toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
+  finally { snapBusy = false; }
+}
+(function () {
+  let t = 0, x = 0, y = 0, id = null, at = 0; const off = () => { clearTimeout(t); id = null; document.querySelectorAll('.snp.hold').forEach(b => b.classList.remove('hold')); };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.snp.sagn'); if (!b || e.button) return; off(); id = b.dataset.id; x = e.clientX; y = e.clientY; b.classList.add('hold'); t = setTimeout(() => { const i = id; off(); at = Date.now(); hap(12); if (i) snapAgain(i); }, 450); });
+  document.addEventListener('pointermove', e => { if (id && Math.hypot(e.clientX - x, e.clientY - y) > 10) off(); });
+  document.addEventListener('pointercancel', off);
+  // kurz getippt: erklären. Hier statt über click, weil der Browser nach dem Antippen auf dem Handy nicht immer einen click schickt
+  document.addEventListener('pointerup', () => { const kurz = !!id; off(); if (kurz) toast('Halte den Snap gedrückt, um ihn noch einmal anzusehen. Das geht einmal, solange du im Chat bleibst.'); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.snp.sagn,.snapv') || Date.now() - at < 1500) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // Loslassen nach dem Halten ist kein Tippen; die Tastatur (Enter) wiederholt direkt
+  document.addEventListener('click', e => { if (Date.now() - at < 900 && !(e.target.closest && e.target.closest('.snapv'))) { e.preventDefault(); e.stopPropagation(); return; } const b = e.target.closest && e.target.closest('.snp.sagn'); if (b && e.detail === 0) { e.stopPropagation(); snapAgain(b.dataset.id); } }, true);
+})();
 async function snapOpen(id) {
   const cid = S.cur, m = S.msgs.find(x => x.id === id); if (!m || snapBusy) return;
   if (navigator.onLine === false && !window.__DEMO) return toast('Für Snaps brauchst du Internet.');
@@ -3023,13 +3055,12 @@ async function snapOpen(id) {
   try {
     const ref = F.doc(db, 'chatMedia', m.media), s = await F.getDocFromServer(ref).catch(e => { if (e && e.code === 'permission-denied') return null; throw e; });
     if (!s || !s.exists()) throw userErr('Der Snap ist nicht mehr verfügbar.');
-    const d = s.data(); let im;
-    if (d.mt) { im = document.createElement('video'); im.playsInline = true; im.preload = 'auto'; await new Promise((ok, no) => { im.onloadeddata = ok; im.onloadedmetadata = () => setTimeout(ok, 800); im.onerror = () => no(userErr('Dieses Gerät kann das Video nicht abspielen. Der Snap bleibt ungeöffnet.')); setTimeout(() => no(userErr('Das Video lädt nicht. Der Snap bleibt ungeöffnet.')), 12000); im.src = vidUrl(d.data.toUint8Array(), d.mt); im.load(); }); im.onerror = null; }
-    else { im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(userErr('Das Foto konnte nicht geladen werden.')); im.src = d.data; }); }
+    const d = s.data(), im = await snapIm(d);
     // erst als geöffnet melden, dann zeigen
     const b = F.writeBatch(db); b.update(F.doc(db, 'chats', cid, 'msgs', id), { ['op.' + uid()]: F.serverTimestamp() });
     if ((d.to || []).length <= 1) b.delete(ref); else b.update(ref, { to: F.arrayRemove(uid()) });
     await b.commit();
+    if (S.cur === cid) SNR[id] = { mt: d.mt, data: d.data }; render();
     snapShow(im, m);
   } catch (e) { console.warn('Snap', e); toast(e && e.userMsg ? e.userMsg : errMsg(e)); }
   finally { snapBusy = false; }
