@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.46.0';
+const APP_VERSION = '1.46.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -977,7 +977,7 @@ $('helpBtn').onclick = () => sheet('So funktioniert We(x) Chat', `<div class="he
   <h4>Veranstaltungen</h4><p>Unter ＋ auf <b>Veranstaltung</b> tippen. Alle im Chat können zu- oder absagen. Bei geteilten Umzügen und Einsätzen gilt deine Anmeldung in WexUmzug bzw. im Stundentracker.</p>
   <h4>Emojis, Sticker und GIFs</h4><p>Der Smiley neben dem Eingabefeld (oder ＋): Emojis für deinen Text, bewegte Emojis, fertige und eigene Sticker. Aus einem Video machst du ein <b>GIF</b> bis 3 Sekunden, auch mit Text. Eigenes liegt unter „Meine“, nur auf diesem Gerät.</p>
   <h4>Ohne Netz?</h4><p>Du kannst weiter lesen und schreiben. Oben steht, wie viele Einträge noch warten. Gesendet wird, sobald die App wieder mit Internet offen ist. Dabei nicht abmelden.</p>
-  <h4>Benachrichtigungen</h4><p>Unter „Konto“ einschalten. Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
+  <h4>Benachrichtigungen</h4><p>${wexOneAcct() ? 'In WexApps einschalten: auf der Startseite oben auf dein Profilbild tippen.' : 'Unter „Konto“ einschalten.'} Einzelne Chats stummschalten: Chat öffnen, oben auf den Namen tippen.</p></div>`);
 /* ---------- Theme ---------- */
 const THEME_LABEL = {
   auto: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg>',
@@ -1004,6 +1004,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.46.1', ['Hinweise und Hilfetexte nennen jetzt überall den richtigen Weg im neuen Menü.']],
   ['1.46.0', ['Snaps wiederholen: Direkt nach dem Ansehen den Snap im Chat gedrückt halten, dann siehst du ihn noch einmal. Das geht genau einmal und nur, solange du im Chat bleibst. Wer den Snap geschickt hat, sieht „Wiederholt“.']],
   ['1.45.2', ['Die Zahl der ungelesenen Nachrichten in der Chatliste stimmt wieder: Alte Zahlen bleiben nicht mehr stehen, und eigene Nachrichten zählen nicht mehr mit.']],
   ['1.45.1', ['Link-Vorschau: Sie kommt jetzt auch, wenn du einen Link einfügst und sofort sendest. Sie erscheint dann kurz danach an der Nachricht.']],
@@ -2682,7 +2683,7 @@ function chatInfo() {
     if ($('ciEphGo')) $('ciEphGo').onclick = () => { const v = +$('ciEph').value; if (v === (ephOf(c).d || 0) && !c.ephAsk) return toast('Ist schon so eingestellt.'); closeSheet(); run(() => F.updateDoc(F.doc(db, 'chats', c.id), { ephAsk: { d: v, by: uid(), t: Date.now() } }), 'Vorgeschlagen – ' + dnameT(otherOf(c)) + ' muss zustimmen.'); };
     if ($('ciKeep')) $('ciKeep').onchange = () => keepSet(c.id, +$('ciKeep').value);
     if ($('ciSrc')) $('ciSrc').onclick = () => { closeSheet(); run(async () => { const r = await admCall('termGroup', { k: c.src.k, id: c.src.id }); toast(r.added ? r.added + ' hinzugefügt.' : 'Alle Angemeldeten sind schon dabei.'); }); };
-    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dnameT(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter Konto).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
+    if ($('ciBlk')) $('ciBlk').onclick = async () => { const o = otherOf(c), bl = isBlocked(o); if (!bl && !await ask(dnameT(o) + ' blockieren?', 'Die Person kann dir in diesem Einzelchat nicht mehr schreiben und sieht, dass du sie blockiert hast. Du kannst sie jederzeit wieder freigeben (auch unter „' + (wexOneAcct() ? 'Mehr' : 'Konto') + '“).', 'Blockieren', true)) return; if (bl) trash($('ciBlk')); closeSheet(); blockSet(o, !bl); };
     document.querySelectorAll('[data-gk]').forEach(x => x.onclick = async () => { const u = x.dataset.gk; binAt(x.closest('.gmx').previousElementSibling); if (!await ask('Entfernen?', dnameT(u) + ' aus der Gruppe entfernen?', 'Entfernen', true)) return; run(() => F.updateDoc(F.doc(db, 'chats', c.id), { members: F.arrayRemove(u), admins: F.arrayRemove(u) }), 'Entfernt.'); });
     if ($('ciRen')) $('ciRen').onclick = () => { const n = $('ciName').value.trim(); if (!n) return toast('Bitte einen Namen eingeben.'); const d = $('ciDesc').value.trim(), o = {}; if (n !== c.name) o.name = n; if (d !== (c.desc || '')) o.desc = d; closeSheet(); if (Object.keys(o).length) run(() => gu(o), 'Gespeichert.'); };
     if ($('ciAdd')) $('ciAdd').onclick = () => sheet('Mitglieder hinzufügen', searchBox + peopleList(c.members, true) + '<div class="btns"><button type="button" class="btn" id="gAddGo">Speichern</button></div>', b => {
