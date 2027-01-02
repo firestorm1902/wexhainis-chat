@@ -114,6 +114,9 @@ Für Mitglieder heißt sie „Getränke“ (Listen, Kacheln, Spalten) bzw. „Ge
 - Neue Art immer an allen Stellen: `kindTxt`, `msgsHtml`, `msgMenu`, `fwdDlg`, `delMsg` + Lösch-Liste in den Regeln, `chatMsgOk`, `note()` in `functions/chat.js`.
 - GIF-Suche, Stand 25.12.2026 (noch nicht gebaut): Tenor-API ist seit 30.6.2026 aus. **Klipy vorgemerkt**, Standardbedingungen passen aber nicht: Anfragen und GIFs müssen direkt vom Gerät zu Klipy, kein eigener Server, kein Speichern ohne schriftliche Genehmigung (developers@klipy.com, docs.klipy.com/integration-requirements). Testschlüssel 100 Anfragen/Stunde; Pflicht-Platzhalter „Search KLIPY“. Giphy verbietet Server und Speichern ebenso. Erst nach Genehmigung oder ausdrücklicher Entscheidung für den Direktweg einbauen.
 
+## Aktionen an mehrere Personen
+Aufforderungen, Mails, Erinnerungen, Rechnungen usw. an mehrere Personen immer vorher mit `wexPickList` (Kern) auswählen lassen: alle angehakt, einzeln abwählbar.
+
 ## Ladeanimationen
 - Jeder Excel- oder CSV-Export (auch neue) zeigt die Tabellen-Wespe: `wexXls(async bereit => { …bauen…; await bereit(); …speichern… })` aus dem Kern.
 Nur über den Kern: `wexWait(art, text, klein)` und `wexWaitBox(art, text)` (siehe `core/README.md` im Stundentracker). Nur dort, wo man wirklich wartet; kurze Listen behalten `.skel`. Fortschritt über `[data-kwt]` ändern, nicht neu zeichnen. Immer kurz sichtbar: beim **ersten** Laden (noch keine Daten da) vor dem Anzeigen `await wexHold(t0)`, mindestens 1,6 s; beim Aktualisieren vorhandener Daten nie warten.
