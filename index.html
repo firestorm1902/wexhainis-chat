@@ -713,7 +713,7 @@ window.WEX_DEMO = { k: 'ch', tracks: [['member', 'Chatten: die Grundlagen', 'Sch
 const PUSH_VAPID = 'BFqUNbJQCfukqVMHkv-oUEIZM9eJTLNxw6nBfjCZlA1PvU0gT9z2OOXucGPe2qr4JiPPPUA9Qtcz8UplqJaqefg';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.46.1';
+const APP_VERSION = '1.46.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1004,6 +1004,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ch', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !!S.cur }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.46.2', ['Die untere Leiste zeigt beim Öffnen gleich alle deine Reiter und nicht erst, wenn alles geladen ist.']],
   ['1.46.1', ['Hinweise und Hilfetexte nennen jetzt überall den richtigen Weg im neuen Menü.']],
   ['1.46.0', ['Snaps wiederholen: Direkt nach dem Ansehen den Snap im Chat gedrückt halten, dann siehst du ihn noch einmal. Das geht genau einmal und nur, solange du im Chat bleibst. Wer den Snap geschickt hat, sieht „Wiederholt“.']],
   ['1.45.2', ['Die Zahl der ungelesenen Nachrichten in der Chatliste stimmt wieder: Alte Zahlen bleiben nicht mehr stehen, und eigene Nachrichten zählen nicht mehr mit.']],
@@ -1096,7 +1097,7 @@ async function initFirebase() {
   F.onAuthStateChanged(auth, async u => {
     if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }
     S.authKnown = true; Object.keys(unsub).forEach(stop); syncKey = ''; msgStop();
-    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, chatsA: {}, chatsF: {}, chatsAll: {}, dir: {}, dirLoaded: false, cfg: {}, state: { read: {}, mute: {} }, stateLoaded: false, cur: null, err: '' });
+    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, chatsA: {}, chatsF: {}, chatsAll: {}, dir: {}, dirLoaded: false, cfg: {}, cfgL: false, state: { read: {}, mute: {} }, stateLoaded: false, cur: null, err: '' });
     if (!u) { drClear(); evsClear(); } footRender(); render(); if (!u) return;
     unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubGo && wexHubGo(S.me)) return; S.meLoaded = true; sync(); render(); dsSync(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
     let sup = false;
@@ -1122,7 +1123,7 @@ function sync() {
   // Super-Admin sieht alle Vereinskanäle (auch die Kanäle anderer Gruppen)
   if (S.isSuper) unsub.cSup = F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('type', 'in', ['chan', 'ann'])), s => { Object.assign(S.chatsF, docs(s)); mergeChats(); }, () => {});
   unsub.dir = F.onSnapshot(F.collection(db, 'chatDir'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.dir = o; S.dirLoaded = true; dirSelf(); render(); }, fail('Mitglieder'));
-  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; stListen(); if (isMod() !== !!unsub.reps) repListen(); render(); }, () => {});
+  unsub.cfg = F.onSnapshot(F.doc(db, 'chatcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; if (s.exists() || !s.metadata.fromCache) S.cfgL = true; stListen(); if (isMod() !== !!unsub.reps) repListen(); render(); }, () => { S.cfgL = true; render(); });
   unsub.grp = F.onSnapshot(F.doc(db, 'config', 'groups'), s => { const d = s.exists() ? s.data() : null; S.groups = d && Array.isArray(d.list) ? d.list : []; render(); if (S.isSuper) ensureChannels(); }, () => {});
   repListen();
   unsub.sched = F.onSnapshot(F.query(F.collection(db, 'chatSched'), F.where('by', '==', me)), s => { S.sched = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.fail ? a.at0 : a.at) - (b.fail ? b.at0 : b.at)); render(); }, e => console.warn('chatSched', e));
@@ -2745,10 +2746,11 @@ function render() { if (!S.cur) snrClear();
   if (!S.user) { R.classList.remove('inchat'); nav.hidden = true; delete nav.dataset.h; if (!$('login')) { delete app.dataset.h; renderLogin(app); } return; }
   if (!S.meLoaded || !S.supChecked) return plain(skel);
   if (!active()) return plain(gateHtml());
-  if (S.view === 'adm' && !isMod() || S.view === 'gal' && !galOn()) S.view = 'chats';
+  const TN = (window.wexTabMem || ((a, u, o) => o))('ch', uid(), { adm: isMod(), gal: galOn() }, !!S.cfgL);   // Reiter vom letzten Mal, bis die Einstellungen da sind
+  if (S.view === 'adm' && !TN.adm || S.view === 'gal' && !TN.gal) S.view = 'chats';
   if (S.cur && !chatOf(S.cur) && S.loadedA) S.cur = null;   // z. B. Gruppe verlassen oder gelöscht
   const t = unreadTotals();
-  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ...(galOn() ? [['gal', 'Galerie', ICON.img, 0]] : []), ['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]].concat(isMod() ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
+  const tabs = [['chats', 'Chats', ICON.chat, t.a], ['chan', 'Kanäle', ICON.chan, t.f], ...(TN.gal ? [['gal', 'Galerie', ICON.img, 0]] : []), ['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]].concat(TN.adm ? [['adm', 'Verwaltung', ICON.adm, (S.reps || []).filter(x => !x.done).length]] : []);
   const navHtml = tabs.map(([k, l, ic, n]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   if (nav.dataset.h !== navHtml) { const pill = document.getElementById('navpill'); nav.dataset.h = navHtml; nav.innerHTML = navHtml; if (pill) nav.prepend(pill); navPill(); }
   R.dataset.view = S.view;
@@ -2758,7 +2760,7 @@ function render() { if (!S.cur) snrClear();
   nav.hidden = inChat && !pcSplit;
   msgListen();
   const err = S.err ? `<div class="err">${esc(S.err)}</div>` : '';
-  const ready = S.loadedA && S.dirLoaded;
+  const ready = S.loadedA && S.dirLoaded && (S.view !== 'adm' || isMod()) && (S.view !== 'gal' || galOn());
   if (pcSplit) {
     if (!$('pcGrid')) { delete app.dataset.h; app.innerHTML = '<div class="pcgrid" id="pcGrid"><div id="paneL"></div><div id="paneR"></div></div>'; }
     const L = $('paneL'), lh = err + (ready ? listView() : skel);
